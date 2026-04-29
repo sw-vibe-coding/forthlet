@@ -1,0 +1,1 @@
+Added deterministic Power bad-output behavior for precondition, arity, and unknown-word failures, with fixtures checking each message and clean stack depth.

@@ -2,9 +2,9 @@
 
 ## Current State
 
-The Power error-output step is implemented. `forthlet.fth` includes compact
-lexer/parser support, successful `POW` execution, and explicit error words
-for the MVP bad cases.
+The REPL session step is implemented. `scripts/repl.sh` starts an
+interactive Forthlet session on `../sw-cor24-forth`, and the scripted REPL
+fixture verifies that pasted Power setup and later calls share one session.
 
 ## Research Summary
 
@@ -37,8 +37,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Implement `forthlet-repl-session`: make the scripted path available as an
-interactive Tuplet REPL.
+Implement `forthlet-registry-syntax-plan`: replace the MVP `Power` body
+special case with the first general registry mechanism for minted syntax and
+primitive verbs.
 
 ## Open Questions
 
@@ -64,3 +65,4 @@ interactive Tuplet REPL.
 - Added successful Power execution fixtures for `2 8` and `3 4`.
 - Added Power bad-output fixtures for precondition, arity, and unknown-word
   failures.
+- Added an interactive REPL wrapper and scripted Power session fixture.

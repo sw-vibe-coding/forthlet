@@ -71,3 +71,7 @@ check_fixture "forthlet power arity error" \
 check_fixture "forthlet power unknown word" \
   "${ROOT_DIR}/fixtures/run-power-unknown-word.fth" \
   "error: unknown word: Powr 0"
+
+check_fixture "forthlet repl power session" \
+  "${ROOT_DIR}/fixtures/repl-power-session.fth" \
+  "Forthlet REPL ready tuplet> REG Power 2 n e 1 p 256 0 81 0 error: precondition failed: e > 0 0 256 0"

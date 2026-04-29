@@ -1,8 +1,9 @@
 number = 6
 slug = "forthlet-power-errors"
-status = "in-progress"
+status = "completed"
 description = "Add required bad-output behavior. Acceptance: Power(5, 0) prints error: preco..."
 role = "production"
 context_files = []
 created_at = "2026-04-29T12:44:07"
-commits = []
+completed_at = "2026-04-29T14:20:41"
+commits = ["5d61bf8667839328018b9ad47cbced069ad9599b"]

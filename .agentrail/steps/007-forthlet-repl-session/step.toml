@@ -1,6 +1,6 @@
 number = 7
 slug = "forthlet-repl-session"
-status = "pending"
+status = "in-progress"
 description = "Make the scripted path available as an interactive Tuplet REPL. Acceptance: a..."
 role = "production"
 context_files = []
