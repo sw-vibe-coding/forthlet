@@ -1,0 +1,1 @@
+Added an interactive Forthlet REPL wrapper and a scripted Power session fixture proving pasted setup, subsequent calls, error recovery, and post-error registry usability in one session.

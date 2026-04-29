@@ -75,3 +75,26 @@ check_fixture "forthlet power unknown word" \
 check_fixture "forthlet repl power session" \
   "${ROOT_DIR}/fixtures/repl-power-session.fth" \
   "Forthlet REPL ready tuplet> REG Power 2 n e 1 p 256 0 81 0 error: precondition failed: e > 0 0 256 0"
+
+check_command() {
+  local name="$1"
+  local expected="$2"
+  shift 2
+  local output
+  output="$("$@")"
+  if [ "${output}" != "${expected}" ]; then
+    echo "FAIL: ${name}"
+    echo "expected: ${expected}"
+    echo "got:      ${output}"
+    exit 1
+  fi
+  echo "PASS: ${name}"
+}
+
+check_command "forthlet flt power 2 8" \
+  "256" \
+  "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
+
+check_command "forthlet flt power 5 0" \
+  "error: precondition failed: e > 0" \
+  "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(5, 0)"

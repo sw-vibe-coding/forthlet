@@ -20,6 +20,18 @@ Run a specific Forth fixture through the harness:
 The smoke fixture loads `forthlet.fth` into the COR24 Forth kernel and
 prints the initial Forthlet banner and prompt.
 
+Edit and run the Power source file:
+
+```bash
+$EDITOR examples/power.flt
+./scripts/run-flt.sh examples/power.flt "Power(2, 8)"
+./scripts/run-flt.sh examples/power.flt "Power(5, 0)"
+```
+
+`run-flt.sh` keeps `.flt` as the editable source. It generates the temporary
+Forth byte buffer needed by the current COR24 Forth harness, runs it, and
+prints clean output.
+
 Start an interactive Forthlet session:
 
 ```bash
@@ -28,6 +40,7 @@ Start an interactive Forthlet session:
 
 The same test script also runs the current lexer fixtures:
 
+- `examples/power.flt` is the editable Power demo source.
 - `fixtures/lex-power.fth` builds the Power source as bytes and runs `LEX`.
 - `fixtures/lex-bad.fth` verifies deterministic malformed-character output.
 - `fixtures/parse-power.fth` verifies the MVP Power registry dump.

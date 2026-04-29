@@ -1,0 +1,1 @@
+Add an editable .flt source file and a runner so users can edit the Power demo as source and run it through the existing Forthlet harness. Keep generated Forth byte encoding out of source control except fixtures needed for tests. Preserve the current tests.

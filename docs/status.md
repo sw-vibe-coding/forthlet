@@ -2,9 +2,9 @@
 
 ## Current State
 
-The REPL session step is implemented. `scripts/repl.sh` starts an
-interactive Forthlet session on `../sw-cor24-forth`, and the scripted REPL
-fixture verifies that pasted Power setup and later calls share one session.
+Editable `.flt` demo support is implemented. `examples/power.flt` is now the
+human-editable Power source, and `scripts/run-flt.sh` runs it through the
+current Forthlet harness while hiding the temporary byte-buffer encoding.
 
 ## Research Summary
 
@@ -66,3 +66,5 @@ primitive verbs.
 - Added Power bad-output fixtures for precondition, arity, and unknown-word
   failures.
 - Added an interactive REPL wrapper and scripted Power session fixture.
+- Added `examples/power.flt` and `scripts/run-flt.sh` so the Power demo can
+  be edited as source and run directly.

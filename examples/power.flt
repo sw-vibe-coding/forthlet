@@ -1,0 +1,6 @@
+*Power (n: Z, e: Z) -> (p: Z) <-
+  1 ->
+  iff e > 0
+  loop e times
+    n (*) ->
+  end
