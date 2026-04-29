@@ -1,0 +1,1 @@
+Implemented the initial ASCII Power lexer in Forth, added deterministic Power and malformed-character lexer fixtures, and extended the smoke test script to validate all three fixtures.

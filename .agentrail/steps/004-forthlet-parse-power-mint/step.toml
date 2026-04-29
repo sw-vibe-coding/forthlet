@@ -1,6 +1,6 @@
 number = 4
 slug = "forthlet-parse-power-mint"
-status = "pending"
+status = "in-progress"
 description = "Parse the Power mint form and record a registry entry. Acceptance: Power is r..."
 role = "production"
 context_files = []

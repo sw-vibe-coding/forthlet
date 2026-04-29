@@ -43,3 +43,11 @@ check_fixture "forthlet lex power" \
 check_fixture "forthlet lex bad" \
   "${ROOT_DIR}/fixtures/lex-bad.fth" \
   "E 64"
+
+check_fixture "forthlet parse power" \
+  "${ROOT_DIR}/fixtures/parse-power.fth" \
+  "REG Power 2 n e 1 p"
+
+check_fixture "forthlet parse bad signature" \
+  "${ROOT_DIR}/fixtures/parse-bad-signature.fth" \
+  "PERR SIG"

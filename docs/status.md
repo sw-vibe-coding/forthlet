@@ -2,9 +2,9 @@
 
 ## Current State
 
-The Power lexer step is implemented. `forthlet.fth` now includes a compact
-ASCII lexer over in-memory fixture bytes, emits a deterministic token dump,
-and reports unexpected characters as `E <code>`.
+The Power mint parser step is implemented. `forthlet.fth` includes the
+compact ASCII lexer plus a narrow MVP parser that recognizes the `Power`
+signature and emits a registry dump.
 
 ## Research Summary
 
@@ -37,8 +37,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Implement `forthlet-parse-power-mint`: parse the `Power` mint form and
-record a registry entry with arity `2 -> 1`.
+Implement `forthlet-run-power`: install and execute the MVP `Power`
+behavior from the parsed mint.
 
 ## Open Questions
 
@@ -59,3 +59,5 @@ record a registry entry with arity `2 -> 1`.
 - Created initial planning docs.
 - Added a repeatable Forthlet smoke harness on `../sw-cor24-forth`.
 - Added initial Power lexer fixtures for good input and malformed input.
+- Added initial Power parser fixtures for registry output and malformed
+  signature rejection.

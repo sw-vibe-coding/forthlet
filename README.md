@@ -24,3 +24,5 @@ The same test script also runs the current lexer fixtures:
 
 - `fixtures/lex-power.fth` builds the Power source as bytes and runs `LEX`.
 - `fixtures/lex-bad.fth` verifies deterministic malformed-character output.
+- `fixtures/parse-power.fth` verifies the MVP Power registry dump.
+- `fixtures/parse-bad-signature.fth` verifies malformed signature rejection.
