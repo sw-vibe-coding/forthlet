@@ -1,6 +1,6 @@
 number = 2
 slug = "forthlet-forth-harness"
-status = "pending"
+status = "in-progress"
 description = "Create the minimal Forthlet project harness: forthlet.fth entry point, a scri..."
 role = "production"
 context_files = []

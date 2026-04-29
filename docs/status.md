@@ -2,10 +2,9 @@
 
 ## Current State
 
-Planning initialized. The repository currently contains process docs and
-the first Forthlet architecture/product/design/plan/status documents.
-
-No Forthlet runtime code has been implemented yet.
+The minimal Forth harness is in progress. `forthlet.fth` defines a short
+bootstrap word, `fixtures/smoke.fth` invokes it, and `scripts/test.sh`
+verifies the banner and prompt through `../sw-cor24-forth`.
 
 ## Research Summary
 
@@ -38,9 +37,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Implement `forthlet-forth-harness`: a minimal Forth application entry point
-and a repeatable script or fixture path that proves the Forthlet process can
-start on `../sw-cor24-forth`.
+Implement `forthlet-lexer-power`: the ASCII lexer subset needed by the
+`Power` source.
 
 ## Open Questions
 
@@ -59,3 +57,4 @@ start on `../sw-cor24-forth`.
 - Inspected available Tuplet, DiscoveryOne, tuplet-rs, and sw-cor24-forth
   references.
 - Created initial planning docs.
+- Added a repeatable Forthlet smoke harness on `../sw-cor24-forth`.
