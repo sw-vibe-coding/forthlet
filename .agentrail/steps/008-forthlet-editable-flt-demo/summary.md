@@ -1,0 +1,1 @@
+Added examples/power.flt as the editable Power source and scripts/run-flt.sh to run it with clean output through the existing Forthlet harness.

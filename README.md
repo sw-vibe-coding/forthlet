@@ -28,7 +28,8 @@ $EDITOR examples/power.flt
 ./scripts/run-flt.sh examples/power.flt "Power(5, 0)"
 ```
 
-`run-flt.sh` keeps `.flt` as the editable source. It generates the temporary
+`examples/power.flt` is the actual three-line 2D glyph source. `run-flt.sh`
+validates that 2D source shape, lowers it to the temporary
 Forth byte buffer needed by the current COR24 Forth harness, runs it, and
 prints clean output.
 

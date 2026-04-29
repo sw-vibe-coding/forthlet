@@ -1,0 +1,8 @@
+number = 9
+slug = "forthlet-2d-power-source"
+status = "in-progress"
+description = "Replace the editable Power demo with the actual 2D glyph .flt source requeste..."
+role = "production"
+context_files = []
+created_at = "2026-04-29T15:08:52"
+commits = []

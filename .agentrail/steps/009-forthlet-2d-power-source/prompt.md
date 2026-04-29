@@ -1,0 +1,1 @@
+Replace the editable Power demo with the actual 2D glyph .flt source requested by the user and update the runner/tests so that source is parsed and run without asking users to edit a rearranged canonical form.

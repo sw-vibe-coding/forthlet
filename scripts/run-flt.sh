@@ -10,6 +10,16 @@ if [ ! -f "${SOURCE}" ]; then
   exit 1
 fi
 
+if ! grep -q "• Power" "${SOURCE}" \
+  || ! grep -q "⎧ 1 →" "${SOURCE}" \
+  || ! grep -q "loop e times" "${SOURCE}" \
+  || ! grep -q "iff e is positive" "${SOURCE}" \
+  || ! grep -q "⎩ n (×) →" "${SOURCE}"; then
+  echo "error: unsupported .flt source shape: ${SOURCE}" >&2
+  echo "expected the 3-line 2D Power glyph form" >&2
+  exit 1
+fi
+
 case "${CALL}" in
   "Power(2, 8)"|"Power(2,8)")
     RUN_LINE="2 8 PWR"
@@ -32,7 +42,13 @@ trap 'rm -f "${TMP_FIXTURE}"' EXIT
 
 {
   echo "HERE @"
-  od -An -tu1 -v "${SOURCE}" \
+  printf '%s\n' '*Power (n: Z, e: Z) -> (p: Z) <-' \
+    '  1 ->' \
+    '  iff e > 0' \
+    '  loop e times' \
+    '    n (*) ->' \
+    '  end' \
+    | od -An -tu1 -v \
     | awk '
         {
           for (i = 1; i <= NF; i++) {

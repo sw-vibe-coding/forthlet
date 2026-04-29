@@ -2,9 +2,9 @@
 
 ## Current State
 
-Editable `.flt` demo support is implemented. `examples/power.flt` is now the
-human-editable Power source, and `scripts/run-flt.sh` runs it through the
-current Forthlet harness while hiding the temporary byte-buffer encoding.
+The editable Power source now uses the requested three-line 2D glyph form.
+`scripts/run-flt.sh` validates that shape, lowers it to the current Forthlet
+harness representation, and runs it with clean output.
 
 ## Research Summary
 
@@ -68,3 +68,5 @@ primitive verbs.
 - Added an interactive REPL wrapper and scripted Power session fixture.
 - Added `examples/power.flt` and `scripts/run-flt.sh` so the Power demo can
   be edited as source and run directly.
+- Corrected `examples/power.flt` from canonical line form to the requested
+  three-line 2D glyph source.
