@@ -51,3 +51,11 @@ check_fixture "forthlet parse power" \
 check_fixture "forthlet parse bad signature" \
   "${ROOT_DIR}/fixtures/parse-bad-signature.fth" \
   "PERR SIG"
+
+check_fixture "forthlet run power 2 8" \
+  "${ROOT_DIR}/fixtures/run-power-2-8.fth" \
+  "256 0"
+
+check_fixture "forthlet run power 3 4" \
+  "${ROOT_DIR}/fixtures/run-power-3-4.fth" \
+  "81 0"

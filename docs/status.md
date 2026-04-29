@@ -2,9 +2,9 @@
 
 ## Current State
 
-The Power mint parser step is implemented. `forthlet.fth` includes the
-compact ASCII lexer plus a narrow MVP parser that recognizes the `Power`
-signature and emits a registry dump.
+The successful Power execution step is implemented. `forthlet.fth` includes
+the compact lexer, narrow MVP parser, and a `POW` word that executes positive
+Power calls.
 
 ## Research Summary
 
@@ -37,8 +37,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Implement `forthlet-run-power`: install and execute the MVP `Power`
-behavior from the parsed mint.
+Implement `forthlet-power-errors`: add required bad-output behavior for
+precondition, arity, and unknown-word failures.
 
 ## Open Questions
 
@@ -61,3 +61,4 @@ behavior from the parsed mint.
 - Added initial Power lexer fixtures for good input and malformed input.
 - Added initial Power parser fixtures for registry output and malformed
   signature rejection.
+- Added successful Power execution fixtures for `2 8` and `3 4`.

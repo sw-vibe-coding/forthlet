@@ -1,6 +1,6 @@
 number = 5
 slug = "forthlet-run-power"
-status = "pending"
+status = "in-progress"
 description = "Install and execute the MVP Power behavior from the parsed mint. Acceptance: ..."
 role = "production"
 context_files = []

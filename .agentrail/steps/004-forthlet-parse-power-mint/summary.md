@@ -1,0 +1,1 @@
+Added a narrow Forth parser for the MVP Power mint signature, emitting a registry-style dump with retained input/output names and rejecting malformed signatures.
