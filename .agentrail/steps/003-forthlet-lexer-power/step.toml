@@ -1,6 +1,6 @@
 number = 3
 slug = "forthlet-lexer-power"
-status = "pending"
+status = "in-progress"
 description = "Implement the ASCII lexer subset needed by the Power source. Acceptance: toke..."
 role = "production"
 context_files = []

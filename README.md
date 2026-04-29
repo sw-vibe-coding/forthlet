@@ -19,3 +19,8 @@ Run a specific Forth fixture through the harness:
 
 The smoke fixture loads `forthlet.fth` into the COR24 Forth kernel and
 prints the initial Forthlet banner and prompt.
+
+The same test script also runs the current lexer fixtures:
+
+- `fixtures/lex-power.fth` builds the Power source as bytes and runs `LEX`.
+- `fixtures/lex-bad.fth` verifies deterministic malformed-character output.

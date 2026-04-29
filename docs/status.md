@@ -2,9 +2,9 @@
 
 ## Current State
 
-The minimal Forth harness is in progress. `forthlet.fth` defines a short
-bootstrap word, `fixtures/smoke.fth` invokes it, and `scripts/test.sh`
-verifies the banner and prompt through `../sw-cor24-forth`.
+The Power lexer step is implemented. `forthlet.fth` now includes a compact
+ASCII lexer over in-memory fixture bytes, emits a deterministic token dump,
+and reports unexpected characters as `E <code>`.
 
 ## Research Summary
 
@@ -37,8 +37,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Implement `forthlet-lexer-power`: the ASCII lexer subset needed by the
-`Power` source.
+Implement `forthlet-parse-power-mint`: parse the `Power` mint form and
+record a registry entry with arity `2 -> 1`.
 
 ## Open Questions
 
@@ -58,3 +58,4 @@ Implement `forthlet-lexer-power`: the ASCII lexer subset needed by the
   references.
 - Created initial planning docs.
 - Added a repeatable Forthlet smoke harness on `../sw-cor24-forth`.
+- Added initial Power lexer fixtures for good input and malformed input.

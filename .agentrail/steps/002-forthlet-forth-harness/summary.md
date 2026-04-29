@@ -1,0 +1,1 @@
+Added the minimal Forthlet Forth entry point, smoke fixture, runner script, smoke test script, and README/status documentation for running the harness on ../sw-cor24-forth.

@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FORTH_DIR="${FORTHLET_FORTH_DIR:-"${ROOT_DIR}/../sw-cor24-forth"}"
 FIXTURE="${1:-"${ROOT_DIR}/fixtures/smoke.fth"}"
-STEPS="${FORTHLET_STEPS:-5000000}"
+STEPS="${FORTHLET_STEPS:-80000000}"
 
 if [ ! -f "${FORTH_DIR}/forth.s" ]; then
   echo "error: missing sw-cor24-forth kernel at ${FORTH_DIR}/forth.s" >&2

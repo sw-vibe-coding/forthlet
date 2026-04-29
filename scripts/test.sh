@@ -2,25 +2,44 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-RAW="$("${ROOT_DIR}/scripts/run-fixture.sh" "${ROOT_DIR}/fixtures/smoke.fth" 2>&1)"
-
-OUTPUT="$(
-  printf "%s\n" "${RAW}" \
-    | grep "^UART output:" -A 20 \
+run_fixture() {
+  local fixture="$1"
+  "${ROOT_DIR}/scripts/run-fixture.sh" "${fixture}" 2>&1 \
+    | grep "^UART output:" -A 200 \
     | tr '\n' ' ' \
     | sed-rs -e 's/.*UART output: //' \
              -e 's/Executed.*//' \
              -e 's/  */ /g' \
-             -e 's/^ //;s/ $//'
-)"
+             -e 's/^ //;s/ $//' \
+    | tr ' ' '\n' \
+    | grep -v '^ok$' \
+    | tr '\n' ' ' \
+    | sed-rs -e 's/  */ /g' -e 's/^ //;s/ $//'
+}
 
-EXPECTED="ok Forthlet REPL ready tuplet> ok"
+check_fixture() {
+  local name="$1"
+  local fixture="$2"
+  local expected="$3"
+  local output
+  output="$(run_fixture "${fixture}")"
+  if [ "${output}" != "${expected}" ]; then
+    echo "FAIL: ${name}"
+    echo "expected: ${expected}"
+    echo "got:      ${output}"
+    exit 1
+  fi
+  echo "PASS: ${name}"
+}
 
-if [ "${OUTPUT}" != "${EXPECTED}" ]; then
-  echo "FAIL: forthlet smoke"
-  echo "expected: ${EXPECTED}"
-  echo "got:      ${OUTPUT}"
-  exit 1
-fi
+check_fixture "forthlet smoke" \
+  "${ROOT_DIR}/fixtures/smoke.fth" \
+  "Forthlet REPL ready tuplet>"
 
-echo "PASS: forthlet smoke"
+check_fixture "forthlet lex power" \
+  "${ROOT_DIR}/fixtures/lex-power.fth" \
+  "S I Power ( I n : I Z , I e : I Z ) RA ( I p : I Z ) LA N 1 RA I iff I e > N 0 I loop I e I times I n ( S ) RA I end"
+
+check_fixture "forthlet lex bad" \
+  "${ROOT_DIR}/fixtures/lex-bad.fth" \
+  "E 64"

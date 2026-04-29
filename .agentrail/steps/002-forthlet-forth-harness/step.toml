@@ -1,8 +1,9 @@
 number = 2
 slug = "forthlet-forth-harness"
-status = "in-progress"
+status = "completed"
 description = "Create the minimal Forthlet project harness: forthlet.fth entry point, a scri..."
 role = "production"
 context_files = []
 created_at = "2026-04-29T12:43:51"
-commits = []
+completed_at = "2026-04-29T13:05:44"
+commits = ["d67e9d715e355147a910b8fcaf816f2811ce8931"]
