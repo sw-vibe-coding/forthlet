@@ -59,3 +59,15 @@ check_fixture "forthlet run power 2 8" \
 check_fixture "forthlet run power 3 4" \
   "${ROOT_DIR}/fixtures/run-power-3-4.fth" \
   "81 0"
+
+check_fixture "forthlet power precondition error" \
+  "${ROOT_DIR}/fixtures/run-power-5-0-precondition.fth" \
+  "error: precondition failed: e > 0 0"
+
+check_fixture "forthlet power arity error" \
+  "${ROOT_DIR}/fixtures/run-power-arity-error.fth" \
+  "error: arity mismatch: Power expects 2 inputs, got 1 0"
+
+check_fixture "forthlet power unknown word" \
+  "${ROOT_DIR}/fixtures/run-power-unknown-word.fth" \
+  "error: unknown word: Powr 0"

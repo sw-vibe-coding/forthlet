@@ -1,0 +1,1 @@
+Added the Forth POW word for successful positive Power calls, with fixtures proving Power(2, 8) -> 256, Power(3, 4) -> 81, and clean stack depth after each run.

@@ -1,6 +1,6 @@
 number = 6
 slug = "forthlet-power-errors"
-status = "pending"
+status = "in-progress"
 description = "Add required bad-output behavior. Acceptance: Power(5, 0) prints error: preco..."
 role = "production"
 context_files = []

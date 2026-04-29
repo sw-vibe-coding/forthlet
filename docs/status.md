@@ -2,9 +2,9 @@
 
 ## Current State
 
-The successful Power execution step is implemented. `forthlet.fth` includes
-the compact lexer, narrow MVP parser, and a `POW` word that executes positive
-Power calls.
+The Power error-output step is implemented. `forthlet.fth` includes compact
+lexer/parser support, successful `POW` execution, and explicit error words
+for the MVP bad cases.
 
 ## Research Summary
 
@@ -37,8 +37,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Implement `forthlet-power-errors`: add required bad-output behavior for
-precondition, arity, and unknown-word failures.
+Implement `forthlet-repl-session`: make the scripted path available as an
+interactive Tuplet REPL.
 
 ## Open Questions
 
@@ -62,3 +62,5 @@ precondition, arity, and unknown-word failures.
 - Added initial Power parser fixtures for registry output and malformed
   signature rejection.
 - Added successful Power execution fixtures for `2 8` and `3 4`.
+- Added Power bad-output fixtures for precondition, arity, and unknown-word
+  failures.
