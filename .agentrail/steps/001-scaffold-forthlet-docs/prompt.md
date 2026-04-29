@@ -1,0 +1,1 @@
+Create the initial architecture, product, design, plan, and status documents. Initialize agentrail and add the first implementation steps.

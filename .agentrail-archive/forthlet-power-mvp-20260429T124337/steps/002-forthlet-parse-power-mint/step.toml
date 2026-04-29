@@ -1,0 +1,8 @@
+number = 2
+slug = "forthlet-parse-power-mint"
+status = "pending"
+description = "Parse the Power mint form and record a registry entry. Acceptance: Power is r..."
+role = "production"
+context_files = []
+created_at = "2026-04-29T12:43:10"
+commits = []

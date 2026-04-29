@@ -1,0 +1,8 @@
+number = 1
+slug = "forthlet-forth-harness"
+status = "pending"
+description = "Create the minimal Forthlet project harness: forthlet.fth entry point, a scri..."
+role = "production"
+context_files = []
+created_at = "2026-04-29T12:43:09"
+commits = []

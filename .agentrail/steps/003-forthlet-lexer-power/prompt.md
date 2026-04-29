@@ -1,0 +1,1 @@
+Implement the ASCII lexer subset needed by the Power source. Acceptance: token dump for the Power fixture is deterministic, and malformed bytes or unexpected punctuation produce a deterministic error.

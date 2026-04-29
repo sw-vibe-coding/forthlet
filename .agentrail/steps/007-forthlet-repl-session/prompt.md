@@ -1,0 +1,1 @@
+Make the scripted path available as an interactive Tuplet REPL. Acceptance: a user can paste the Power definition, subsequent calls run in the same session, and errors restore the prompt without corrupting the registry.

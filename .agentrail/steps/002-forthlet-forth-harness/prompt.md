@@ -1,0 +1,1 @@
+Create the minimal Forthlet project harness: forthlet.fth entry point, a script to run it on ../sw-cor24-forth, one smoke fixture, and documented command for running tests. Acceptance: the harness starts and prints a known banner or prompt, and the test command is repeatable.

@@ -1,0 +1,8 @@
+number = 7
+slug = "forthlet-repl-session"
+status = "pending"
+description = "Make the scripted path available as an interactive Tuplet REPL. Acceptance: a..."
+role = "production"
+context_files = []
+created_at = "2026-04-29T12:44:10"
+commits = []

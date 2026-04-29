@@ -1,0 +1,1 @@
+Install and execute the MVP Power behavior from the parsed mint. Acceptance: Power(2, 8) prints 256, Power(3, 4) prints 81, and stack state is clean after each successful run.

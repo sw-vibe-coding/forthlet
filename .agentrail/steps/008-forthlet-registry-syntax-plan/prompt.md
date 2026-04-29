@@ -1,0 +1,1 @@
+Replace the MVP Power body special case with the first general registry mechanism for minted syntax and primitive verbs. Acceptance: at least one operator or control form is represented as registry data, and the design docs are updated with the concrete representation.

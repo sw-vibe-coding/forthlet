@@ -1,0 +1,1 @@
+Add required bad-output behavior. Acceptance: Power(5, 0) prints error: precondition failed: e > 0, Power(2) reports arity mismatch, and Powr(2, 8) reports unknown word.

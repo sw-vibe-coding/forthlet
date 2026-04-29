@@ -1,0 +1,8 @@
+number = 1
+slug = "scaffold-forthlet-docs"
+status = "in-progress"
+description = "Create the initial architecture, product, design, plan, and status documents...."
+role = "meta"
+context_files = []
+created_at = "2026-04-29T12:43:46"
+commits = []

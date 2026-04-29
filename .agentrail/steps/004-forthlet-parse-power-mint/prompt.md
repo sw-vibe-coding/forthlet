@@ -1,0 +1,1 @@
+Parse the Power mint form and record a registry entry. Acceptance: Power is recorded as a verb with arity 2 -> 1, input names n and e and output name p are retained, and parser rejects a malformed signature.

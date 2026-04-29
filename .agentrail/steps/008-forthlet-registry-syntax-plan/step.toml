@@ -1,0 +1,8 @@
+number = 8
+slug = "forthlet-registry-syntax-plan"
+status = "pending"
+description = "Replace the MVP Power body special case with the first general registry mecha..."
+role = "production"
+context_files = []
+created_at = "2026-04-29T12:44:14"
+commits = []
