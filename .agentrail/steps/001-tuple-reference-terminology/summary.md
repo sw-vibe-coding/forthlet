@@ -1,0 +1,1 @@
+Corrected docs/language-reference.md to be a Tuplet language reference for Forthlet, not a PAL reference. Removed all PAL terminology from the document and reframed the open naming questions around Tuplet/Forthlet only.
