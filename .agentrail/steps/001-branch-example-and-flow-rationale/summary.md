@@ -1,0 +1,1 @@
+Corrected the max assignment example to distinguish pseudocode from idiomatic 2D Tuplet branch assignment, documented arrows-to-nouns versus pipes-to-verbs, and clarified that a verb means a function or operator. Also added the small add verb example.
