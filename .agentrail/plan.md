@@ -1,1 +1,1 @@
-Document the Tuplet rationale for one diminutive unified mint operator used for creating/defining variables, functions, macros, flow-control directives, and future language constructs.
+Add a TDD lexer case for minting a typed variable with glyph source using BLACK SMALL SQUARE and DOUBLE-STRUCK CAPITAL Z, meaning create a variable named var of integer type. Extend the current Forth lexer minimally to recognize the glyph mint and integer type spelling.

@@ -115,6 +115,95 @@ The exact mnemonic set is a usability matter, not a semantic one. `:mint`
 is the motivating example because it can serve both as a Latin/ASCII
 source spelling and as an editor trigger for the mint glyph.
 
+## Mutation and Assignment
+
+Tuplet needs an explicit model of mutation. The current language
+rationale identifies nine kinds of mutation, including eight assignment
+kinds that are needed for practical programming. This taxonomy is not yet
+fully specified, but Tuplet should not collapse all mutation into the few
+ambiguous assignment forms common in other languages.
+
+The first settled assignment rule is directional deep copy:
+
+```text
+a <- b
+```
+
+This always means deep-copy the value of `b` into destination `a`. The
+arrow shows data flow from source to destination while the destination is
+being mutated.
+
+Tuplet also allows the equivalent rightward spelling:
+
+```text
+b -> a
+```
+
+This means the same deep copy as `a <- b`: data flows from `b` into `a`.
+The point is that assignment is not inherently left-only. The arrow
+direction identifies source and destination.
+
+The exact glyph spellings, ASCII fallbacks, and interaction with the
+signature/body arrows still need precise grammar rules.
+
+Example: accumulate the highest value seen so far by deep-copying the
+selected source into `maxy`.
+
+```text
+if a >= b then
+  maxy <- a
+else
+  maxy <- b
+end
+```
+
+Tuplet also needs compound assignment. In C, `var += 5` means:
+
+```text
+var = (var + 5)
+```
+
+Tuplet should express the same idea with arrow notation:
+
+```text
+var <-(+) 5
+```
+
+This means mutate `var` by deep-copying the result of `var + 5` back into
+`var`. The glyph surface may render the operator in a compact decorated
+group between the assignment arrow and the right-hand operand. The data
+flow rule remains the same: the arrow identifies the mutated destination,
+and the grouped operator identifies how the old destination value combines
+with the source value.
+
+The operator in a compound assignment is not limited to built-in
+arithmetic. If a user mints a new binary operator, that operator can be
+used in the compound assignment group:
+
+```text
+a <-(op) b
+b (op)-> a
+```
+
+Both forms mean:
+
+```text
+a <- a op b
+```
+
+The leftward spelling puts the destination first. The rightward spelling
+puts the source first and points into the destination. In both cases the
+arrow still identifies data flow and mutation target.
+
+Unary operators can also be used as compound assignments:
+
+```text
+a <-(fact)
+```
+
+This means deep-copy the result of applying unary `fact` to `a` back into
+`a`; for example, store the factorial of `a` into `a`.
+
 ## Minting
 
 The mint operation introduces new language. Tuplet intentionally expresses
@@ -150,6 +239,17 @@ new variable to be minted on the fly inside a nested expression or in the
 middle of a loop. Scope, lifetime, and visibility for such local minted
 names still need exact rules, but the language requirement is that
 creation remains available where the computation needs it.
+
+Typed scalar variable:
+
+```text
+* var:Z
+* var:Int
+```
+
+Both examples mean create a variable named `var` with integer type. The
+actual source may use the mint glyph and integer type glyph instead of
+their ASCII spellings.
 
 Tuple variable:
 

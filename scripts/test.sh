@@ -44,6 +44,14 @@ check_fixture "forthlet lex bad" \
   "${ROOT_DIR}/fixtures/lex-bad.fth" \
   "E 64"
 
+check_fixture "forthlet lex typed var glyph" \
+  "${ROOT_DIR}/fixtures/lex-typed-var-glyph.fth" \
+  "S I var : I Z"
+
+check_fixture "forthlet lex typed var Int alias" \
+  "${ROOT_DIR}/fixtures/lex-typed-var-int-alias.fth" \
+  "S I var : I Int"
+
 check_fixture "forthlet parse power" \
   "${ROOT_DIR}/fixtures/parse-power.fth" \
   "REG Power 2 n e 1 p"
