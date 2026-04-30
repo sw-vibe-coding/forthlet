@@ -1,8 +1,9 @@
 number = 1
 slug = "clarify-source-aliases"
-status = "in-progress"
+status = "completed"
 description = "Clarify docs/language-reference.md source-surface semantics: 2D is the only s..."
 role = "production"
 context_files = []
 created_at = "2026-04-30T11:51:25"
-commits = []
+completed_at = "2026-04-30T11:53:05"
+commits = ["570170b571d49a2c05e8e026319965b30652f00d"]

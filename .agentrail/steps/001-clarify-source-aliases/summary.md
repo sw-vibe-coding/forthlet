@@ -1,0 +1,1 @@
+Clarified that Tuplet source is a 2D positioned character buffer regardless of glyph or ASCII spelling. Added mnemonic aliases such as :mint as optional token spellings and stated that flattened/reordered projections are internal representations only.
