@@ -1,0 +1,1 @@
+Documented minted verb refinements in docs/language-reference.md: arity, purity, types, rank, order, partiality, and quad/error matrix certifications, all framed as 2D-visible Tuplet definition refinements.
