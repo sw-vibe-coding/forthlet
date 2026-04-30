@@ -177,6 +177,31 @@ PERR VAR
 This parser path is intentionally narrow: it proves typed scalar variable
 registration before general minted-name parsing exists.
 
+The `PTUP` and `PTAS` words recognize the first tuple-variable demo path:
+
+```text
+*coord2 -> (x y)
+coord2 <- 3, 9
+*coord2 -> (x y) <- 3, 9
+```
+
+The declaration registers `coord2` as a zero-input, two-output tuple
+variable verb with fields `x` and `y`:
+
+```text
+REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
+```
+
+The assignment emits:
+
+```text
+SET coord2 2 3 9
+```
+
+The one-stroke initializer emits both lines. This is still a
+deterministic parser/checker trace; general tuple storage and execution
+come later.
+
 ## Registry and Lowering
 
 The current lowering step is hand-shaped around the Power MVP.

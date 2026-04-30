@@ -92,6 +92,22 @@ check_fixture "forthlet parse typed var bad" \
   "${ROOT_DIR}/fixtures/parse-typed-var-bad.fth" \
   "PERR VAR"
 
+check_fixture "forthlet parse tuple var declaration" \
+  "${ROOT_DIR}/fixtures/parse-tuple-var-decl.fth" \
+  "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE"
+
+check_fixture "forthlet parse tuple var assignment" \
+  "${ROOT_DIR}/fixtures/parse-tuple-var-assign.fth" \
+  "SET coord2 2 3 9"
+
+check_fixture "forthlet parse tuple var initialized" \
+  "${ROOT_DIR}/fixtures/parse-tuple-var-init.fth" \
+  "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE SET coord2 2 3 9"
+
+check_fixture "forthlet parse tuple var bad" \
+  "${ROOT_DIR}/fixtures/parse-tuple-var-bad.fth" \
+  "PERR TVAR"
+
 check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"

@@ -2,11 +2,10 @@
 
 ## Current State
 
-The typed variable minting step is implemented. Forthlet now parses
-`* var:Z`, `* var:Int`, and the supported glyph mint plus integer glyph
-form into the same normalized scalar variable registry row. Malformed
-typed variable declarations produce `PERR VAR`. Power execution still
-runs through the existing Forth path.
+The tuple variable minting step is implemented. Forthlet now parses the
+first `coord2` tuple-variable declaration, whole-tuple assignment, and
+one-stroke mint plus initializer into deterministic registry/checker
+traces. Power execution still runs through the existing Forth path.
 
 ## Research Summary
 
@@ -39,9 +38,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with tuple variable
-minting: parse `*coord2 -> (x y)`, whole-tuple assignment, and one-stroke
-mint plus initialize forms into deterministic registry/checker traces.
+Continue the `tuplet-demo-generalization` saga with tuple arity checking:
+accept `a, b <- coord2` after `coord2` is minted and reject mismatched
+one-vs-two arity assignments with deterministic diagnostics.
 
 ## Open Questions
 
@@ -84,3 +83,5 @@ mint plus initialize forms into deterministic registry/checker traces.
   variable, and tuple variable rows.
 - Added `PVAR` typed scalar variable parsing for `Z`, `Int`, and the
   supported integer glyph spelling.
+- Added `PTUP` and `PTAS` tuple variable traces for `coord2` declaration,
+  whole-tuple assignment, and one-stroke initialization.

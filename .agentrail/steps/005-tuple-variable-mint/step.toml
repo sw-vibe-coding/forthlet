@@ -1,6 +1,6 @@
 number = 5
 slug = "tuple-variable-mint"
-status = "pending"
+status = "in-progress"
 description = "Parse tuple variable declarations and whole-tuple assignment. Acceptance: *co..."
 role = "legacy"
 context_files = []
