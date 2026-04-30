@@ -1,0 +1,1 @@
+Created docs/language-reference.md with a PAL language definition distilled from Tuplet, tuplet-rs, and DiscoveryOne references. Captured the mint/glyph model, tuple-first semantics, examples beyond Power, current Forthlet subset, and open design questions.
