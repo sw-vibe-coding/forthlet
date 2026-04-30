@@ -1,0 +1,1 @@
+Added the first registry-backed primitive operator for multiply, routed Power execution through it, added a registry dump fixture, and documented the concrete representation.
