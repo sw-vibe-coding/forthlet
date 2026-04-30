@@ -1,0 +1,1 @@
+Document in docs/language-reference.md the Tuplet rationale for one diminutive unified mint operator used for creating/defining variables, functions, macros, flow-control directives, and future language constructs. Keep it language-focused and Tuplet-only.

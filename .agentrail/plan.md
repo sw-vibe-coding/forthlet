@@ -1,1 +1,1 @@
-Document Tuplet minted verb refinements in docs/language-reference.md: arity, purity, types, rank, order, partiality, and quad/error matrix certifications, all visible in 2D representation.
+Document the Tuplet rationale for one diminutive unified mint operator used for creating/defining variables, functions, macros, flow-control directives, and future language constructs.

@@ -82,6 +82,12 @@ without them. Input tools such as Espanso or Emacs may expand mnemonic
 aliases into glyphs while editing; the lexer/parser should also be able
 to accept the aliases directly.
 
+The extended glyph set must be enterable from any device: desktop
+keyboard, phone, keypad, remote terminal, or limited ASCII-only input
+method. Every required glyph therefore needs a plain-text spelling or
+mnemonic alias. Glyph input is an ergonomic layer, not a hardware
+requirement.
+
 The minimal token vocabulary is:
 
 | Role | ASCII spelling | Mnemonic alias | Glyph spelling |
@@ -111,9 +117,39 @@ source spelling and as an editor trigger for the mint glyph.
 
 ## Minting
 
-The mint operation introduces new language. A binding, verb, tuple shape,
-constructor, primitive, or syntax template is invalid as a new definition
-unless it is minted.
+The mint operation introduces new language. Tuplet intentionally expresses
+the concept of creating, making, defining, or bringing a thing into the
+language with one unified operator.
+
+The operator must be diminutive: small enough to sit naturally inside a
+2D definition without visually dominating the thing being minted. The
+glyph and ASCII spellings are short for that reason. `:mint` is a usable
+Latin/ASCII alias and editor trigger, but the core surface wants the
+operator itself to be compact.
+
+The same mint operator is used for every kind of definition:
+
+- variables and tuple variables
+- verbs and functions
+- macros and syntax templates
+- flow-control directives
+- constructors and tagged data
+- primitive bridges
+- future definition kinds that still mean "create this language thing"
+
+This is a design rule, not just a spelling convention. Tuplet should not
+grow separate top-level creation operators for each category. The kind of
+thing being minted can be determined by the surrounding 2D form, the name,
+or a keyword such as `syntax`, but the act of definition remains the same.
+
+A binding, verb, tuple shape, constructor, primitive, or syntax template
+is invalid as a new definition unless it is minted.
+
+Minting is not restricted to top-level definitions. Tuplet should allow a
+new variable to be minted on the fly inside a nested expression or in the
+middle of a loop. Scope, lifetime, and visibility for such local minted
+names still need exact rules, but the language requirement is that
+creation remains available where the computation needs it.
 
 Tuple variable:
 
