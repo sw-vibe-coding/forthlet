@@ -24,6 +24,45 @@ and migrate toward another as its design and user community mature.
 | Emetic | Deliberately painful or maximally inefficient to use. | INTERCAL, brainfuck, Dreamberd |
 | Acmatic | Attempts to approximate a hypothetical ideal language. | ideal-language research projects |
 
+## Turing Complete and Power Complete
+
+A programming language is Turing complete when it can express the basic
+control structure needed for general computation. In practical language
+design terms, this means the language supports the three Ss:
+
+| Capability | Meaning |
+|---|---|
+| Sequencing | Incremental execution of statements or blocks. |
+| Selecting | Predicated conditional execution, such as `if` forms or matches. |
+| Cycling | Repetition, including definite and indefinite loops. |
+
+Once these are present, the language is maximally capable in the narrow
+sense that it can encode solutions to computable data transformation
+problems, provided those solutions are possible at all.
+
+That is an important bar, but it is still a low one. Turing completeness
+says little about elegance, simplicity, concision, readability, or beauty
+of expression.
+
+Tuplet is motivated by a higher bar: power-completeness.
+
+A language is power-complete when it does not prevent a concept, idea, or
+abstraction from being expressed with maximum eloquence. The programmer
+should be able to describe the solution domain in terms of the problem
+domain, rather than continually translating the problem into accidental
+limitations of the language.
+
+Extensibility is relevant but not sufficient. Allowing user extension
+does not automatically prove that a language is power-complete. However,
+a language that prevents augmentation is necessarily not power-complete,
+because it blocks users from adding missing concepts when the fixed
+language surface is not eloquent enough.
+
+Historical footnote: one reading of the original PL/1 mandate is that it
+aspired toward this kind of power-completeness. That aspiration was not
+realized, but it is useful context for the difference between broad
+ambition and an actually eloquent extensible language.
+
 ## Tuplet Positioning
 
 Tuplet is primarily monotonic and academic:

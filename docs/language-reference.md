@@ -539,6 +539,20 @@ Field names should matter for checking, documentation, editor
 affordances, and safe splicing. Positional use should remain available
 for concise numeric code.
 
+### Named Tuple Variables
+
+For tuples to be true first-class citizens, Tuplet needs named tuples:
+tuple variables that can be passed around directly while remaining
+unboxed. A tuple variable is not merely a boxed record object. When used
+in a call site, it can contribute its fields as the tuple it names.
+
+Tuple variables must also be visually recognizable at a glance in source.
+Arity-bearing names such as `coord2` are one candidate convention: the
+suffix tells both reader and checker that the name contributes two
+values. Other glyph or typography conventions may exist, but the source
+must make tuple variables obvious without requiring hover text or external
+metadata.
+
 ### Destructuring
 
 Destructuring is ordinary assignment:

@@ -1,1 +1,1 @@
-Add an ASCII-safe background document capturing the taxonomy of programming-language motivations and positioning Tuplet's motivation without polluting the Tuplet language reference.
+Extend docs/motivation.md with Tuplet motivation around Turing completeness versus power-completeness: sequencing, selecting, cycling are necessary but low-bar capability; power-complete languages should not prevent concepts, ideas, or abstractions from being expressed with maximum eloquence.
