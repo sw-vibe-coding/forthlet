@@ -1,0 +1,237 @@
+# Forthlet Implementation
+
+## Purpose
+
+This document describes how the current Forthlet implementation uses
+Forth to accept Tuplet 2D source, lex it, parse it, lower it, and run the
+result. It is intentionally separate from `docs/language-reference.md`:
+the language reference describes Tuplet; this file describes the current
+Forth implementation strategy and its present limitations.
+
+## Runtime Host
+
+Forthlet is loaded into the COR24 Forth kernel from `../sw-cor24-forth`.
+The main entry script is `scripts/run-fixture.sh`:
+
+1. It checks that `../sw-cor24-forth/forth.s` exists.
+2. It appends escaped newlines to `forthlet.fth` and the requested
+   fixture.
+3. It sends that combined input to `cor24-run --run ../sw-cor24-forth/forth.s`.
+
+The Forth kernel provides the execution environment. Forthlet itself is
+the set of words in `forthlet.fth`.
+
+## Source Entry Paths
+
+There are two current source entry paths.
+
+### Forth Fixtures
+
+Files under `fixtures/` are Forth scripts. They usually allocate a byte
+buffer at `HERE @`, append source bytes with `C,`, terminate the buffer
+with byte `126`, then invoke a Forthlet word such as `LEX`, `PARSE`, or
+`PWR`.
+
+Example shape:
+
+```text
+HERE @
+42 C, 80 C, ...
+126 C,
+PARSE
+```
+
+This is not Tuplet source syntax. It is a test harness representation for
+feeding bytes to the current Forth words.
+
+### `.flt` Runner
+
+`scripts/run-flt.sh` accepts an editable `.flt` file and a call string.
+Today it supports only the canonical Power fixture in
+`examples/power.flt`.
+
+The script first validates that the file still has the expected three-line
+2D Power source shape. It looks for the mint line, initializer branch,
+loop text, side condition, and multiplication branch. This check exists
+to protect the user-facing 2D source from being silently replaced by the
+temporary linear fixture form.
+
+After validation, the script builds a temporary Forth fixture containing
+the current ASCII lowering of the Power definition, invokes `PARSE`, then
+runs one supported call:
+
+```text
+Power(2, 8) -> 2 8 PWR
+Power(3, 4) -> 3 4 PWR
+Power(5, 0) -> 5 0 PWR
+```
+
+That temporary fixture is an internal representation. The editable source
+remains the 2D `.flt` file.
+
+## Lexing
+
+Lexing is implemented in Forth by words in `forthlet.fth`.
+
+The lexer reads a byte buffer ending in byte `126`. It advances a pointer
+through the buffer and emits a simple token trace to UART. The current
+token vocabulary is deliberately small:
+
+| Token trace | Meaning |
+|---|---|
+| `S` | mint/operator star byte `42` |
+| `I <name>` | identifier |
+| `N <digits>` | integer literal |
+| `RA` | right arrow `->` |
+| `LA` | left arrow `<-` |
+| single punctuation | `(`, `)`, `,`, `:`, `>`, `=` |
+| `E <byte>` | malformed or unsupported byte |
+
+Key lexer words:
+
+- `ALP`, `DIG`, `IDCH`: classify identifier and digit bytes.
+- `LID`: emit an identifier token.
+- `LNUM`: emit a number token.
+- `LCOMMENT`: skip a line comment.
+- `LTOK`: classify and emit one token.
+- `LEX`: loop over the byte buffer until terminator `126`.
+
+The lexer currently handles ASCII source bytes for the temporary internal
+form. Full Tuplet source support still needs coordinate-aware 2D lexing
+and token-spelling aliases such as glyphs and `:mint`.
+
+## Parsing
+
+Parsing is currently a narrow recognizer for the Power definition, not a
+general Tuplet parser.
+
+The `PARSE` word checks for this ASCII internal definition prefix:
+
+```text
+*Power (n: Z, e: Z) -> (p: Z) <-
+```
+
+It uses `EX` to consume expected bytes. On success, it emits the registry
+summary:
+
+```text
+REG Power 2 n e 1 p
+```
+
+On failure, it emits:
+
+```text
+PERR SIG
+```
+
+The current parser therefore proves the path from a minted Power
+signature to a callable registry entry, but it does not yet parse
+arbitrary 2D Tuplet source, arbitrary minted names, syntax templates, or
+tuple destructuring.
+
+## Registry and Lowering
+
+The current lowering step is hand-shaped around the Power MVP.
+
+`PARSE` emits a registry summary for `Power`. The multiply primitive is
+represented by:
+
+```text
+: RMUL 42 2 1 ;
+: RMD ... ;
+: PMUL RMUL DROP DROP DROP * ;
+```
+
+`RMUL` records the primitive shape for multiplication: operator byte,
+input arity `2`, output arity `1`. `RMD` prints the registry entry, and
+`PMUL` uses that primitive entry before performing Forth multiplication.
+
+The Power body is lowered to direct Forth words:
+
+```text
+: POW 1 SWAP BEGIN DUP 0= IF DROP SWAP DROP -1 ELSE >R OVER PMUL R> 1 - 0 THEN UNTIL ;
+: PWR DUP 1 < IF DROP DROP PE ELSE POW . THEN ;
+```
+
+`POW` implements repeated multiplication. `PWR` is the callable entry
+point for `Power`; it checks the exponent precondition, calls `POW`, and
+prints the result.
+
+This direct lowering is a placeholder for a future registry-driven
+lowering path. The intended path is:
+
+1. Parse 2D Tuplet source into a coordinate-aware AST.
+2. Register minted definitions and syntax forms.
+3. Check tuple arity and source shape.
+4. Lower the checked Tuplet form into Forth words or an internal Forthlet
+   IR.
+5. Execute the lowered word in the Forth runtime.
+
+## Running
+
+Power calls are currently run by invoking `PWR` with two stack values:
+
+```text
+2 8 PWR
+3 4 PWR
+5 0 PWR
+```
+
+Expected behavior:
+
+- `2 8 PWR` prints `256`.
+- `3 4 PWR` prints `81`.
+- `5 0 PWR` prints `error: precondition failed: e > 0`.
+
+The test fixtures also check arity and unknown-word error messages. Those
+errors are currently scripted fixture behavior around the Power path, not
+general Tuplet diagnostics.
+
+## REPL
+
+`scripts/repl.sh` loads `forthlet.fth`, runs `FS`, and starts
+`cor24-run` in terminal mode. `FS` prints:
+
+```text
+Forthlet REPL ready
+tuplet>
+```
+
+The REPL fixture pastes the Power registration and several calls into the
+Forth runtime. This proves that the current words survive a small
+interactive session, including continuing after a precondition error.
+
+## Test Coverage
+
+`scripts/test.sh` exercises the current implementation through fixtures:
+
+- smoke loading and prompt output
+- Power lexing
+- malformed-byte lexing
+- Power signature parsing
+- bad signature rejection
+- multiply primitive registry output
+- successful Power calls
+- precondition, arity, and unknown-word errors
+- scripted REPL session
+- `.flt` runner calls against the editable 2D Power source
+
+Run it with:
+
+```bash
+./scripts/test.sh
+```
+
+## Current Boundaries
+
+The current implementation does not yet provide:
+
+- coordinate-aware general 2D lexing
+- glyph or mnemonic token aliases in the Forth lexer
+- a general parser for minted definitions
+- a registry-driven syntax parser
+- tuple variable storage, destructuring, or call-site splicing
+- general lowering from Tuplet AST to Forth words
+- general diagnostics with source coordinates
+
+Those are the next implementation concerns after the Power slice.

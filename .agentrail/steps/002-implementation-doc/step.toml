@@ -1,6 +1,6 @@
 number = 2
 slug = "implementation-doc"
-status = "pending"
+status = "in-progress"
 description = "Create docs/implementation.md explaining how the Forth implementation lexes, ..."
 role = "legacy"
 context_files = []
