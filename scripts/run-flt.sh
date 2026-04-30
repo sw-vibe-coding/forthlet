@@ -10,15 +10,7 @@ if [ ! -f "${SOURCE}" ]; then
   exit 1
 fi
 
-if ! grep -q "• Power" "${SOURCE}" \
-  || ! grep -q "⎧ 1 →" "${SOURCE}" \
-  || ! grep -q "loop e times" "${SOURCE}" \
-  || ! grep -q "iff e is positive" "${SOURCE}" \
-  || ! grep -q "⎩ n (×) →" "${SOURCE}"; then
-  echo "error: unsupported .flt source shape: ${SOURCE}" >&2
-  echo "expected the 3-line 2D Power glyph form" >&2
-  exit 1
-fi
+"${ROOT_DIR}/scripts/check-flt-shape.sh" "${SOURCE}" power >/dev/null
 
 case "${CALL}" in
   "Power(2, 8)"|"Power(2,8)")

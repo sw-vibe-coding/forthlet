@@ -110,3 +110,23 @@ check_command "forthlet flt power 2 8" \
 check_command "forthlet flt power 5 0" \
   "error: precondition failed: e > 0" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(5, 0)"
+
+check_command "forthlet flt shape power" \
+  "SHAPE power OK" \
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/power.flt" power
+
+check_command "forthlet flt shape typed var" \
+  "SHAPE typed-var OK" \
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/typed-var.flt" typed-var
+
+check_command "forthlet flt shape tuple var" \
+  "SHAPE tuple-var OK" \
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/tuple-var.flt" tuple-var
+
+check_command "forthlet flt shape tuple operators" \
+  "SHAPE tuple-operators OK" \
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators
+
+check_command "forthlet flt shape plot splicing" \
+  "SHAPE plot-splicing OK" \
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing

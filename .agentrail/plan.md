@@ -1,1 +1,1 @@
-Update docs/plan.md with an incremental roadmap for making Forthlet more general and demo-ready for Tuplet 2D syntax concepts. The plan should break recent ideas into narrow sagas/steps that preserve the Forth-only implementation boundary and test-driven workflow.
+Support enough general source handling, registry data, tuple shape checking, and demo fixtures to show Tuplet concepts beyond Power while staying inside a small Forth implementation. Work incrementally from source fixtures and shape checks toward lexer/parser/checker/runtime support.

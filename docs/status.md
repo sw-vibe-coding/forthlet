@@ -2,9 +2,10 @@
 
 ## Current State
 
-The registry/syntax planning step is implemented. The multiply operator now
-has a concrete primitive registry entry (`RMUL`/`RMD`/`PMUL`), and `POW`
-executes multiplication through that registered primitive.
+The first Tuplet demo generalization step is implemented. Forthlet now has
+a `.flt` source shape checker for multiple editable 2D demo files, while
+Power execution still runs through the existing Forth path. The new demos
+are source fixtures only; they do not have semantic execution yet.
 
 ## Research Summary
 
@@ -37,8 +38,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Start a new saga for general registry table storage, lookup, and user-minted
-syntax expansion beyond the current singleton primitive entry.
+Continue the `tuplet-demo-generalization` saga with token alias coverage:
+ASCII `:mint`, existing mint glyph coverage, type aliases, punctuation,
+arity-bearing names, and deterministic unsupported-glyph errors.
 
 ## Open Questions
 
@@ -71,3 +73,7 @@ syntax expansion beyond the current singleton primitive entry.
   three-line 2D glyph source.
 - Added the first primitive registry entry for multiply and routed Power
   execution through it.
+- Added editable `.flt` demo placeholders for typed variable minting, tuple
+  variable minting, tuple-valued operators, and plot tuple splicing.
+- Added `scripts/check-flt-shape.sh` and test coverage for named `.flt`
+  source shape validation.

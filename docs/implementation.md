@@ -23,7 +23,7 @@ the set of words in `forthlet.fth`.
 
 ## Source Entry Paths
 
-There are two current source entry paths.
+There are three current source entry paths.
 
 ### Forth Fixtures
 
@@ -43,6 +43,25 @@ PARSE
 
 This is not Tuplet source syntax. It is a test harness representation for
 feeding bytes to the current Forth words.
+
+### `.flt` Shape Checks
+
+`scripts/check-flt-shape.sh` validates editable `.flt` demo files by
+name. This is a source-preservation check, not semantic execution. It
+exists so new demos can be added as real 2D source fixtures before the
+Forth parser supports their full behavior.
+
+Current checked demo shapes:
+
+- `power`
+- `typed-var`
+- `tuple-var`
+- `tuple-operators`
+- `plot-splicing`
+
+The checker looks for expected source fragments and prints a stable
+`SHAPE <demo> OK` line when the authored 2D buffer still has the expected
+form.
 
 ### `.flt` Runner
 

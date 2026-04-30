@@ -1,0 +1,8 @@
+number = 1
+slug = "demo-source-fixtures"
+status = "in-progress"
+description = "Create a repeatable source-fixture path for multiple editable .flt demos, not..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T13:41:07"
+commits = []
