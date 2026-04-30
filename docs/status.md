@@ -2,11 +2,11 @@
 
 ## Current State
 
-The token alias coverage step is implemented. Forthlet now lexes `:mint`
-as the mint token, keeps existing mint glyph coverage, accepts
-arity-bearing names such as `coord2`, accepts question-suffix identifiers
-such as `success?`, and reports deterministic unsupported-glyph byte
-errors. Power execution still runs through the existing Forth path.
+The registry table core step is implemented. Forthlet preserves the
+original multiply primitive registry dump and now also exposes a
+table-shaped registry dump with entries for a primitive, a verb, a scalar
+variable placeholder, and a tuple variable placeholder. Power execution
+still runs through the existing Forth path.
 
 ## Research Summary
 
@@ -39,9 +39,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with registry table core:
-store multiple minted entries with name, kind, input arity, output arity,
-and host action or placeholder action while preserving Power behavior.
+Continue the `tuplet-demo-generalization` saga with typed variable
+minting: parse and register `* var:Z` and `* var:Int` with deterministic
+diagnostics for malformed declarations.
 
 ## Open Questions
 
@@ -80,3 +80,5 @@ and host action or placeholder action while preserving Power behavior.
   source shape validation.
 - Added lexer coverage for `:mint`, question-suffix identifiers,
   arity-bearing names, and deterministic unsupported-glyph byte traces.
+- Added `RTD`, a table-shaped registry dump with primitive, verb, scalar
+  variable, and tuple variable rows.

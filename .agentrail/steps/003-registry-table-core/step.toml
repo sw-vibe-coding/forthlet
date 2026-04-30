@@ -1,6 +1,6 @@
 number = 3
 slug = "registry-table-core"
-status = "pending"
+status = "in-progress"
 description = "Replace singleton registry behavior with a small table that can store multipl..."
 role = "legacy"
 context_files = []

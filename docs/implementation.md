@@ -158,8 +158,14 @@ tuple destructuring.
 
 The current lowering step is hand-shaped around the Power MVP.
 
-`PARSE` emits a registry summary for `Power`. The multiply primitive is
-represented by:
+`PARSE` emits a registry summary for `Power`. The registry now has two
+visible surfaces:
+
+- `RMD` preserves the original singleton multiply primitive dump used by
+  the Power MVP tests.
+- `RTD` dumps the first table-shaped registry view with multiple entries.
+
+The multiply primitive is represented by:
 
 ```text
 : RMUL 42 2 1 ;
@@ -170,6 +176,20 @@ represented by:
 `RMUL` records the primitive shape for multiplication: operator byte,
 input arity `2`, output arity `1`. `RMD` prints the registry entry, and
 `PMUL` uses that primitive entry before performing Forth multiplication.
+
+The table-shaped dump currently includes four rows:
+
+```text
+PREG * PRIM 2 1 HOST *
+PREG Power VERB 2 1 HOST PWR
+PREG var VAR 0 1 HOST CELL
+PREG coord2 TVAR 0 2 HOST TUPLE
+```
+
+This gives later parser work a concrete registry target for primitives,
+verbs, scalar variables, and tuple variables. The current table rows are
+still narrow Forth words, not a fully general allocation and lookup
+system.
 
 The Power body is lowered to direct Forth words:
 

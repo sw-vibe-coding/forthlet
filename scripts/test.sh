@@ -80,6 +80,10 @@ check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"
 
+check_fixture "forthlet registry table core" \
+  "${ROOT_DIR}/fixtures/registry-table.fth" \
+  "PREG * PRIM 2 1 HOST * PREG Power VERB 2 1 HOST PWR PREG var VAR 0 1 HOST CELL PREG coord2 TVAR 0 2 HOST TUPLE"
+
 check_fixture "forthlet run power 2 8" \
   "${ROOT_DIR}/fixtures/run-power-2-8.fth" \
   "256 0"
