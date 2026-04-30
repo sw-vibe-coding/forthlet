@@ -1,0 +1,1 @@
+Extended lexer coverage for :mint, question-suffix identifiers, arity-bearing names, and deterministic unsupported-glyph traces while preserving existing glyph mint and integer alias behavior.
