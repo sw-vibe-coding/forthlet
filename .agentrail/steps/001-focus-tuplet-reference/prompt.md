@@ -1,0 +1,1 @@
+Revise docs/language-reference.md so it describes Tuplet itself, centered on 2D syntax and tuple/mint semantics. Remove DiscoveryOne, 3D/facet, implementation-family, and PAL/background framing from the language reference. Keep examples and current implementation notes only insofar as they clarify Tuplet.

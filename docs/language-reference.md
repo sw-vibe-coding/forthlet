@@ -2,64 +2,72 @@
 
 ## Status
 
-This file is the working language reference for Tuplet as implemented in
-this repository by Forthlet. It did not exist before this step.
+This is an early draft of what makes Tuplet itself Tuplet. It describes
+the intended language, not project history.
 
-The implementation in this repository is intentionally much smaller than
-the language described here. Today Forthlet can validate and run the
-three-line 2D Power source in `examples/power.flt`, route multiplication
-through the primitive registry, and report the current Power error cases.
-This reference defines the intended language so the Forth implementation
-has a stable target.
+## What Tuplet Is
 
-## Definition
+Tuplet is a tuple-oriented, mint-extensible, 2D programming language.
 
-Tuplet is a tuple-oriented, mint-extensible, glyph-authored programming
-language. A program is a collection of minted definitions. Each definition
-describes a transform from an input tuple to an output tuple, plus any
-syntax, control forms, assertions, or lower-level primitive links needed
-to make that transform executable.
+A Tuplet program is built from minted definitions. A definition introduces
+a name, tuple shape, verb, syntax form, constructor, or primitive bridge.
+The central semantic shape is a tuple transform:
 
-The language has three core ideas:
+```text
+(input tuple) -> (output tuple)
+```
 
-1. New language is minted. A binding, verb, tuple shape, constructor, or
-   syntax template is introduced only by a mint operation.
-2. Computation is tuple shaped. Calls consume tuples and produce tuples;
-   multiple outputs, destructuring, tuple splicing, and named tuple fields
-   are normal, not special cases.
-3. Source is spatial. Tuplet source may be authored as a glyph buffer
-   where layout carries meaning. The linear ASCII spellings are canonical
-   fallbacks and test forms, not a license to flatten the authored buffer
-   when the user supplied a 2D source.
+Tuplet has three defining commitments:
 
-Tuplet should feel closer to Forth or Lisp in extensibility than to a
-fixed syntax language: a small kernel exists so users can define the rest.
-Unlike Forth, the primary visible data shape is not an anonymous stack
-effect but a named tuple effect.
+1. The source surface is 2D. Glyph position and alignment are part of the
+   syntax. A Tuplet file is not merely a one-line program with decorative
+   whitespace.
+2. New language is minted. User code extends the language by minting
+   names and syntax forms rather than waiting for compiler changes.
+3. Tuples are first-class program structure. Multiple outputs,
+   destructuring, tuple splicing, tuple-shaped signatures, and named tuple
+   fields are ordinary features.
 
-## Kernel
+Tuplet is meant to have the extensibility feel of Forth or Lisp while
+making tuple effects visible in the source instead of hiding them on an
+anonymous stack or behind ad hoc multiple-return conventions.
 
-The kernel is deliberately small:
+## 2D Source Model
 
-- Mint operation: introduces a new name, tuple shape, verb, syntax form,
-  constructor, or registry entry.
-- Assignment: writes values into an existing binding or destructures a
-  tuple into bindings.
-- Signature arrow: separates an input tuple from an output tuple.
-- Body arrow: marks the produced value path inside a definition.
-- Tuple delimiters and separators: group input and output fields.
-- Slots: placeholders used by syntax templates.
-- Syntax minting: defines a user syntax template and its expansion.
-- Primitive bridge: links a minted verb to a host primitive.
+Tuplet source is a positioned glyph buffer. The parser reads characters
+with coordinates and recognizes definitions from their spatial
+relationships.
 
-Everything else belongs in a prelude or user library when possible:
-arithmetic operators, conditionals, loops, result handling, pipelines,
-records, algebraic constructors, tests, and domain-specific notation.
+The canonical Power source in `examples/power.flt` is a three-line 2D
+buffer. Its mint operation is on the middle line. The initializer,
+signature, side condition, loop, and multiplication branch occupy
+different positions in that buffer. That shape is the source syntax; it
+must not be flattened into a single line and then called equivalent.
+
+Linear ASCII examples in this document are explanatory notation. They are
+useful for tests, logs, and describing semantics, but they are not the
+preferred editing surface for the language.
+
+### Spatial Roles
+
+A 2D Tuplet definition can place related clauses around the minted name:
+
+- The minted name anchors the definition.
+- Input and output tuple signatures attach to the anchor.
+- Initial output values can appear on a branch.
+- Guards and side conditions can sit beside the control phrase they
+  constrain.
+- Body expressions can occupy separate rows or branches.
+
+The exact coordinate grammar is still open, but preserving the authored
+2D buffer is not open: a conforming Tuplet parser must treat source
+position as meaningful.
 
 ## Glyph Surface
 
-Tuplet has an ASCII surface for tools and a glyph surface for editing. The
-lexer folds recognized glyphs to canonical token kinds before parsing.
+Tuplet has an ASCII fallback surface and a glyph editing surface. The
+lexer folds recognized glyphs to canonical token kinds before later
+phases inspect the program.
 
 The minimal glyph vocabulary is:
 
@@ -69,13 +77,12 @@ The minimal glyph vocabulary is:
 | Assignment/body input | `<-` | LEFTWARDS ARROW U+2190 or LONG LEFTWARDS ARROW U+27F5 |
 | Signature/body output | `->` | RIGHTWARDS ARROW U+2192 or LONG RIGHTWARDS ARROW U+27F6 |
 | Tuple grouping | `(` and `)` | same |
-| Block grouping | `{` and `}` | same, with future box-drawing aliases possible |
+| Block grouping | `{` and `}` | same |
 | Separator | `,` | same |
 | Slot | `_` | same |
 | Comment | `#` | same |
 
-Useful language glyphs are also expected to fold into canonical verbs or
-type tags:
+Useful language glyphs are also expected to fold into canonical names:
 
 - Integer type: DOUBLE-STRUCK CAPITAL Z U+2124, folded to `Z`.
 - Natural, real, complex types: folded to `N`, `R`, `C`.
@@ -85,15 +92,14 @@ type tags:
   equal, membership, and similar math symbols.
 - Logic: glyph spellings for and, or, and not.
 
-The actual editable Power example is in `examples/power.flt`. It is a
-three-line 2D glyph source buffer. The mint operation is on the middle
-line, not the first line. The parser must preserve that source shape and
-derive the definition from coordinates and glyph roles rather than first
-flattening the source into a convenient one-line form.
+Glyphs are not decoration. They are the compact source alphabet for the
+2D editor and parser.
 
-## Minted Definitions
+## Minting
 
-A minted name can introduce several related kinds of definition.
+The mint operation introduces new language. A binding, verb, tuple shape,
+constructor, primitive, or syntax template is invalid as a new definition
+unless it is minted.
 
 Tuple variable:
 
@@ -120,14 +126,8 @@ Verb signature with body:
   a + b ->
 ```
 
-In the current long-term model, a verb is a tuple transform:
-
-```text
-(input tuple) -> (output tuple)
-```
-
-Named fields are part of the user-facing contract. The checker must know
-input arity, output arity, field names, and any available type tags.
+The checker records input arity, output arity, field names, and any type
+tags. The body must produce the output tuple promised by the signature.
 
 Syntax template:
 
@@ -136,8 +136,8 @@ Syntax template:
   _1 while _2
 ```
 
-This declares syntax with two slots. The template and expansion are
-registry data; they are not hard-coded parser branches.
+This declares a two-slot syntax form. The parser should use the minted
+syntax registry instead of hard-coding each control form.
 
 Primitive bridge:
 
@@ -146,13 +146,36 @@ Primitive bridge:
   prim/forth "RMUL"
 ```
 
-The exact bridge spelling is still implementation-specific, but the
-language model is that primitive operations are minted registry entries.
+The exact bridge spelling is host-specific, but the language model is
+that primitives are named through minted registry entries.
 
 ## Tuple Semantics
 
-Tuplet should deliver more than "multiple return values." Tuples are the
+Tuplet should deliver more than multiple return values. Tuples are the
 main semantic unit of the language.
+
+The research notes point at a gap in existing languages: many languages
+force a choice between anonymous positional tuples and named records or
+structs. Tuplet should explore a middle ground where a value can be
+compact and tuple-like, but still carry field names, arity, and callable
+behavior.
+
+These are design targets, not all settled requirements:
+
+- A tuple value may have named fields and positional order at the same
+  time.
+- A tuple value may be invoked as an argument bundle, contributing its
+  fields to a larger call.
+- Tuple arity should be visible to both reader and checker, possibly
+  through naming conventions such as `coord2` or glyph/subscript forms.
+- Tuple variables should support both whole-value assignment and
+  destructuring.
+- The caller should be able to choose the amount of bundled refinement:
+  `coord2` can provide `x y`, a larger point tuple can provide `x y color
+  transparency`, and the same `plot` verb can accept either shape when
+  the final argument tuple matches.
+- Tuple shape should participate in syntax, checking, editor display, and
+  generated code.
 
 ### Arity
 
@@ -182,10 +205,9 @@ Tuple fields may have names:
 *coord2 -> (x y)
 ```
 
-The current design question is how type-significant those names are.
-The intended direction is that names should matter for checking,
-documentation, editor affordances, and safe splicing, while positional
-use remains available for concise numeric code.
+Field names should matter for checking, documentation, editor
+affordances, and safe splicing. Positional use should remain available
+for concise numeric code.
 
 ### Destructuring
 
@@ -214,31 +236,27 @@ success? <- plot (coord2 Red 50%)
 value. The call supplies four arguments without requiring field accessors
 such as `coord2.x` and `coord2.y`.
 
-This is one of the key tuple-first promises: a tuple is not just a
-container passed as one opaque object. It can also be a first-class
-argument slice whose shape participates in arity checking.
+This is a key tuple-first promise: a tuple is not just a container passed
+as one opaque object. It can also be a first-class argument slice whose
+shape participates in arity checking.
 
-### Open Tuples and Update
+### Candidate: Open Tuples and Update
 
-The intended language should support open tuple types:
+Tuplet may support open tuple types:
 
 ```text
 (x: Int, y: Int, ...)
 ```
 
 A transform over an open tuple can consume or update known fields while
-preserving unknown fields. This is important for pipelines, records,
-faceted source metadata, and DSLs that add aspects without rewriting
-older definitions.
+preserving unknown fields. Tuple update and merge should be first-class
+operations with explicit conflict policy: reject conflicts, left wins,
+right wins, or use a minted resolver.
 
-Tuple update and merge should be first-class operations. Conflict policy
-must be explicit: reject conflicts, left wins, right wins, or use a
-minted resolver.
+### Candidate: Tuple Pattern Dispatch
 
-### Tuple Pattern Dispatch
-
-Pattern matching and syntax matching should both work over tuple shape.
-For example, Result handling can be expressed as ordinary minted data and
+Pattern matching and syntax matching should work over tuple shape.
+Recoverable error handling can be expressed as minted tagged tuples and
 minted syntax:
 
 ```text
@@ -255,32 +273,37 @@ minted syntax:
 handle r ok n -> print_int n err m -> print m end
 ```
 
-The language should not need a separate exception mechanism to express
-basic recoverable errors.
+Tuplet should not need a separate exception mechanism to express basic
+recoverable errors.
 
-## Spatial Source
+## Extensible Syntax
 
-Tuplet source can be linear, 2D, or eventually faceted/3D.
+Tuplet keeps the kernel small by making syntax a minted resource.
 
-The Forthlet `.flt` target is the 2D source form. A source buffer is a
-grid of characters. Glyph positions matter. A parser may project useful
-linear token streams from that grid, but the editable source remains the
-grid.
+Control flow, ergonomic operators, tests, records, and tagged data should
+be definable in a prelude or user file. A useful rule of thumb: if a form
+can be described as a template over slots plus an expansion, it should be
+minted rather than built into the compiler.
 
-DiscoveryOne generalizes the same idea into facets:
+Examples:
 
-- Front: readable algorithm story.
-- Left: input tuple fields and types.
-- Right: output tuple fields and types.
-- Top: preconditions.
-- Bottom: postconditions.
-- Rear: generated or lowered representation.
-- Internal layers: implementation detail, tracing, error handling, and
-  instrumentation.
+```text
+*syntax do _ while _ end expand
+  _1 while _2
+```
 
-The Forthlet implementation does not need to implement all DiscoveryOne
-facets immediately. It does need to avoid designing itself into a corner
-where the only valid source form is a flattened text line.
+```text
+*syntax unless _ do _ end expand
+  if not _1 then _2 end
+```
+
+```text
+*syntax _ |> _ expand
+  _1 _2
+```
+
+The extensibility target is that a Tuplet user can grow a readable DSL
+without leaving Tuplet.
 
 ## Examples Beyond Power
 
@@ -324,12 +347,9 @@ Demonstrates user-minted control syntax.
   _1 while _2
 ```
 
-DiscoveryOne carries a runnable fixture where this syntax prints `1 2 3`
-and returns `3`.
-
 ### `unless`
 
-Demonstrates that alternate control forms are also user syntax.
+Demonstrates an alternate control form as user syntax.
 
 ```text
 *syntax unless _ do _ end expand
@@ -338,7 +358,7 @@ Demonstrates that alternate control forms are also user syntax.
 
 ### `pipeline`
 
-Demonstrates user-minted ergonomic operators.
+Demonstrates a user-minted ergonomic operator.
 
 ```text
 *syntax _ |> _ expand
@@ -381,33 +401,8 @@ Power 2 10 ->> 1024
 The test arrow expands to evaluation, comparison, and a deterministic
 failure path.
 
-## Current Forthlet Subset
-
-Implemented now:
-
-- `examples/power.flt` as the editable three-line 2D glyph source.
-- `scripts/run-flt.sh` validation of that 2D source shape.
-- Power calls with integer inputs.
-- Precondition failure for non-positive exponent.
-- Arity and unknown-word error fixtures.
-- A primitive registry entry for multiplication.
-- REPL fixture coverage for the current Power session.
-
-Not implemented yet:
-
-- General glyph lexer for arbitrary Tuplet source.
-- General 2D coordinate parser.
-- Arbitrary minted names, tuple variables, destructuring, and splicing.
-- Registry-driven parsing for all operators and syntax templates.
-- First-class tuple values and open tuple checking.
-- User-minted records, ADTs, pipelines, tests, modules, and result
-  handling.
-- DiscoveryOne-style facets or 3D source layers.
-
 ## Open Questions
 
-- What is the canonical user-facing name for this implementation: Tuplet
-  or Forthlet?
 - What extension should denote editable Tuplet source: `.flt`, `.tup`, or
   something else?
 - What is the exact 2D parse model for branch glyphs, line alignment,
@@ -421,23 +416,22 @@ Not implemented yet:
 - Are open tuples part of the first real tuple milestone, or deferred
   until records/pipelines?
 - Should `:=` be distinct from `<-` as a definitional binding operator?
-- Is zero exponent valid for Power in the language reference, even though
-  the current Forthlet fixture intentionally rejects `e <= 0`?
-- How should syntax expansion hygiene work in a Forth-hosted
-  implementation?
+- Is zero exponent valid for Power, or is `e > 0` part of the canonical
+  example's precondition?
+- How should syntax expansion hygiene work?
 - Should recoverable errors be standardized as Result tuples, effects,
   or both?
 
 ## Source References
 
-This reference was distilled from local source material in:
+This reference was distilled from local Tuplet source material in:
 
 - `/Users/mike/github/sw-vibe-coding/tuplet/docs/glyphs.md`
 - `/Users/mike/github/sw-vibe-coding/tuplet/docs/grammar.md`
+- `/Users/mike/github/sw-vibe-coding/tuplet/docs/research.txt`
 - `/Users/mike/github/sw-vibe-coding/tuplet/docs/tuple-first.txt`
 - `/Users/mike/github/sw-vibe-coding/tuplet/docs/language-wishlist.md`
 - `/Users/mike/github/sw-vibe-coding/tuplet/docs/dsl-examples.md`
 - `/Users/mike/github/sw-vibe-coding/tuplet/demos/`
+- `/Users/mike/github/sw-vibe-coding/tuplet-rs/docs/research.txt`
 - `/Users/mike/github/sw-vibe-coding/tuplet-rs/docs/prd.md`
-- `/Users/mike/github/sw-vibe-coding/DiscoveryOne/docs/prd.md`
-- `/Users/mike/github/sw-vibe-coding/DiscoveryOne/examples/`

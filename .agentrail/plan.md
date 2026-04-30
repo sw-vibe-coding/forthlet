@@ -1,1 +1,1 @@
-Correct docs/language-reference.md so it is a Tuplet language reference for the Forthlet implementation, not a PAL reference. Remove PAL terminology and avoid treating the unnamed/unimplemented PAL-inspired idea as a concrete language spec.
+Revise docs/language-reference.md so it describes Tuplet itself, centered on 2D syntax and tuple/mint semantics. Remove DiscoveryOne, 3D/facet, implementation-family, and PAL/background framing from the language reference.
