@@ -1,0 +1,1 @@
+Documented demure typing rules in docs/language-reference.md: omitted annotations fall back to naming signals, uppercase starts are Integer, lowercase starts are Real, question suffix is Boolean, character and string suffixes are diminutive sigils, and integer/real glyphs have Int/int and Real/real aliases.
