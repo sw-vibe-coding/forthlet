@@ -76,6 +76,22 @@ check_fixture "forthlet parse bad signature" \
   "${ROOT_DIR}/fixtures/parse-bad-signature.fth" \
   "PERR SIG"
 
+check_fixture "forthlet parse typed var Z" \
+  "${ROOT_DIR}/fixtures/parse-typed-var-z.fth" \
+  "REG var VAR 0 1 TYPE Z HOST CELL"
+
+check_fixture "forthlet parse typed var Int" \
+  "${ROOT_DIR}/fixtures/parse-typed-var-int.fth" \
+  "REG var VAR 0 1 TYPE Z HOST CELL"
+
+check_fixture "forthlet parse typed var glyph" \
+  "${ROOT_DIR}/fixtures/parse-typed-var-glyph.fth" \
+  "REG var VAR 0 1 TYPE Z HOST CELL"
+
+check_fixture "forthlet parse typed var bad" \
+  "${ROOT_DIR}/fixtures/parse-typed-var-bad.fth" \
+  "PERR VAR"
+
 check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"

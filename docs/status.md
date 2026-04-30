@@ -2,11 +2,11 @@
 
 ## Current State
 
-The registry table core step is implemented. Forthlet preserves the
-original multiply primitive registry dump and now also exposes a
-table-shaped registry dump with entries for a primitive, a verb, a scalar
-variable placeholder, and a tuple variable placeholder. Power execution
-still runs through the existing Forth path.
+The typed variable minting step is implemented. Forthlet now parses
+`* var:Z`, `* var:Int`, and the supported glyph mint plus integer glyph
+form into the same normalized scalar variable registry row. Malformed
+typed variable declarations produce `PERR VAR`. Power execution still
+runs through the existing Forth path.
 
 ## Research Summary
 
@@ -39,9 +39,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with typed variable
-minting: parse and register `* var:Z` and `* var:Int` with deterministic
-diagnostics for malformed declarations.
+Continue the `tuplet-demo-generalization` saga with tuple variable
+minting: parse `*coord2 -> (x y)`, whole-tuple assignment, and one-stroke
+mint plus initialize forms into deterministic registry/checker traces.
 
 ## Open Questions
 
@@ -82,3 +82,5 @@ diagnostics for malformed declarations.
   arity-bearing names, and deterministic unsupported-glyph byte traces.
 - Added `RTD`, a table-shaped registry dump with primitive, verb, scalar
   variable, and tuple variable rows.
+- Added `PVAR` typed scalar variable parsing for `Z`, `Int`, and the
+  supported integer glyph spelling.

@@ -1,6 +1,6 @@
 number = 4
 slug = "typed-variable-mint"
-status = "pending"
+status = "in-progress"
 description = "Parse and register scalar variable minting. Acceptance: * var:Z registers var..."
 role = "legacy"
 context_files = []

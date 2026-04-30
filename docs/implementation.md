@@ -154,6 +154,29 @@ signature to a callable registry entry, but it does not yet parse
 arbitrary 2D Tuplet source, arbitrary minted names, syntax templates, or
 tuple destructuring.
 
+The `PVAR` word recognizes the first scalar typed-variable mint forms:
+
+```text
+* var:Z
+* var:Int
+```
+
+It also accepts the supported mint glyph plus integer glyph spelling.
+All three successful spellings normalize to:
+
+```text
+REG var VAR 0 1 TYPE Z HOST CELL
+```
+
+Malformed typed-variable declarations currently emit:
+
+```text
+PERR VAR
+```
+
+This parser path is intentionally narrow: it proves typed scalar variable
+registration before general minted-name parsing exists.
+
 ## Registry and Lowering
 
 The current lowering step is hand-shaped around the Power MVP.
