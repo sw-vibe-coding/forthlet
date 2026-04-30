@@ -1,1 +1,1 @@
-Add a TDD lexer case for minting a typed variable with glyph source using BLACK SMALL SQUARE and DOUBLE-STRUCK CAPITAL Z, meaning create a variable named var of integer type. Extend the current Forth lexer minimally to recognize the glyph mint and integer type spelling.
+Correct docs/language-reference.md so the max assignment example is clearly pseudocode and the idiomatic Tuplet version is described as a 2D branch form with destination on the left and branch outputs flowing into it.

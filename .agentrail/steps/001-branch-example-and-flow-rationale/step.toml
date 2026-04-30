@@ -1,0 +1,8 @@
+number = 1
+slug = "branch-example-and-flow-rationale"
+status = "in-progress"
+description = "Correct docs/language-reference.md so the max assignment example is clearly p..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T12:27:14"
+commits = []

@@ -146,8 +146,30 @@ direction identifies source and destination.
 The exact glyph spellings, ASCII fallbacks, and interaction with the
 signature/body arrows still need precise grammar rules.
 
+### Arrows and Pipes
+
+Arrows and pipes have different targets:
+
+- Arrows flow data to nouns: variables, tuple fields, and other
+  destinations that are being defined or mutated.
+- Pipes flow data to verbs: functions, operators, filters, and other
+  executable transforms.
+
+In this document, a verb is a function or an operator.
+
+Both can be oriented left or right. For pipes, the two orientations mean
+the same data-to-verb relationship with different visual layout:
+
+```text
+verb <| data
+data |> verb
+```
+
+The exact glyph and ASCII spellings are still open, but the semantic
+distinction is not: arrows target noun destinations; pipes target verbs.
+
 Example: accumulate the highest value seen so far by deep-copying the
-selected source into `maxy`.
+selected branch result into `maxy`. A plain pseudocode rendering is:
 
 ```text
 if a >= b then
@@ -155,6 +177,19 @@ if a >= b then
 else
   maxy <- b
 end
+```
+
+The idiomatic Tuplet shape is a 2D branch assignment: `maxy` is the
+destination on the left, the conditional chooses a branch, and each branch
+uses a result arrow to send its selected value into that destination. An
+ASCII sketch is:
+
+```text
+maxy <- if a >= b then
+          a ->
+        else
+          b ->
+        end
 ```
 
 Tuplet also needs compound assignment. In C, `var += 5` means:
@@ -272,12 +307,16 @@ px, py <- point2
 Verb signature with body:
 
 ```text
-*add (a b) -> (sum) <-
-  a + b ->
+* add (a b) -> (sum) <- a + b
 ```
 
 The checker records input arity, output arity, field names, and any type
 tags. The body must produce the output tuple promised by the signature.
+This example mints `add` as a two-input verb returning one output named
+`sum`. The glyph form may render the input and output tuples with tuple
+brackets and the mapping arrow with the long visual arrow, but the tuple
+contract is the same: `a` and `b` flow into `add`, and `sum` is produced
+from `a + b`.
 
 Syntax template:
 
