@@ -1,0 +1,1 @@
+Reworked docs/language-reference.md into an early Tuplet-only language draft centered on 2D syntax, minting, and tuple-first semantics. Removed DiscoveryOne/3D/facet material and implementation-family framing, and incorporated tuple-language design targets from research notes as potential features.

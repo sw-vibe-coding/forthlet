@@ -1,8 +1,9 @@
 number = 1
 slug = "focus-tuplet-reference"
-status = "in-progress"
+status = "completed"
 description = "Revise docs/language-reference.md so it describes Tuplet itself, centered on ..."
 role = "production"
 context_files = []
 created_at = "2026-04-30T11:45:58"
-commits = []
+completed_at = "2026-04-30T11:50:00"
+commits = ["9ce039fa981aa7f00d5dcaa3433f7a656529f946"]
