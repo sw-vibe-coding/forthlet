@@ -1,0 +1,1 @@
+Added editable .flt demo placeholders and a named source-shape checker for Power, typed variable, tuple variable, tuple operator, and plot splicing demos.
