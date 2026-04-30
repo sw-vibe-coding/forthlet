@@ -686,6 +686,30 @@ Demonstrates an alternate control form as user syntax.
   if not _1 then _2 end
 ```
 
+### Approximate Conditional
+
+Demonstrates a mathematical conditional using approximate equality,
+plus/minus tolerance, and percent tolerance. ASCII sketch:
+
+```text
+if alpha approx beta +/- rho % then
+  X
+else
+  Y
+end
+```
+
+The glyph surface may render `alpha`, `beta`, `approx`, and `rho` with
+Greek letters, approximate-equal, plus/minus, and percent glyphs. The
+semantic requirement is that the condition tests whether `alpha` is close
+enough to `beta` under a `rho` percent tolerance, then selects `X` or `Y`.
+
+The underlying predicate can also stand alone:
+
+```text
+a approx b +/- p %
+```
+
 ### `pipeline`
 
 Demonstrates a user-minted ergonomic operator.

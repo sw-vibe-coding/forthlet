@@ -1,0 +1,1 @@
+Add an ASCII-safe background document capturing the taxonomy of programming-language motivations and positioning Tuplet's motivation without polluting the Tuplet language reference.

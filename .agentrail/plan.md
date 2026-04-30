@@ -1,1 +1,1 @@
-Document demure typing in docs/language-reference.md: when explicit type annotations are omitted, Tuplet falls back to implicit demure rules; capital-initial variable names default to Integer, and lowercase-initial variable names default to Real.
+Add an ASCII-safe background document capturing the taxonomy of programming-language motivations and positioning Tuplet's motivation without polluting the Tuplet language reference.
