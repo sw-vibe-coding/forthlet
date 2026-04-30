@@ -1,8 +1,9 @@
 number = 1
 slug = "document-power-completeness"
-status = "in-progress"
+status = "completed"
 description = "Extend docs/motivation.md with Tuplet motivation around Turing completeness v..."
 role = "production"
 context_files = []
 created_at = "2026-04-30T12:37:16"
-commits = []
+completed_at = "2026-04-30T12:39:54"
+commits = ["50ac2421a1a5a9774e07e919db458552b93051c6"]

@@ -1,0 +1,1 @@
+Extended docs/motivation.md with Turing completeness versus power-completeness, the three Ss, augmentation as necessary but not sufficient, and a PL/1 historical footnote. Added named tuple variables as unboxed, visually recognizable first-class tuples in docs/language-reference.md.
