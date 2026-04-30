@@ -1,10 +1,9 @@
-# PAL Language Reference
+# Tuplet Language Reference
 
 ## Status
 
-This file is the working language reference for PAL, the language also
-known in earlier notes as Tuplet and currently implemented here as
-Forthlet. It did not exist before this step.
+This file is the working language reference for Tuplet as implemented in
+this repository by Forthlet. It did not exist before this step.
 
 The implementation in this repository is intentionally much smaller than
 the language described here. Today Forthlet can validate and run the
@@ -15,7 +14,7 @@ has a stable target.
 
 ## Definition
 
-PAL is a tuple-oriented, mint-extensible, glyph-authored programming
+Tuplet is a tuple-oriented, mint-extensible, glyph-authored programming
 language. A program is a collection of minted definitions. Each definition
 describes a transform from an input tuple to an output tuple, plus any
 syntax, control forms, assertions, or lower-level primitive links needed
@@ -28,13 +27,13 @@ The language has three core ideas:
 2. Computation is tuple shaped. Calls consume tuples and produce tuples;
    multiple outputs, destructuring, tuple splicing, and named tuple fields
    are normal, not special cases.
-3. Source is spatial. PAL source may be authored as a glyph buffer where
-   layout carries meaning. The linear ASCII spellings are canonical
+3. Source is spatial. Tuplet source may be authored as a glyph buffer
+   where layout carries meaning. The linear ASCII spellings are canonical
    fallbacks and test forms, not a license to flatten the authored buffer
    when the user supplied a 2D source.
 
-PAL should feel closer to Forth or Lisp in extensibility than to a fixed
-syntax language: a small kernel exists so users can define the rest.
+Tuplet should feel closer to Forth or Lisp in extensibility than to a
+fixed syntax language: a small kernel exists so users can define the rest.
 Unlike Forth, the primary visible data shape is not an anonymous stack
 effect but a named tuple effect.
 
@@ -59,7 +58,7 @@ records, algebraic constructors, tests, and domain-specific notation.
 
 ## Glyph Surface
 
-PAL has an ASCII surface for tools and a glyph surface for editing. The
+Tuplet has an ASCII surface for tools and a glyph surface for editing. The
 lexer folds recognized glyphs to canonical token kinds before parsing.
 
 The minimal glyph vocabulary is:
@@ -152,7 +151,7 @@ language model is that primitive operations are minted registry entries.
 
 ## Tuple Semantics
 
-PAL should deliver more than "multiple return values." Tuples are the
+Tuplet should deliver more than "multiple return values." Tuples are the
 main semantic unit of the language.
 
 ### Arity
@@ -261,7 +260,7 @@ basic recoverable errors.
 
 ## Spatial Source
 
-PAL source can be linear, 2D, or eventually faceted/3D.
+Tuplet source can be linear, 2D, or eventually faceted/3D.
 
 The Forthlet `.flt` target is the 2D source form. A source buffer is a
 grid of characters. Glyph positions matter. A parser may project useful
@@ -396,7 +395,7 @@ Implemented now:
 
 Not implemented yet:
 
-- General glyph lexer for arbitrary PAL source.
+- General glyph lexer for arbitrary Tuplet source.
 - General 2D coordinate parser.
 - Arbitrary minted names, tuple variables, destructuring, and splicing.
 - Registry-driven parsing for all operators and syntax templates.
@@ -407,9 +406,9 @@ Not implemented yet:
 
 ## Open Questions
 
-- What is the canonical user-facing name: PAL, Tuplet, or Forthlet for
-  this implementation?
-- What extension should denote editable PAL source: `.flt`, `.pal`, or
+- What is the canonical user-facing name for this implementation: Tuplet
+  or Forthlet?
+- What extension should denote editable Tuplet source: `.flt`, `.tup`, or
   something else?
 - What is the exact 2D parse model for branch glyphs, line alignment,
   tails, and side conditions?

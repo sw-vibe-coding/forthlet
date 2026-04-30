@@ -1,0 +1,1 @@
+Correct docs/language-reference.md so it is a Tuplet language reference for the Forthlet implementation, not a PAL reference. Remove PAL terminology and avoid treating the unnamed/unimplemented PAL-inspired idea as a concrete language spec. Keep the language definition focused on Tuplet and the current Forthlet subset.

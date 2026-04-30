@@ -1,1 +1,1 @@
-Create docs/language-reference.md by extracting the essence of PAL/Tuplet from local DiscoveryOne, tuplet, and tuplet-rs references. Include a language definition, glyph/mint model, tuple-first semantics, examples beyond Power, and open questions.
+Correct docs/language-reference.md so it is a Tuplet language reference for the Forthlet implementation, not a PAL reference. Remove PAL terminology and avoid treating the unnamed/unimplemented PAL-inspired idea as a concrete language spec.

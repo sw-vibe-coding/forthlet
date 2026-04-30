@@ -1,0 +1,1 @@
+Create docs/language-reference.md by extracting the essence of PAL/Tuplet from local DiscoveryOne, tuplet, and tuplet-rs references. Include a language definition, glyph/mint model, tuple-first semantics, examples beyond Power, and open questions.
