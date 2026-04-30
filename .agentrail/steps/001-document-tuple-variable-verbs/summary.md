@@ -1,0 +1,1 @@
+Documented tuple variables as zero-input verbs with unboxed tuple outputs, call-site splicing, point4 bundle calls, mapping signatures, and tuple-valued operator examples.
