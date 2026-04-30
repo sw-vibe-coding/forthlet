@@ -1,0 +1,1 @@
+Added RTD registry table dump with primitive, verb, scalar variable, and tuple variable rows while preserving the existing multiply primitive dump and Power behavior.

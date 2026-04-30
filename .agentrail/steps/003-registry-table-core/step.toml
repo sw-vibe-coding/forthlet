@@ -1,8 +1,9 @@
 number = 3
 slug = "registry-table-core"
-status = "in-progress"
+status = "completed"
 description = "Replace singleton registry behavior with a small table that can store multipl..."
 role = "legacy"
 context_files = []
 created_at = "2026-04-30T14:01:51"
-commits = []
+completed_at = "2026-04-30T15:59:52"
+commits = ["c5088797a00df05ca57ff5e77591cd76eec0076b"]

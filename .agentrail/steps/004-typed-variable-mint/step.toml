@@ -1,0 +1,8 @@
+number = 4
+slug = "typed-variable-mint"
+status = "pending"
+description = "Parse and register scalar variable minting. Acceptance: * var:Z registers var..."
+role = "legacy"
+context_files = []
+created_at = "2026-04-30T15:59:52"
+commits = []
