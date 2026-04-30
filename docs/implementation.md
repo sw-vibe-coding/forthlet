@@ -98,13 +98,18 @@ token vocabulary is deliberately small:
 
 | Token trace | Meaning |
 |---|---|
-| `S` | mint/operator star byte `42` |
+| `S` | mint/operator star byte `42`, `:mint`, or supported mint glyph |
 | `I <name>` | identifier |
 | `N <digits>` | integer literal |
 | `RA` | right arrow `->` |
 | `LA` | left arrow `<-` |
 | single punctuation | `(`, `)`, `,`, `:`, `>`, `=` |
 | `E <byte>` | malformed or unsupported byte |
+
+Identifiers may include digits after letters for arity-bearing names such
+as `coord2`, and may end with `?` for Boolean-style demure names such as
+`success?`. The lexer also folds the supported integer glyph spelling to
+`I Z`.
 
 Key lexer words:
 
@@ -116,8 +121,9 @@ Key lexer words:
 - `LEX`: loop over the byte buffer until terminator `126`.
 
 The lexer currently handles ASCII source bytes for the temporary internal
-form. Full Tuplet source support still needs coordinate-aware 2D lexing
-and token-spelling aliases such as glyphs and `:mint`.
+form plus the first glyph and alias spellings needed by demos. Full
+Tuplet source support still needs coordinate-aware 2D lexing and broader
+glyph coverage.
 
 ## Parsing
 

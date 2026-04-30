@@ -52,6 +52,22 @@ check_fixture "forthlet lex typed var Int alias" \
   "${ROOT_DIR}/fixtures/lex-typed-var-int-alias.fth" \
   "S I var : I Int"
 
+check_fixture "forthlet lex mint alias" \
+  "${ROOT_DIR}/fixtures/lex-mint-alias.fth" \
+  "S I var : I Int"
+
+check_fixture "forthlet lex question suffix" \
+  "${ROOT_DIR}/fixtures/lex-question-suffix.fth" \
+  "S I plot ( I x I y I color I transparency ) RA ( I success? )"
+
+check_fixture "forthlet lex arity name" \
+  "${ROOT_DIR}/fixtures/lex-arity-name.fth" \
+  "S I coord2 RA ( I x , I y )"
+
+check_fixture "forthlet lex unsupported glyph" \
+  "${ROOT_DIR}/fixtures/lex-unsupported-glyph.fth" \
+  "E 195 E 183"
+
 check_fixture "forthlet parse power" \
   "${ROOT_DIR}/fixtures/parse-power.fth" \
   "REG Power 2 n e 1 p"

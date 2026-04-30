@@ -2,10 +2,11 @@
 
 ## Current State
 
-The first Tuplet demo generalization step is implemented. Forthlet now has
-a `.flt` source shape checker for multiple editable 2D demo files, while
-Power execution still runs through the existing Forth path. The new demos
-are source fixtures only; they do not have semantic execution yet.
+The token alias coverage step is implemented. Forthlet now lexes `:mint`
+as the mint token, keeps existing mint glyph coverage, accepts
+arity-bearing names such as `coord2`, accepts question-suffix identifiers
+such as `success?`, and reports deterministic unsupported-glyph byte
+errors. Power execution still runs through the existing Forth path.
 
 ## Research Summary
 
@@ -38,9 +39,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with token alias coverage:
-ASCII `:mint`, existing mint glyph coverage, type aliases, punctuation,
-arity-bearing names, and deterministic unsupported-glyph errors.
+Continue the `tuplet-demo-generalization` saga with registry table core:
+store multiple minted entries with name, kind, input arity, output arity,
+and host action or placeholder action while preserving Power behavior.
 
 ## Open Questions
 
@@ -77,3 +78,5 @@ arity-bearing names, and deterministic unsupported-glyph errors.
   variable minting, tuple-valued operators, and plot tuple splicing.
 - Added `scripts/check-flt-shape.sh` and test coverage for named `.flt`
   source shape validation.
+- Added lexer coverage for `:mint`, question-suffix identifiers,
+  arity-bearing names, and deterministic unsupported-glyph byte traces.

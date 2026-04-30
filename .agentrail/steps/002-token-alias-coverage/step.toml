@@ -1,6 +1,6 @@
 number = 2
 slug = "token-alias-coverage"
-status = "pending"
+status = "in-progress"
 description = "Extend lexer coverage for source spellings needed by the new demos. Acceptanc..."
 role = "legacy"
 context_files = []
