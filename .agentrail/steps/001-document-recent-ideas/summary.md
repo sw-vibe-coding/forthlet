@@ -1,0 +1,1 @@
+Created docs/ideas.md as an ASCII-only parking lot for recent Tuplet ideas, examples, requirements, TDD slices, and open questions.
