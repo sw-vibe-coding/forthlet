@@ -1,0 +1,1 @@
+Added TDD lexer coverage for typed variable minting with BLACK SMALL SQUARE plus DOUBLE-STRUCK CAPITAL Z and with the Int alias. Extended the Forth lexer to recognize those UTF-8 glyph bytes, and documented typed variables plus directional and compound assignment requirements.

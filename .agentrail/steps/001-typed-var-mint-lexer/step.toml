@@ -1,8 +1,9 @@
 number = 1
 slug = "typed-var-mint-lexer"
-status = "in-progress"
+status = "completed"
 description = "Add a TDD lexer case for minting a typed variable with glyph source: ▪ var:..."
 role = "production"
 context_files = []
 created_at = "2026-04-30T12:21:16"
-commits = []
+completed_at = "2026-04-30T12:26:31"
+commits = ["f2165014cdfe7f98d056f8fe1380886db93b1e0e"]
