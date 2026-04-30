@@ -1,0 +1,1 @@
+Capture recent Tuplet language ideas in docs/ideas.md as an organized parking lot for requirements, rationale, examples, and future implementation candidates. Keep the document ASCII-only while referencing glyphs by names/codepoints or ASCII aliases.

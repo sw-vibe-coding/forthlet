@@ -1,0 +1,6 @@
+name = "ideas-capture"
+status = "completed"
+current_step = 1
+created_at = "2026-04-30T12:50:41"
+plan_file = ".agentrail/plan.md"
+retroactive = false

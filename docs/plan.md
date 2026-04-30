@@ -1,101 +1,272 @@
 # Forthlet Plan
 
-## Milestone 1: Power MVP
+## Current Position
 
-The first milestone is complete when Forthlet can parse a mint operation
-for `Power`, register it, and run good and bad calls through the Forth
-application.
+Milestone 1, the Power MVP, is complete. Forthlet can load the Forth
+harness, lex and parse the narrow Power mint form, register the Power
+shape, route multiplication through a primitive registry entry, run good
+Power calls, reject bad calls, and preserve the editable three-line 2D
+`examples/power.flt` source.
 
-Required outputs:
+The next goal is to make Forthlet more general without jumping straight
+to a full language implementation. The roadmap below turns the ideas in
+`docs/ideas.md` into a sequence of narrow, test-driven slices suitable
+for demoing Tuplet's 2D syntax and tuple-first concepts.
+
+## Guiding Rules
+
+- Keep semantic implementation in Forth.
+- Preserve editable 2D Tuplet source as the user-facing source form.
+- Treat flattened or reordered forms as internal projections only.
+- Keep each step demoable and covered by fixtures or script tests.
+- Prefer lexer/parser/checker traces before runtime behavior.
+- Keep glyph input optional by supporting ASCII spellings and mnemonic
+  aliases.
+- Promote ideas into `docs/language-reference.md` only after the wording
+  is stable enough to be treated as language reference material.
+
+## Completed Milestone: Power MVP
+
+Required outputs are already covered:
 
 - `Power(2, 8)` -> `256`
 - `Power(3, 4)` -> `81`
 - `Power(5, 0)` -> `error: precondition failed: e > 0`
 
-## Saga Steps
+Completed slices:
 
-### 1. `scaffold-forthlet-docs`
+1. `scaffold-forthlet-docs`
+2. `forthlet-forth-harness`
+3. `forthlet-lexer-power`
+4. `forthlet-parse-power-mint`
+5. `forthlet-run-power`
+6. `forthlet-power-errors`
+7. `forthlet-repl-session`
+8. `forthlet-editable-flt-demo`
+9. `forthlet-2d-power-source`
+10. `forthlet-registry-syntax-plan`
 
-Create the initial architecture, product, design, plan, and status
-documents. Initialize agentrail and add the first implementation steps.
+## Next Saga Proposal: Tuplet Demo Generalization
 
-### 2. `forthlet-forth-harness`
+Suggested saga name: `tuplet-demo-generalization`
 
-Create the minimal project harness:
+Goal: support enough general source handling, registry data, tuple shape
+checking, and demo fixtures to show Tuplet concepts beyond Power while
+staying inside a small Forth implementation.
 
-- `forthlet.fth` entry point
-- script to run Forthlet on `../sw-cor24-forth`
-- one smoke fixture
-- documented command for running tests
+### Step 1. `demo-source-fixtures`
 
-Acceptance:
-
-- the harness starts and prints a known banner or prompt
-- the test command is repeatable
-
-### 3. `forthlet-lexer-power`
-
-Implement the ASCII lexer subset needed by the `Power` source.
-
-Acceptance:
-
-- token dump for the `Power` fixture is deterministic
-- malformed bytes or unexpected punctuation produce a deterministic error
-
-### 4. `forthlet-parse-power-mint`
-
-Parse the `Power` mint form and record a registry entry.
+Create a repeatable source-fixture path for multiple editable `.flt`
+demos, not only `examples/power.flt`.
 
 Acceptance:
 
-- `Power` is recorded as a verb with arity `2 -> 1`
-- input names `n`, `e` and output name `p` are retained
-- parser rejects a malformed signature
+- add placeholder demo files for typed variable minting, tuple variable
+  minting, tuple-valued operators, and plot tuple splicing
+- each fixture preserves authored 2D source text
+- test harness can name a demo file and verify its expected 2D shape
+- no semantic execution is required yet
 
-### 5. `forthlet-run-power`
+### Step 2. `token-alias-coverage`
 
-Install and execute the MVP `Power` behavior from the parsed mint.
-
-Acceptance:
-
-- `Power(2, 8)` prints `256`
-- `Power(3, 4)` prints `81`
-- stack state is clean after each successful run
-
-### 6. `forthlet-power-errors`
-
-Add required bad-output behavior.
+Extend lexer coverage for source spellings needed by demos.
 
 Acceptance:
 
-- `Power(5, 0)` prints `error: precondition failed: e > 0`
-- `Power(2)` reports arity mismatch
-- `Powr(2, 8)` reports unknown word
+- ASCII mint spellings include `*` and `:mint`
+- existing glyph mint support remains covered
+- integer aliases include `Z`, `Int`, and the integer glyph spelling
+- source tokens for assignment arrows, mapping arrows, tuple grouping,
+  commas, question suffixes, and arity-bearing names are traced
+- unsupported glyphs report deterministic lexer errors
 
-### 7. `forthlet-repl-session`
+### Step 3. `registry-table-core`
 
-Make the scripted path available as an interactive Tuplet REPL.
-
-Acceptance:
-
-- a user can paste the `Power` definition
-- subsequent calls run in the same session
-- errors restore the prompt without corrupting the registry
-
-### 8. `forthlet-registry-syntax-plan`
-
-Replace the MVP `Power` body special case with the first general registry
-mechanism for minted syntax and primitive verbs.
+Replace singleton registry behavior with a small table that can store
+multiple minted entries.
 
 Acceptance:
 
-- at least one operator or control form is represented as registry data
-- the design docs are updated with the concrete representation
+- registry can insert and dump at least four entries
+- entries record name, kind, input arity, output arity, and host action
+  or placeholder action
+- primitive multiply remains represented as registry data
+- Power still runs through the existing tests
 
-## Scope Rules
+### Step 4. `typed-variable-mint`
 
-- Keep all semantic implementation in Forth.
-- Do not add a shadow interpreter in another language.
-- Prefer narrow tested slices over broad untested parser work.
-- Use `reg-rs` baselines where practical.
-- Update `docs/status.md` at the end of each step.
+Parse and register scalar variable minting.
+
+Acceptance:
+
+- `* var:Z` registers `var` as an integer variable
+- `* var:Int` registers the same integer type through an alias
+- glyph integer input still folds to the same canonical type
+- malformed typed variable declarations produce deterministic diagnostics
+
+### Step 5. `tuple-variable-mint`
+
+Parse tuple variable declarations and whole-tuple assignment.
+
+Acceptance:
+
+- `*coord2 -> (x y)` registers `coord2` as a zero-input, two-output
+  tuple variable verb
+- `coord2 <- 3, 9` stores both fields together
+- `*coord2 -> (x y) <- 3, 9` mints and initializes in one statement
+- registry dump shows arity, field names, and tuple-variable kind
+
+### Step 6. `tuple-arity-checker`
+
+Add the first general tuple arity checks.
+
+Acceptance:
+
+- `a, b <- coord2` is accepted after `coord2` is minted
+- assigning a two-output expression to one destination is rejected
+- assigning a one-output expression to two destinations is rejected
+- diagnostics name both expected and actual arity
+
+### Step 7. `tuple-valued-operators`
+
+Support demo operators that return one value or tuple values.
+
+Acceptance:
+
+- `largest <- a max b` produces the larger value
+- `q, r <- a max2 b` produces values ordered largest first
+- `a, b <- a min2 b` produces values ordered smallest first
+- `quotient <- a div b` and `integer, fractional <- a div2 b` have
+  deterministic demo behavior
+- tuple-valued operator arity is checked by the Step 6 checker
+
+### Step 8. `call-site-splicing`
+
+Implement the first call-site tuple splicing demo.
+
+Acceptance:
+
+- `plot(coord2 Red 50%)` checks as four inputs after `coord2` is minted
+- `plot(point4)` checks as four inputs after `point4` is minted
+- `plot` does not need overloads for these forms
+- test output makes visible how many source expressions and runtime
+  values were supplied
+
+### Step 9. `flow-notation-demo`
+
+Parse and trace arrows, pipes, and compound assignment notation without
+attempting the full mutation taxonomy.
+
+Acceptance:
+
+- `a <- b` and `b -> a` trace as equivalent deep-copy assignment
+- `verb <| data` and `data |> verb` trace as pipe-to-verb forms
+- `var <-(+) 5` traces as compound assignment
+- `a <-(op) b` and `b (op)-> a` trace as equivalent compound assignment
+- `a <-(fact)` traces as unary compound assignment
+
+### Step 10. `approximate-predicate-demo`
+
+Add a small predicate demo for approximate equality with tolerance.
+
+Acceptance:
+
+- ASCII form `a approx b +/- p %` parses as one predicate expression
+- conditional form with `if ... then ... else ... end` selects the
+  correct branch for at least one true and one false fixture
+- glyph spellings remain deferred unless Step 2 already supports them
+
+### Step 11. `demo-command`
+
+Package the demos behind a predictable command.
+
+Acceptance:
+
+- one script lists available demos
+- one script runs a named demo
+- demos include Power, typed variable minting, tuple variable minting,
+  tuple-valued operators, plot splicing, flow notation, and approximate
+  predicate examples
+- `./scripts/test.sh` runs every demo acceptance fixture
+
+## Later Sagas
+
+### 2D Parser Generalization
+
+Move from shape checks and narrow projections toward a coordinate-aware
+parser.
+
+Candidate steps:
+
+- source buffer with row and column coordinates
+- token spans that preserve 2D positions
+- mint anchor detection
+- branch/arm attachment for Power-like definitions
+- tuple signature attachment by spatial relationship
+- diagnostics with row and column
+
+### Extensible Syntax And Minted Forms
+
+Make `*syntax` entries real registry data.
+
+Candidate steps:
+
+- syntax-template registry entries
+- hole counting and longest-match lookup
+- expansion traces before execution
+- minted control forms such as `unless`
+- pipe syntax as minted syntax rather than hard-coded parser logic
+
+### Verb Refinement Inspection
+
+Expose minted verb metadata through REPL inspection.
+
+Candidate steps:
+
+- `see Power` or equivalent registry inspection
+- arity display
+- type display modes: demure, explicit, verbose
+- rank and order fields
+- partiality/precondition fields
+- quad certification placeholders
+
+### Tuple Model Expansion
+
+Generalize beyond `coord2` and `point4`.
+
+Candidate steps:
+
+- named field lookup
+- nested destructuring
+- open tuple update
+- tuple merge conflict policy
+- tuple pattern dispatch
+- recoverable error tagged tuples such as `Ok` and `Err`
+
+## Planning Backlog From Ideas
+
+Keep these items visible until promoted into a saga:
+
+- formalize the nine mutation kinds and eight assignment kinds
+- decide ASCII spellings for each required glyph
+- decide whether arity-bearing tuple names are required or conventional
+- define the exact 2D grammar for tuple variables and branch results
+- define how tuple-variable invocation differs from scalar variable read
+- document the exact semantics of `max`, `max2`, `min2`, `div`, and
+  `div2`
+- research the named-tuple motivator claim against existing languages
+- decide how much demure typing belongs in the core checker
+- design compact notation for quad certifications
+
+## Quality Gates
+
+Every implementation saga should end each step with:
+
+```text
+markdown-checker -f "**/*.md"
+./scripts/test.sh
+```
+
+Code-changing steps should add or update tests before changing behavior.
+Documentation-only steps should still run the full script to catch
+unexpected regressions.

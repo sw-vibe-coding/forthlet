@@ -1,0 +1,8 @@
+number = 1
+slug = "update-incremental-plan"
+status = "in-progress"
+description = "Update docs/plan.md with an incremental approach for supporting the new Tuple..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T13:24:13"
+commits = []

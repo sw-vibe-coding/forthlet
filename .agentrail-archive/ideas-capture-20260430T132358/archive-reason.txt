@@ -1,0 +1,1 @@
+Completed ideas capture before planning the next incremental implementation saga.
