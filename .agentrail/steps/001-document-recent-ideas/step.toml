@@ -1,0 +1,8 @@
+number = 1
+slug = "document-recent-ideas"
+status = "in-progress"
+description = "Create docs/ideas.md to capture the user's recent Tuplet language ideas and e..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T12:50:47"
+commits = []

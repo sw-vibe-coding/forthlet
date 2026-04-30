@@ -1,0 +1,1 @@
+Document and demo Tuplet tuple variables as zero-input verbs that output their local tuple fields unboxed, with arity visible to reader and compiler through names such as coord2. Include the plot/coord2 call-site splicing example in ASCII-safe docs.
