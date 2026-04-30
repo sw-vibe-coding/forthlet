@@ -1,0 +1,1 @@
+Updated docs/plan.md with an incremental Tuplet demo generalization roadmap and a proposed next saga with small tested implementation steps.
