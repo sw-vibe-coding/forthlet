@@ -301,15 +301,19 @@ coord2 <- 3, 9
 a, b <- coord2
 ```
 
-This declares a two-field tuple value, stores both fields at once, then
-destructures the tuple into two scalar bindings.
+This declares a two-field tuple variable, stores both fields at once,
+then destructures the tuple into two scalar bindings. `coord2` is also a
+zero-input verb: when invoked, it pushes or contributes its two local
+fields, `x` and `y`, as an unboxed tuple.
 
 Tuple variable with initializer:
 
 ```text
-*point2 -> (px py) <- 7, 11
-px, py <- point2
+*coord2 -> (x y) <- 3, 9
+a, b <- coord2
 ```
+
+This mints and initializes the tuple variable in one statement.
 
 Verb signature with body:
 
@@ -344,6 +348,11 @@ Primitive bridge:
 
 The exact bridge spelling is host-specific, but the language model is
 that primitives are named through minted registry entries.
+
+Every verb-like definition has a mapping operator in its signature. That
+includes functions, operators, syntax templates, flow-control directives,
+macros, primitive bridges, and tuple variables. The mapping operator
+states the tuple effect of the definition: input tuple to output tuple.
 
 ## Verb Refinements
 
@@ -513,6 +522,10 @@ Every expression has a static output arity. Assignment requires the left
 side arity to match the right side arity unless a minted syntax form
 explicitly changes the rule.
 
+Verbs may return a single value or a tuple of values. Operators are verbs
+too, so a binary operator can have a one-value form and a tuple-returning
+form when the spelling makes the output arity clear.
+
 ```text
 q, r <- 7 div2 3
 ```
@@ -545,6 +558,16 @@ For tuples to be true first-class citizens, Tuplet needs named tuples:
 tuple variables that can be passed around directly while remaining
 unboxed. A tuple variable is not merely a boxed record object. When used
 in a call site, it can contribute its fields as the tuple it names.
+
+A tuple variable is also a verb with no inputs and with tuple outputs.
+For example:
+
+```text
+*coord2 -> (x y)
+```
+
+This means `coord2` is callable/invokable as a zero-input verb that
+outputs `x y`.
 
 Tuple variables must also be visually recognizable at a glance in source.
 Arity-bearing names such as `coord2` are one candidate convention: the
@@ -583,6 +606,28 @@ such as `coord2.x` and `coord2.y`.
 This is a key tuple-first promise: a tuple is not just a container passed
 as one opaque object. It can also be a first-class argument slice whose
 shape participates in arity checking.
+
+The demo form should make this visually clear:
+
+```text
+coord2 <- 3, 9
+plot(coord2 Red 50%)
+```
+
+Only three names appear at the call site, but four values flow into
+`plot`.
+
+The caller can choose a larger tuple bundle without overloading `plot`:
+
+```text
+*point4 -> (x y color transparency)
+point4 <- 3, 9, Red, 50%
+plot(point4)
+```
+
+Here only one name appears in the call, but `point4` contributes the four
+values `plot` requires. The verb is the same; the tuple argument shape is
+what matters.
 
 ### Candidate: Open Tuples and Update
 
@@ -653,11 +698,15 @@ without leaving Tuplet.
 
 ### `coord2`
 
-Demonstrates tuple declaration, whole-tuple assignment, and destructuring.
+Demonstrates tuple declaration, whole-tuple assignment, one-stroke
+mint-and-initialize, and destructuring.
 
 ```text
 *coord2 -> (x y)
 coord2 <- 3, 9
+a, b <- coord2
+
+*coord2 -> (x y) <- 3, 9
 a, b <- coord2
 ```
 
@@ -671,6 +720,27 @@ q, r <- 7 div2 3
 
 Expected values: `q = 2`, `r = 1`.
 
+### Single and Tuple-Valued Operators
+
+Demonstrates verbs that return either one value or a tuple of values.
+Tuplet treats infix operators as verbs, not as a separate category.
+
+```text
+largest <- a max b
+q, r <- a max2 b
+
+a, b <- a min2 b
+
+quotient <- a div b
+integer, fractional <- a div2 b
+```
+
+In the glyph surface, `max` may render as CURLY LOGICAL AND U+22CF, and
+`min` may render as CURLY LOGICAL OR U+22CE. The arity-bearing forms
+`max2`, `min2`, and `div2` return two values. `q, r <- a max2 b`
+guarantees `q` is greater than or equal to `r`; `a, b <- a min2 b` sorts
+the two values so `a` is less than or equal to `b`.
+
 ### `plot`
 
 Demonstrates call-site tuple splicing.
@@ -679,7 +749,7 @@ Demonstrates call-site tuple splicing.
 *plot (x y color transparency) -> (success?)
 *coord2 -> (x y)
 coord2 <- 3, 9
-success? <- plot (coord2 Red 50%)
+plot(coord2 Red 50%)
 ```
 
 ### `do while`

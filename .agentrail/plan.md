@@ -1,1 +1,1 @@
-Extend docs/motivation.md with Tuplet motivation around Turing completeness versus power-completeness: sequencing, selecting, cycling are necessary but low-bar capability; power-complete languages should not prevent concepts, ideas, or abstractions from being expressed with maximum eloquence.
+Document and demo Tuplet tuple variables as zero-input verbs that output their local tuple fields unboxed, with arity visible to reader and compiler through names such as coord2. Include the plot/coord2 call-site splicing example in ASCII-safe docs.

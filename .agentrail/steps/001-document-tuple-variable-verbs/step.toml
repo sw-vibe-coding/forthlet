@@ -1,0 +1,8 @@
+number = 1
+slug = "document-tuple-variable-verbs"
+status = "in-progress"
+description = "Document and demo Tuplet tuple variables as zero-input verbs that output thei..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T12:42:32"
+commits = []
