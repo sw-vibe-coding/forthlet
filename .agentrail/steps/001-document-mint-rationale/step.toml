@@ -1,8 +1,9 @@
 number = 1
 slug = "document-mint-rationale"
-status = "in-progress"
+status = "completed"
 description = "Document in docs/language-reference.md the Tuplet rationale for one diminutiv..."
 role = "production"
 context_files = []
 created_at = "2026-04-30T12:19:00"
-commits = []
+completed_at = "2026-04-30T12:20:25"
+commits = ["537489cc8404e43592cfc87001d7f544406c7117"]

@@ -1,0 +1,1 @@
+Documented the unified diminutive mint operator rationale in docs/language-reference.md, including use across all definition kinds, local minting inside loops/nested computation, and any-device entry for the extended glyph set via plain-text aliases.
