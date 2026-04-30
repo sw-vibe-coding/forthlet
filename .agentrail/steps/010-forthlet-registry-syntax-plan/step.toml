@@ -1,6 +1,6 @@
 number = 10
 slug = "forthlet-registry-syntax-plan"
-status = "pending"
+status = "in-progress"
 description = "Replace the MVP Power body special case with the first general registry mecha..."
 role = "production"
 context_files = []

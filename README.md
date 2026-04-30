@@ -46,6 +46,7 @@ The same test script also runs the current lexer fixtures:
 - `fixtures/lex-bad.fth` verifies deterministic malformed-character output.
 - `fixtures/parse-power.fth` verifies the MVP Power registry dump.
 - `fixtures/parse-bad-signature.fth` verifies malformed signature rejection.
+- `fixtures/registry-mul.fth` verifies the primitive multiply registry entry.
 - `fixtures/run-power-2-8.fth` verifies `Power(2, 8)` and stack cleanup.
 - `fixtures/run-power-3-4.fth` verifies `Power(3, 4)` and stack cleanup.
 - `fixtures/run-power-5-0-precondition.fth` verifies the precondition error.

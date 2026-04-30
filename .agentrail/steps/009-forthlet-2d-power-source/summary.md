@@ -1,0 +1,1 @@
+Replaced examples/power.flt with the requested three-line 2D glyph Power source and updated run-flt to validate and run that source shape.

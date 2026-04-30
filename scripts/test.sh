@@ -52,6 +52,10 @@ check_fixture "forthlet parse bad signature" \
   "${ROOT_DIR}/fixtures/parse-bad-signature.fth" \
   "PERR SIG"
 
+check_fixture "forthlet registry multiply primitive" \
+  "${ROOT_DIR}/fixtures/registry-mul.fth" \
+  "PREG * 2 1 PRIM *"
+
 check_fixture "forthlet run power 2 8" \
   "${ROOT_DIR}/fixtures/run-power-2-8.fth" \
   "256 0"

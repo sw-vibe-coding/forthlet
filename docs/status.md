@@ -2,9 +2,9 @@
 
 ## Current State
 
-The editable Power source now uses the requested three-line 2D glyph form.
-`scripts/run-flt.sh` validates that shape, lowers it to the current Forthlet
-harness representation, and runs it with clean output.
+The registry/syntax planning step is implemented. The multiply operator now
+has a concrete primitive registry entry (`RMUL`/`RMD`/`PMUL`), and `POW`
+executes multiplication through that registered primitive.
 
 ## Research Summary
 
@@ -37,9 +37,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Implement `forthlet-registry-syntax-plan`: replace the MVP `Power` body
-special case with the first general registry mechanism for minted syntax and
-primitive verbs.
+Start a new saga for general registry table storage, lookup, and user-minted
+syntax expansion beyond the current singleton primitive entry.
 
 ## Open Questions
 
@@ -70,3 +69,5 @@ primitive verbs.
   be edited as source and run directly.
 - Corrected `examples/power.flt` from canonical line form to the requested
   three-line 2D glyph source.
+- Added the first primitive registry entry for multiply and routed Power
+  execution through it.

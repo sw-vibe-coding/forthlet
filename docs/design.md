@@ -91,6 +91,30 @@ For the MVP, the registry must support:
 - dumping entries for tests
 - dispatch from `Power(args...)` to the installed runtime behavior
 
+The first concrete registry entry is the primitive multiply operator used by
+the Power body:
+
+```
+name        = *
+kind        = primitive
+input arity = 2
+output arity= 1
+code        = host Forth word *
+```
+
+In the current Forth implementation this is represented by three words:
+
+```
+RMUL   ( -- glyph in out )       \ pushes registry data: 42 2 1
+RMD    ( -- )                    \ dumps: PREG * 2 1 PRIM *
+PMUL   ( a b -- c )              \ executes the registered primitive
+```
+
+`POW` calls `PMUL` rather than raw `*`, so the Power body no longer embeds
+the primitive operator directly. This is intentionally the smallest
+registry-backed execution path; the next generalization is to store multiple
+entries in a table and perform lookup by glyph or template.
+
 Future `*syntax` entries should add:
 
 - template token count
@@ -172,6 +196,7 @@ the expected behavior in a host script.
 - General AST representation for arbitrary Tuplet expressions.
 - General parser for template applications.
 - User-authored `*syntax`.
+- Registry table storage and lookup beyond the current `RMUL` singleton.
 - Unicode alias folding.
 - Multi-output tuple storage.
 - Pretty-printed registry inspection.
