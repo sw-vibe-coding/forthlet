@@ -19,9 +19,10 @@ The central semantic shape is a tuple transform:
 
 Tuplet has three defining commitments:
 
-1. The source surface is 2D. Glyph position and alignment are part of the
+1. The source surface is 2D. Position and alignment are part of the
    syntax. A Tuplet file is not merely a one-line program with decorative
-   whitespace.
+   whitespace, regardless of whether it is written with glyphs or ASCII
+   aliases.
 2. New language is minted. User code extends the language by minting
    names and syntax forms rather than waiting for compiler changes.
 3. Tuples are first-class program structure. Multiple outputs,
@@ -34,9 +35,9 @@ anonymous stack or behind ad hoc multiple-return conventions.
 
 ## 2D Source Model
 
-Tuplet source is a positioned glyph buffer. The parser reads characters
-with coordinates and recognizes definitions from their spatial
-relationships.
+Tuplet source is a positioned character buffer. The parser reads
+characters with coordinates and recognizes definitions from their spatial
+relationships. The 2D buffer is the source form factor.
 
 The canonical Power source in `examples/power.flt` is a three-line 2D
 buffer. Its mint operation is on the middle line. The initializer,
@@ -47,6 +48,12 @@ must not be flattened into a single line and then called equivalent.
 Linear ASCII examples in this document are explanatory notation. They are
 useful for tests, logs, and describing semantics, but they are not the
 preferred editing surface for the language.
+
+Tools may project the 2D source into internal streams, trees, or byte
+buffers for lexing and execution. Those projections are internal
+representations. They may reorder lines or collapse spatial relationships
+only after the source has been parsed as 2D, and they must not be treated
+as the editable source syntax.
 
 ### Spatial Roles
 
@@ -63,24 +70,30 @@ The exact coordinate grammar is still open, but preserving the authored
 2D buffer is not open: a conforming Tuplet parser must treat source
 position as meaningful.
 
-## Glyph Surface
+## Token Spellings
 
-Tuplet has an ASCII fallback surface and a glyph editing surface. The
-lexer folds recognized glyphs to canonical token kinds before later
-phases inspect the program.
+Tuplet tokens may be written with glyphs, plain ASCII spellings, or
+editor-friendly mnemonic aliases. The lexer folds these spellings to
+canonical token kinds before later phases inspect the program.
 
-The minimal glyph vocabulary is:
+Glyphs are optional. They are useful for pretty source, editor display,
+and compact 2D notation, but a Tuplet source buffer may be stored with or
+without them. Input tools such as Espanso or Emacs may expand mnemonic
+aliases into glyphs while editing; the lexer/parser should also be able
+to accept the aliases directly.
 
-| Role | ASCII spelling | Glyph spelling |
-|---|---|---|
-| Mint | `*` | BULLET U+2022, BLACK SMALL SQUARE U+25AA, or MIDDLE DOT U+00B7 |
-| Assignment/body input | `<-` | LEFTWARDS ARROW U+2190 or LONG LEFTWARDS ARROW U+27F5 |
-| Signature/body output | `->` | RIGHTWARDS ARROW U+2192 or LONG RIGHTWARDS ARROW U+27F6 |
-| Tuple grouping | `(` and `)` | same |
-| Block grouping | `{` and `}` | same |
-| Separator | `,` | same |
-| Slot | `_` | same |
-| Comment | `#` | same |
+The minimal token vocabulary is:
+
+| Role | ASCII spelling | Mnemonic alias | Glyph spelling |
+|---|---|---|---|
+| Mint | `*` | `:mint` | BULLET U+2022, BLACK SMALL SQUARE U+25AA, or MIDDLE DOT U+00B7 |
+| Assignment/body input | `<-` | `:left` | LEFTWARDS ARROW U+2190 or LONG LEFTWARDS ARROW U+27F5 |
+| Signature/body output | `->` | `:right` | RIGHTWARDS ARROW U+2192 or LONG RIGHTWARDS ARROW U+27F6 |
+| Tuple grouping | `(` and `)` | same | same |
+| Block grouping | `{` and `}` | same | same |
+| Separator | `,` | same | same |
+| Slot | `_` | same | same |
+| Comment | `#` | same | same |
 
 Useful language glyphs are also expected to fold into canonical names:
 
@@ -92,8 +105,9 @@ Useful language glyphs are also expected to fold into canonical names:
   equal, membership, and similar math symbols.
 - Logic: glyph spellings for and, or, and not.
 
-Glyphs are not decoration. They are the compact source alphabet for the
-2D editor and parser.
+The exact mnemonic set is a usability matter, not a semantic one. `:mint`
+is the motivating example because it can serve both as a Latin/ASCII
+source spelling and as an editor trigger for the mint glyph.
 
 ## Minting
 

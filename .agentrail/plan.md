@@ -1,1 +1,1 @@
-Revise docs/language-reference.md so it describes Tuplet itself, centered on 2D syntax and tuple/mint semantics. Remove DiscoveryOne, 3D/facet, implementation-family, and PAL/background framing from the language reference.
+Clarify docs/language-reference.md source-surface semantics: 2D is the only source form factor; glyphs are optional presentation/input aliases; ASCII mnemonics such as :mint may be accepted; flattened or reordered forms are internal representations only.
