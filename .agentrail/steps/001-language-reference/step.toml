@@ -1,0 +1,8 @@
+number = 1
+slug = "language-reference"
+status = "in-progress"
+description = "Create docs/language-reference.md by extracting the essence of PAL/Tuplet fro..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T11:25:07"
+commits = []

@@ -1,6 +1,6 @@
-name = "forthlet-power-mvp"
-status = "completed"
-current_step = 10
-created_at = "2026-04-29T12:43:42"
+name = "forthlet-language-reference"
+status = "active"
+current_step = 1
+created_at = "2026-04-30T11:25:02"
 plan_file = ".agentrail/plan.md"
 retroactive = false
