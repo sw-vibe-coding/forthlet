@@ -1,0 +1,1 @@
+Correct docs/language-reference.md so the max assignment example is clearly pseudocode and the idiomatic Tuplet version is described as a 2D branch form with destination on the left and branch outputs flowing into it.

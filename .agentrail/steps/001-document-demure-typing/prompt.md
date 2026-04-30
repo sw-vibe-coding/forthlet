@@ -1,0 +1,1 @@
+Document demure typing in docs/language-reference.md: omitted explicit annotations fall back to implicit demure rules; capital-initial variable names default to Integer; lowercase-initial variable names default to Real; question-mark suffix names are Boolean; characters and strings use a diminutive sigil suffix still to be specified.

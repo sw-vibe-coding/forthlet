@@ -1,0 +1,8 @@
+number = 1
+slug = "document-demure-typing"
+status = "in-progress"
+description = "Document demure typing in docs/language-reference.md: omitted explicit annota..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T12:31:44"
+commits = []

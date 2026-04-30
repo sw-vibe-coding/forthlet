@@ -104,7 +104,8 @@ The minimal token vocabulary is:
 Useful language glyphs are also expected to fold into canonical names:
 
 - Integer type: DOUBLE-STRUCK CAPITAL Z U+2124, folded to `Z`.
-- Natural, real, complex types: folded to `N`, `R`, `C`.
+- Real type: DOUBLE-STRUCK CAPITAL R U+211D, folded to `R`.
+- Natural and complex types: folded to `N` and `C`.
 - Multiplication: MULTIPLICATION SIGN U+00D7, folded to the registered
   multiply verb.
 - Relations: not-equal, less-or-equal, greater-or-equal, approximately
@@ -114,6 +115,12 @@ Useful language glyphs are also expected to fold into canonical names:
 The exact mnemonic set is a usability matter, not a semantic one. `:mint`
 is the motivating example because it can serve both as a Latin/ASCII
 source spelling and as an editor trigger for the mint glyph.
+
+Type glyphs also have aliases. Tuplet can accept `Z`, `Int`, or `int`
+for integer, and `R`, `Real`, or `real` for real. The glyph spellings are
+still useful: DOUBLE-STRUCK CAPITAL Z is the mathematical symbol for the
+set of integers, and DOUBLE-STRUCK CAPITAL R is the mathematical symbol
+for the set of reals.
 
 ## Mutation and Assignment
 
@@ -393,9 +400,36 @@ of the language model: hidden imports and exports weaken tuple checking.
 Types are refinable display information. Tuplet should allow at least
 three views:
 
-- Demure: show little or no type noise when the tuple shape is enough.
+- Demure: infer common types from naming rules when explicit annotation
+  is omitted.
 - Explicit: show the main field types at the signature.
 - Verbose: show full type, constraint, and certification detail.
+
+When a type is not specified, Tuplet falls back to demure typing. Demure
+typing uses small naming signals instead of full annotations:
+
+| Name form | Demure type |
+|---|---|
+| starts with uppercase letter | Integer |
+| starts with lowercase letter | Real |
+| ends with `?` | Boolean |
+| ends with `'` | Character |
+| ends with `\"` | String |
+
+Examples:
+
+```text
+Count
+radius
+done?
+myChar'
+myText\"
+```
+
+`Count` is demure integer, `radius` is demure real, `done?` is Boolean,
+`myChar'` is a character, and `myText\"` is a string. The glyph surface
+may render the character suffix with an acute-like diminutive suffix and
+the string suffix with a double-acute-like diminutive suffix.
 
 The Power example's integer notation belongs to the explicit view:
 

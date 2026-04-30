@@ -1,1 +1,1 @@
-Correct docs/language-reference.md so the max assignment example is clearly pseudocode and the idiomatic Tuplet version is described as a 2D branch form with destination on the left and branch outputs flowing into it.
+Document demure typing in docs/language-reference.md: when explicit type annotations are omitted, Tuplet falls back to implicit demure rules; capital-initial variable names default to Integer, and lowercase-initial variable names default to Real.
