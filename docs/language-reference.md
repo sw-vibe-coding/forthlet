@@ -163,6 +163,113 @@ Primitive bridge:
 The exact bridge spelling is host-specific, but the language model is
 that primitives are named through minted registry entries.
 
+## Verb Refinements
+
+A verb is minted. Viewing a minted verb definition should reveal more
+than its name and executable body. Tuplet should expose the refinements
+that make the verb usable, checkable, and composable. These refinements
+are part of the 2D representation of the definition, not separate
+metadata hidden in a side file.
+
+The initial refinement set is:
+
+| Refinement | Meaning |
+|---|---|
+| Arity | Input and output tuple shape: counts, field names, and grouping. |
+| Purity | Imports and exports: what the verb reads from outside its input tuple and what effects or external bindings it writes. |
+| Types | Type information, with display modes ranging from demure to explicit to verbose. |
+| Rank | Precedence: how tightly the verb binds when used as an operator or syntax form. |
+| Order | Associativity: how repeated uses group when rank alone is not enough. |
+| Partiality | Preconditions and postconditions describing the verb's valid domain and promised result domain. |
+| Quad | Error matrix certifications: documented behavior for the relevant success/failure quadrants. |
+
+### Arity
+
+Arity is the tuple contract of the verb. It includes the number and names
+of input fields, the number and names of output fields, and any grouping
+that affects splicing or destructuring.
+
+```text
+*plot (x y color transparency) -> (success?)
+```
+
+This declares a four-input, one-output verb. Tuplet should make that shape
+visible in the source, the checker, and editor displays.
+
+### Purity
+
+Purity records whether a verb is a pure tuple transform or whether it
+imports values/effects from outside the input tuple or exports effects
+beyond the output tuple.
+
+The core pure shape is:
+
+```text
+(inputs) -> (outputs)
+```
+
+When a verb reads external state, writes external state, performs I/O, or
+depends on an ambient capability, that should be visible in the minted
+definition. The exact notation is still open, but the refinement is part
+of the language model: hidden imports and exports weaken tuple checking.
+
+### Types
+
+Types are refinable display information. Tuplet should allow at least
+three views:
+
+- Demure: show little or no type noise when the tuple shape is enough.
+- Explicit: show the main field types at the signature.
+- Verbose: show full type, constraint, and certification detail.
+
+The Power example's integer notation belongs to the explicit view:
+
+```text
+*Power (n: Z e: Z) -> (p: Z)
+```
+
+The source may store enough information for verbose checking while an
+editor renders a quieter view.
+
+### Rank and Order
+
+Rank is precedence. Order is associativity.
+
+Together they let minted verbs participate in readable expressions
+without hard-coding every operator into the parser. A minted infix verb
+such as multiplication needs a rank so it binds more tightly than lower
+rank operators, and an order so repeated uses group predictably.
+
+These refinements apply to ordinary operators and to user-minted syntax.
+They are part of how Tuplet keeps syntax extensible without making every
+expression ambiguous.
+
+### Partiality
+
+Partiality records where a verb is defined and what it promises. It has
+two sides:
+
+- Preconditions describe the input domain.
+- Postconditions describe the output/result domain.
+
+Power's `e is positive` guard is a precondition. If the input tuple does
+not satisfy that condition, the verb is outside its certified domain and
+must take the specified error path.
+
+### Quad
+
+Quad is the error matrix certification for a verb. It describes the
+expected behavior across the relevant success/failure quadrants, such as:
+
+- valid input and successful result
+- valid input and failed result
+- invalid input rejected by precondition
+- runtime or environmental failure
+
+The exact matrix notation is still open. The key point is that error
+behavior should be certified in the minted definition rather than left as
+an informal comment or an implementation accident.
+
 ## Tuple Semantics
 
 Tuplet should deliver more than multiple return values. Tuples are the

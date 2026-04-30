@@ -1,1 +1,1 @@
-Clarify docs/language-reference.md source-surface semantics: 2D is the only source form factor; glyphs are optional presentation/input aliases; ASCII mnemonics such as :mint may be accepted; flattened or reordered forms are internal representations only.
+Document Tuplet minted verb refinements in docs/language-reference.md: arity, purity, types, rank, order, partiality, and quad/error matrix certifications, all visible in 2D representation.

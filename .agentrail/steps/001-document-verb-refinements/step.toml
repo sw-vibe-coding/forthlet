@@ -1,0 +1,8 @@
+number = 1
+slug = "document-verb-refinements"
+status = "in-progress"
+description = "Document Tuplet minted verb refinements in docs/language-reference.md: arity,..."
+role = "production"
+context_files = []
+created_at = "2026-04-30T12:14:58"
+commits = []
