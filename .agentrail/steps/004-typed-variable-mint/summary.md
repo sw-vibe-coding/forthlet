@@ -1,0 +1,1 @@
+Added PVAR typed scalar variable parsing for Z, Int, and supported glyph spellings, plus deterministic PERR VAR diagnostics for malformed declarations.
