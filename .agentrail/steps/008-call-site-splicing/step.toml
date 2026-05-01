@@ -1,0 +1,8 @@
+number = 8
+slug = "call-site-splicing"
+status = "pending"
+description = "Implement the first call-site tuple splicing demo. Acceptance: plot(coord2 Re..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T16:12:39"
+commits = []

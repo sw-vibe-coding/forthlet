@@ -1,8 +1,9 @@
 number = 7
 slug = "tuple-valued-operators"
-status = "in-progress"
+status = "completed"
 description = "Support demo operators that return one value or tuple values. Acceptance: lar..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-01T14:48:52"
-commits = []
+completed_at = "2026-05-01T16:12:39"
+commits = ["a6fce4663553d53bf2388cc0ea47f6b84b7c0e67"]

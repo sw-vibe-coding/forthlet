@@ -1,0 +1,1 @@
+Added deterministic Forth demo words and fixtures for tuple-valued operators: max, max2, min2, div, and div2. Updated tests and implementation/status docs to show the current runtime demo surface and next call-site splicing step.
