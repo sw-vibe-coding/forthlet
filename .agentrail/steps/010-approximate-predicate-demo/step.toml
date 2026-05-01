@@ -1,8 +1,9 @@
 number = 10
 slug = "approximate-predicate-demo"
-status = "in-progress"
+status = "completed"
 description = "Add a small predicate demo for approximate equality with tolerance. Acceptanc..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-01T16:36:03"
-commits = []
+completed_at = "2026-05-01T16:48:05"
+commits = ["6b71a624774b580ad81f739af0688b9c5808d63b"]

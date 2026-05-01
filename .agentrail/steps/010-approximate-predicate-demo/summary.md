@@ -1,0 +1,1 @@
+Added approximate predicate traces for ASCII approx +/- % syntax and deterministic true/false conditional fixtures. Updated implementation/status docs and tests for APPCHK and APPIF.
