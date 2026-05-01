@@ -226,6 +226,24 @@ error: arity mismatch: expected 2 actual 1
 This is still a narrow checker trace over known names: `coord2` is
 treated as a two-output tuple variable and `var` as a one-output scalar.
 
+The operator demo words provide deterministic runtime behavior for verbs
+that return either one value or a tuple of values:
+
+```text
+3 9 OMAX  -> 9
+3 9 OMAX2 -> 9 3
+9 3 OMIN2 -> 3 9
+7 3 ODIV  -> 2
+7 3 ODIV2 -> 2 1
+```
+
+`OMAX` returns the larger input. `OMAX2` returns both inputs ordered
+largest first. `OMIN2` returns both inputs ordered smallest first. `ODIV`
+prints the integer quotient, and `ODIV2` prints quotient and remainder.
+These words are direct Forth demo entry points for the tuple-valued
+operator idea; parsing source forms such as `q, r <- a max2 b` remains a
+later step.
+
 ## Registry and Lowering
 
 The current lowering step is hand-shaped around the Power MVP.
@@ -299,6 +317,11 @@ Expected behavior:
 - `2 8 PWR` prints `256`.
 - `3 4 PWR` prints `81`.
 - `5 0 PWR` prints `error: precondition failed: e > 0`.
+- `3 9 OMAX` prints `9`.
+- `3 9 OMAX2` prints `9 3`.
+- `9 3 OMIN2` prints `3 9`.
+- `7 3 ODIV` prints `2`.
+- `7 3 ODIV2` prints `2 1`.
 
 The test fixtures also check arity and unknown-word error messages. Those
 errors are currently scripted fixture behavior around the Power path, not
@@ -328,6 +351,8 @@ interactive session, including continuing after a precondition error.
 - Power signature parsing
 - bad signature rejection
 - multiply primitive registry output
+- tuple arity checker traces
+- tuple-valued operator demo words
 - successful Power calls
 - precondition, arity, and unknown-word errors
 - scripted REPL session
@@ -344,10 +369,11 @@ Run it with:
 The current implementation does not yet provide:
 
 - coordinate-aware general 2D lexing
-- glyph or mnemonic token aliases in the Forth lexer
+- full glyph or mnemonic token aliases in the Forth lexer
 - a general parser for minted definitions
 - a registry-driven syntax parser
-- tuple variable storage, destructuring, or call-site splicing
+- general tuple variable storage, destructuring, or call-site splicing
+- source parsing for tuple-valued operator expressions
 - general lowering from Tuplet AST to Forth words
 - general diagnostics with source coordinates
 

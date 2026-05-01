@@ -2,11 +2,11 @@
 
 ## Current State
 
-The tuple arity checker step is implemented. Forthlet now accepts
-`a, b <- coord2` as a two-to-two destructuring trace and rejects
-one-to-two or two-to-one mismatches with diagnostics that name expected
-and actual arity. Power execution still runs through the existing Forth
-path.
+The tuple-valued operator demo step is implemented. Forthlet now has
+deterministic Forth demo words for single-output and tuple-output
+operators: `OMAX`, `OMAX2`, `OMIN2`, `ODIV`, and `ODIV2`. The existing
+tuple arity checker traces remain in place, and Power execution still
+runs through the existing Forth path.
 
 ## Research Summary
 
@@ -39,10 +39,10 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with tuple-valued
-operators: support deterministic demo behavior for `max`, `max2`,
-`min2`, `div`, and `div2` with tuple arity checked by the existing
-checker traces.
+Continue the `tuplet-demo-generalization` saga with call-site tuple
+splicing: check that tuple variables such as `coord2` and `point4` can
+supply multiple runtime values to a verb invocation without requiring
+overloads.
 
 ## Open Questions
 
@@ -89,3 +89,5 @@ checker traces.
   whole-tuple assignment, and one-stroke initialization.
 - Added `TCHK` tuple arity traces for accepted two-output destructuring
   and one-vs-two mismatch diagnostics.
+- Added tuple-valued operator demo words for max, sorted max/min pairs,
+  integer quotient, and quotient-plus-remainder output.

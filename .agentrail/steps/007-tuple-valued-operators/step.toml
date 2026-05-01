@@ -1,6 +1,6 @@
 number = 7
 slug = "tuple-valued-operators"
-status = "pending"
+status = "in-progress"
 description = "Support demo operators that return one value or tuple values. Acceptance: lar..."
 role = "legacy"
 context_files = []

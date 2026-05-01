@@ -120,6 +120,26 @@ check_fixture "forthlet tuple arity too many targets" \
   "${ROOT_DIR}/fixtures/check-tuple-arity-too-many-targets.fth" \
   "error: arity mismatch: expected 2 actual 1"
 
+check_fixture "forthlet operator max" \
+  "${ROOT_DIR}/fixtures/run-op-max.fth" \
+  "9"
+
+check_fixture "forthlet operator max2" \
+  "${ROOT_DIR}/fixtures/run-op-max2.fth" \
+  "9 3"
+
+check_fixture "forthlet operator min2" \
+  "${ROOT_DIR}/fixtures/run-op-min2.fth" \
+  "3 9"
+
+check_fixture "forthlet operator div" \
+  "${ROOT_DIR}/fixtures/run-op-div.fth" \
+  "2"
+
+check_fixture "forthlet operator div2" \
+  "${ROOT_DIR}/fixtures/run-op-div2.fth" \
+  "2 1"
+
 check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"
