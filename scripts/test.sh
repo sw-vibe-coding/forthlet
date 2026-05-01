@@ -148,6 +148,38 @@ check_fixture "forthlet plot splice point4" \
   "${ROOT_DIR}/fixtures/check-plot-splice-point4.fth" \
   "PLOT 1 4 4"
 
+check_fixture "forthlet flow copy left" \
+  "${ROOT_DIR}/fixtures/flow-copy-left.fth" \
+  "1"
+
+check_fixture "forthlet flow copy right" \
+  "${ROOT_DIR}/fixtures/flow-copy-right.fth" \
+  "1"
+
+check_fixture "forthlet flow pipe left" \
+  "${ROOT_DIR}/fixtures/flow-pipe-left.fth" \
+  "2"
+
+check_fixture "forthlet flow pipe right" \
+  "${ROOT_DIR}/fixtures/flow-pipe-right.fth" \
+  "2"
+
+check_fixture "forthlet flow combo plus" \
+  "${ROOT_DIR}/fixtures/flow-combo-plus.fth" \
+  "3"
+
+check_fixture "forthlet flow combo op left" \
+  "${ROOT_DIR}/fixtures/flow-combo-op-left.fth" \
+  "4"
+
+check_fixture "forthlet flow combo op right" \
+  "${ROOT_DIR}/fixtures/flow-combo-op-right.fth" \
+  "4"
+
+check_fixture "forthlet flow combo unary" \
+  "${ROOT_DIR}/fixtures/flow-combo-unary.fth" \
+  "5"
+
 check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"

@@ -21,6 +21,11 @@ The main entry script is `scripts/run-fixture.sh`:
 The Forth kernel provides the execution environment. Forthlet itself is
 the set of words in `forthlet.fth`.
 
+The fixture runner defaults to `90000000` COR24 instructions. That value
+is intentionally a little above the current dictionary load cost so every
+fixture has enough budget to load `forthlet.fth`, load its source buffer,
+and execute its checker word.
+
 ## Source Entry Paths
 
 There are three current source entry paths.
@@ -270,6 +275,35 @@ values. This is still a narrow checker trace, but it demonstrates that
 the call-site tuple shape can satisfy `plot` without introducing
 overloaded `plot` definitions.
 
+The `FCHK` word recognizes the first flow-notation demo fixtures. Its
+trace is a compact numeric event code:
+
+| Code | Meaning |
+|---|---|
+| `1` | deep-copy assignment |
+| `2` | pipe-to-verb |
+| `3` | compound assignment with `+` |
+| `4` | compound assignment with binary `op` |
+| `5` | compound assignment with unary `fact` |
+
+The fixtures intentionally check equivalent source forms against the
+same trace:
+
+```text
+a <- b      -> 1
+b -> a      -> 1
+verb <| data -> 2
+data |> verb -> 2
+var <-(+) 5 -> 3
+a <-(op) b  -> 4
+b (op)-> a  -> 4
+a <-(fact)  -> 5
+```
+
+This proves the first parser/checker surface for arrows, pipes, and
+compound assignment notation without attempting the full mutation
+taxonomy or runtime mutation semantics.
+
 ## Registry and Lowering
 
 The current lowering step is hand-shaped around the Power MVP.
@@ -350,6 +384,7 @@ Expected behavior:
 - `7 3 ODIV2` prints `2 1`.
 - `PLOTCHK` over the `coord2` fixture prints `PLOT 3 4 4`.
 - `PLOTCHK` over the `point4` fixture prints `PLOT 1 4 4`.
+- `FCHK` over flow fixtures prints event codes `1` through `5`.
 
 The test fixtures also check arity and unknown-word error messages. Those
 errors are currently scripted fixture behavior around the Power path, not
@@ -382,6 +417,7 @@ interactive session, including continuing after a precondition error.
 - tuple arity checker traces
 - tuple-valued operator demo words
 - call-site tuple splicing checker traces
+- flow-notation checker traces
 - successful Power calls
 - precondition, arity, and unknown-word errors
 - scripted REPL session

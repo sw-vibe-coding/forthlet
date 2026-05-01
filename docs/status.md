@@ -2,12 +2,12 @@
 
 ## Current State
 
-The call-site tuple splicing demo step is implemented. Forthlet now has
-deterministic Forth traces showing that `plot(coord2 Red 50%)` supplies
-three source expressions and four runtime values, while `plot(point4)`
-supplies one source expression and the same four runtime values. The
-existing tuple-valued operator and Power execution paths still run
-through the existing Forth implementation.
+The flow-notation demo step is implemented. Forthlet now has compact
+Forth traces for left/right deep-copy assignment, left/right pipe forms,
+compound assignment with `+`, equivalent left/right binary compound
+assignment, and unary compound assignment. The existing tuple splicing,
+tuple-valued operator, and Power execution paths still run through the
+existing Forth implementation.
 
 ## Research Summary
 
@@ -40,9 +40,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with flow notation:
-parse and trace arrows, pipes, and compound assignment notation without
-attempting the full mutation taxonomy.
+Continue the `tuplet-demo-generalization` saga with approximate
+predicate notation: add a small predicate demo for approximate equality
+with tolerance.
 
 ## Open Questions
 
@@ -93,3 +93,5 @@ attempting the full mutation taxonomy.
   integer quotient, and quotient-plus-remainder output.
 - Added `PLOTCHK` call-site splicing traces for `coord2` and `point4`
   argument bundles supplying the four values required by `plot`.
+- Added `FCHK` flow-notation traces for copy arrows, pipes, binary
+  compound assignment, and unary compound assignment.

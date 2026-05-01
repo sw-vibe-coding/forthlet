@@ -1,6 +1,6 @@
 number = 9
 slug = "flow-notation-demo"
-status = "pending"
+status = "in-progress"
 description = "Parse and trace arrows, pipes, and compound assignment notation without attem..."
 role = "legacy"
 context_files = []
