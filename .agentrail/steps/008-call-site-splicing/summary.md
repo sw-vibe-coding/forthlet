@@ -1,0 +1,1 @@
+Added call-site tuple splicing checker traces for coord2 plus scalar arguments and point4 as a four-value argument bundle. Updated implementation/status docs and tests to show source-expression count, runtime-value count, and plot arity.
