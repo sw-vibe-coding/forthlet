@@ -1,0 +1,1 @@
+Added compact Forth flow-notation traces for copy arrows, pipe forms, plus compound assignment, equivalent binary compound assignment, and unary compound assignment. Added fixtures, tests, implementation docs, and raised the fixture runner instruction budget to fit the expanded Forthlet dictionary.
