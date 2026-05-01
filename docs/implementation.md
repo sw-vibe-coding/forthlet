@@ -244,6 +244,32 @@ These words are direct Forth demo entry points for the tuple-valued
 operator idea; parsing source forms such as `q, r <- a max2 b` remains a
 later step.
 
+The `PLOTCHK` word recognizes the first call-site tuple splicing demo
+fixtures:
+
+```text
+*coord2 -> (x y)
+coord2 <- 3, 9
+plot(coord2 Red 50%)
+
+*point4 -> (x y color transparency)
+point4 <- 3, 9, Red, 50%
+plot(point4)
+```
+
+Its trace format is:
+
+```text
+PLOT <source-expressions> <runtime-values> <plot-arity>
+```
+
+So `plot(coord2 Red 50%)` emits `PLOT 3 4 4`: three source expressions
+provide four runtime values to the four-input `plot` verb. `plot(point4)`
+emits `PLOT 1 4 4`: one source expression provides the same four runtime
+values. This is still a narrow checker trace, but it demonstrates that
+the call-site tuple shape can satisfy `plot` without introducing
+overloaded `plot` definitions.
+
 ## Registry and Lowering
 
 The current lowering step is hand-shaped around the Power MVP.
@@ -322,6 +348,8 @@ Expected behavior:
 - `9 3 OMIN2` prints `3 9`.
 - `7 3 ODIV` prints `2`.
 - `7 3 ODIV2` prints `2 1`.
+- `PLOTCHK` over the `coord2` fixture prints `PLOT 3 4 4`.
+- `PLOTCHK` over the `point4` fixture prints `PLOT 1 4 4`.
 
 The test fixtures also check arity and unknown-word error messages. Those
 errors are currently scripted fixture behavior around the Power path, not
@@ -353,6 +381,7 @@ interactive session, including continuing after a precondition error.
 - multiply primitive registry output
 - tuple arity checker traces
 - tuple-valued operator demo words
+- call-site tuple splicing checker traces
 - successful Power calls
 - precondition, arity, and unknown-word errors
 - scripted REPL session

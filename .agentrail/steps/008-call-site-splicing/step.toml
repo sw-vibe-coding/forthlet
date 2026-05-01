@@ -1,6 +1,6 @@
 number = 8
 slug = "call-site-splicing"
-status = "pending"
+status = "in-progress"
 description = "Implement the first call-site tuple splicing demo. Acceptance: plot(coord2 Re..."
 role = "legacy"
 context_files = []

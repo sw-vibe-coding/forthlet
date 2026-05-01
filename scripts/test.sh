@@ -140,6 +140,14 @@ check_fixture "forthlet operator div2" \
   "${ROOT_DIR}/fixtures/run-op-div2.fth" \
   "2 1"
 
+check_fixture "forthlet plot splice coord2" \
+  "${ROOT_DIR}/fixtures/check-plot-splice-coord2.fth" \
+  "PLOT 3 4 4"
+
+check_fixture "forthlet plot splice point4" \
+  "${ROOT_DIR}/fixtures/check-plot-splice-point4.fth" \
+  "PLOT 1 4 4"
+
 check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"

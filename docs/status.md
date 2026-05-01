@@ -2,11 +2,12 @@
 
 ## Current State
 
-The tuple-valued operator demo step is implemented. Forthlet now has
-deterministic Forth demo words for single-output and tuple-output
-operators: `OMAX`, `OMAX2`, `OMIN2`, `ODIV`, and `ODIV2`. The existing
-tuple arity checker traces remain in place, and Power execution still
-runs through the existing Forth path.
+The call-site tuple splicing demo step is implemented. Forthlet now has
+deterministic Forth traces showing that `plot(coord2 Red 50%)` supplies
+three source expressions and four runtime values, while `plot(point4)`
+supplies one source expression and the same four runtime values. The
+existing tuple-valued operator and Power execution paths still run
+through the existing Forth implementation.
 
 ## Research Summary
 
@@ -39,10 +40,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with call-site tuple
-splicing: check that tuple variables such as `coord2` and `point4` can
-supply multiple runtime values to a verb invocation without requiring
-overloads.
+Continue the `tuplet-demo-generalization` saga with flow notation:
+parse and trace arrows, pipes, and compound assignment notation without
+attempting the full mutation taxonomy.
 
 ## Open Questions
 
@@ -91,3 +91,5 @@ overloads.
   and one-vs-two mismatch diagnostics.
 - Added tuple-valued operator demo words for max, sorted max/min pairs,
   integer quotient, and quotient-plus-remainder output.
+- Added `PLOTCHK` call-site splicing traces for `coord2` and `point4`
+  argument bundles supplying the four values required by `plot`.
