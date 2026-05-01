@@ -1,0 +1,8 @@
+number = 7
+slug = "tuple-valued-operators"
+status = "pending"
+description = "Support demo operators that return one value or tuple values. Acceptance: lar..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T14:48:52"
+commits = []

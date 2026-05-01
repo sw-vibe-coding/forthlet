@@ -1,0 +1,1 @@
+Added TCHK tuple arity traces for accepted coord2 destructuring and one-vs-two mismatch diagnostics that report expected and actual arity.
