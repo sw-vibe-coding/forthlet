@@ -108,6 +108,18 @@ check_fixture "forthlet parse tuple var bad" \
   "${ROOT_DIR}/fixtures/parse-tuple-var-bad.fth" \
   "PERR TVAR"
 
+check_fixture "forthlet tuple arity ok" \
+  "${ROOT_DIR}/fixtures/check-tuple-arity-ok.fth" \
+  "OK ARITY expected 2 actual 2"
+
+check_fixture "forthlet tuple arity too few targets" \
+  "${ROOT_DIR}/fixtures/check-tuple-arity-too-few-targets.fth" \
+  "error: arity mismatch: expected 1 actual 2"
+
+check_fixture "forthlet tuple arity too many targets" \
+  "${ROOT_DIR}/fixtures/check-tuple-arity-too-many-targets.fth" \
+  "error: arity mismatch: expected 2 actual 1"
+
 check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"

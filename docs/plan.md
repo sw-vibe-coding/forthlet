@@ -184,6 +184,8 @@ Acceptance:
 
 - one script lists available demos
 - one script runs a named demo
+- each implemented idea or feature has its own named CLI demo, even when
+  the current demo is still a trace rather than full semantic execution
 - demos include Power, typed variable minting, tuple variable minting,
   tuple-valued operators, plot splicing, flow notation, and approximate
   predicate examples

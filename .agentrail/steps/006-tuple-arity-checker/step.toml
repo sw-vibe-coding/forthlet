@@ -1,6 +1,6 @@
 number = 6
 slug = "tuple-arity-checker"
-status = "pending"
+status = "in-progress"
 description = "Add the first general tuple arity checks. Acceptance: a, b <- coord2 is accep..."
 role = "legacy"
 context_files = []

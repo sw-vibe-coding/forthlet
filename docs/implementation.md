@@ -202,6 +202,30 @@ The one-stroke initializer emits both lines. This is still a
 deterministic parser/checker trace; general tuple storage and execution
 come later.
 
+The `TCHK` word recognizes the first tuple arity-checking cases:
+
+```text
+a, b <- coord2
+a <- coord2
+a, b <- var
+```
+
+The accepted two-to-two destructuring emits:
+
+```text
+OK ARITY expected 2 actual 2
+```
+
+The mismatch diagnostics name both arities:
+
+```text
+error: arity mismatch: expected 1 actual 2
+error: arity mismatch: expected 2 actual 1
+```
+
+This is still a narrow checker trace over known names: `coord2` is
+treated as a two-output tuple variable and `var` as a one-output scalar.
+
 ## Registry and Lowering
 
 The current lowering step is hand-shaped around the Power MVP.

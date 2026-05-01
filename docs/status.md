@@ -2,10 +2,11 @@
 
 ## Current State
 
-The tuple variable minting step is implemented. Forthlet now parses the
-first `coord2` tuple-variable declaration, whole-tuple assignment, and
-one-stroke mint plus initializer into deterministic registry/checker
-traces. Power execution still runs through the existing Forth path.
+The tuple arity checker step is implemented. Forthlet now accepts
+`a, b <- coord2` as a two-to-two destructuring trace and rejects
+one-to-two or two-to-one mismatches with diagnostics that name expected
+and actual arity. Power execution still runs through the existing Forth
+path.
 
 ## Research Summary
 
@@ -38,9 +39,10 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with tuple arity checking:
-accept `a, b <- coord2` after `coord2` is minted and reject mismatched
-one-vs-two arity assignments with deterministic diagnostics.
+Continue the `tuplet-demo-generalization` saga with tuple-valued
+operators: support deterministic demo behavior for `max`, `max2`,
+`min2`, `div`, and `div2` with tuple arity checked by the existing
+checker traces.
 
 ## Open Questions
 
@@ -85,3 +87,5 @@ one-vs-two arity assignments with deterministic diagnostics.
   supported integer glyph spelling.
 - Added `PTUP` and `PTAS` tuple variable traces for `coord2` declaration,
   whole-tuple assignment, and one-stroke initialization.
+- Added `TCHK` tuple arity traces for accepted two-output destructuring
+  and one-vs-two mismatch diagnostics.
