@@ -180,6 +180,18 @@ check_fixture "forthlet flow combo unary" \
   "${ROOT_DIR}/fixtures/flow-combo-unary.fth" \
   "5"
 
+check_fixture "forthlet approx predicate parse" \
+  "${ROOT_DIR}/fixtures/approx-predicate-parse.fth" \
+  "APPROX 1"
+
+check_fixture "forthlet approx if true" \
+  "${ROOT_DIR}/fixtures/approx-if-true.fth" \
+  "BRANCH X"
+
+check_fixture "forthlet approx if false" \
+  "${ROOT_DIR}/fixtures/approx-if-false.fth" \
+  "BRANCH Y"
+
 check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"

@@ -2,12 +2,11 @@
 
 ## Current State
 
-The flow-notation demo step is implemented. Forthlet now has compact
-Forth traces for left/right deep-copy assignment, left/right pipe forms,
-compound assignment with `+`, equivalent left/right binary compound
-assignment, and unary compound assignment. The existing tuple splicing,
-tuple-valued operator, and Power execution paths still run through the
-existing Forth implementation.
+The approximate-predicate demo step is implemented. Forthlet now traces
+the ASCII predicate shape `a approx b +/- p %` and selects both true and
+false branches for deterministic conditional fixtures. The existing flow
+notation, tuple splicing, tuple-valued operator, and Power execution
+paths still run through the existing Forth implementation.
 
 ## Research Summary
 
@@ -40,9 +39,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with approximate
-predicate notation: add a small predicate demo for approximate equality
-with tolerance.
+Continue the `tuplet-demo-generalization` saga with a predictable demo
+command so each implemented idea has its own named CLI demo.
 
 ## Open Questions
 
@@ -95,3 +93,5 @@ with tolerance.
   argument bundles supplying the four values required by `plot`.
 - Added `FCHK` flow-notation traces for copy arrows, pipes, binary
   compound assignment, and unary compound assignment.
+- Added `APPCHK` and `APPIF` approximate-predicate traces for the ASCII
+  `approx +/- %` form and true/false conditional branch selection.

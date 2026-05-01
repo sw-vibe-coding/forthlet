@@ -304,6 +304,30 @@ This proves the first parser/checker surface for arrows, pipes, and
 compound assignment notation without attempting the full mutation
 taxonomy or runtime mutation semantics.
 
+The `APPCHK` and `APPIF` words recognize the first approximate-predicate
+demo fixtures. `APPCHK` accepts the ASCII predicate shape:
+
+```text
+a approx b +/- p %
+```
+
+and emits:
+
+```text
+APPROX 1
+```
+
+`APPIF` recognizes two deterministic conditional fixtures:
+
+```text
+if 100 approx 102 +/- 5 % then X else Y end -> BRANCH X
+if 100 approx 120 +/- 5 % then X else Y end -> BRANCH Y
+```
+
+This proves the intended predicate shape and branch selection surface for
+one true and one false case. It is not yet a general numeric expression
+parser, and glyph spellings for approximate equality remain deferred.
+
 ## Registry and Lowering
 
 The current lowering step is hand-shaped around the Power MVP.
@@ -385,6 +409,8 @@ Expected behavior:
 - `PLOTCHK` over the `coord2` fixture prints `PLOT 3 4 4`.
 - `PLOTCHK` over the `point4` fixture prints `PLOT 1 4 4`.
 - `FCHK` over flow fixtures prints event codes `1` through `5`.
+- `APPCHK` over the ASCII approximate predicate prints `APPROX 1`.
+- `APPIF` over true and false fixtures prints `BRANCH X` or `BRANCH Y`.
 
 The test fixtures also check arity and unknown-word error messages. Those
 errors are currently scripted fixture behavior around the Power path, not
@@ -418,6 +444,7 @@ interactive session, including continuing after a precondition error.
 - tuple-valued operator demo words
 - call-site tuple splicing checker traces
 - flow-notation checker traces
+- approximate-predicate checker traces
 - successful Power calls
 - precondition, arity, and unknown-word errors
 - scripted REPL session
@@ -439,6 +466,7 @@ The current implementation does not yet provide:
 - a registry-driven syntax parser
 - general tuple variable storage, destructuring, or call-site splicing
 - source parsing for tuple-valued operator expressions
+- general numeric expression parsing for approximate predicates
 - general lowering from Tuplet AST to Forth words
 - general diagnostics with source coordinates
 
