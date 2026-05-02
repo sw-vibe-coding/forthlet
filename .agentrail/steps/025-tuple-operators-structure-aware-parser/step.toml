@@ -1,6 +1,6 @@
 number = 25
 slug = "tuple-operators-structure-aware-parser"
-status = "pending"
+status = "in-progress"
 description = "Make the source-backed tuple-operators parser more structure-aware. Acceptanc..."
 role = "legacy"
 context_files = []

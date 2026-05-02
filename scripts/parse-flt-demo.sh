@@ -166,9 +166,11 @@ case "${DEMO}" in
       "SET coord2 2 3 9"
     ;;
   tuple-operators)
-    require_demo_tokens "PERR OP" \
-      "largest" "⋏" "⋏₂" "⋎₂" "quotient" "÷" "integer" \
-      "fractional" "÷₂"
+    require_row_tokens 1 "PERR OP" "largest" "⟵" "a" "⋏" "b"
+    require_row_tokens 2 "PERR OP" "q" "," "r" "⟵" "a" "⋏₂" "b"
+    require_row_tokens 3 "PERR OP" "a" "," "b" "⟵" "a" "⋎₂" "b"
+    require_row_tokens 5 "PERR OP" "quotient" "⟵" "a" "÷" "b"
+    require_row_tokens 6 "PERR OP" "integer" "," "fractional" "⟵" "a" "÷₂" "b"
     emit_trace \
       "OP max 2 1 largest a b" \
       "OP max2 2 2 q r a b" \

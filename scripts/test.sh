@@ -359,6 +359,37 @@ check_plot_moved_call_row() {
   rm -f "${temp}"
 }
 
+check_tuple_operators_moved_tuple_output_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1p' "${ROOT_DIR}/examples/tuple-operators.flt" > "${temp}"
+  sed -n '3p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
+  sed -n '2p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
+  sed -n '4,6p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse tuple operators moved tuple-output row" \
+    "PERR OP" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" tuple-operators; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
+check_tuple_operators_moved_quotient_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1,4p' "${ROOT_DIR}/examples/tuple-operators.flt" > "${temp}"
+  sed -n '6p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
+  sed -n '5p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse tuple operators moved quotient row" \
+    "PERR OP" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" tuple-operators; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
@@ -575,6 +606,10 @@ check_tuple_var_moved_assignment_row
 
 check_parse_missing_token "forthlet flt parse tuple operators missing token" \
   "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators "quotient" "PERR OP"
+
+check_tuple_operators_moved_tuple_output_row
+
+check_tuple_operators_moved_quotient_row
 
 check_parse_missing_token "forthlet flt parse plot splicing missing token" \
   "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing "plot⎛point₄⎠" "PERR PLOT"
