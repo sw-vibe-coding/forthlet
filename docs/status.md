@@ -2,10 +2,11 @@
 
 ## Current State
 
-The canonical syntax correction step is in progress. The live `.flt`
-fixtures are being aligned to the authoritative Tuplet surface: square
-mint, tuple brackets, typed colon, long mapping, long assignment and flow
-arrows, subscript arity names, and the rail-shaped Power body.
+The source-backed flow and approximate predicate fixture step is
+implemented. Forthlet now has editable canonical `.flt` source fixtures
+and deterministic source-token parser traces for flow notation and
+approximate predicates, while preserving the existing Forth runtime
+checker fixtures.
 
 ## Research Summary
 
@@ -38,9 +39,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue by finishing the canonical syntax correction, then return to
-moving flow-notation and approximate-predicate demos toward editable
-`.flt` source fixtures.
+Continue by choosing the next demo surface to move from direct Forth
+fixtures toward canonical editable `.flt` source, or start generalizing
+the source-backed parser away from per-demo recognizers.
 
 ## Open Questions
 
@@ -108,3 +109,5 @@ moving flow-notation and approximate-predicate demos toward editable
   and plot-splicing demo source into deterministic source-backed traces.
 - Extended `scripts/parse-flt-demo.sh` to parse editable Power source into
   a deterministic definition, branch, loop, guard, and multiply trace.
+- Added editable canonical `.flt` fixtures and source-backed parser
+  traces for flow notation and approximate predicates.

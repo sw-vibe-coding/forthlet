@@ -44,8 +44,8 @@ Current demos:
 | `tuple-arity` | `trace` | Tuple destructuring arity success and mismatch diagnostics |
 | `tuple-operators` | `runtime` | Single-output and tuple-output operators: max, max2, min2, div, div2 |
 | `plot-splicing` | `trace` | Tuple argument bundles satisfy a four-input `plot` call |
-| `flow-notation` | `trace` | Copy arrows, pipes, and compound-assignment source forms normalize |
-| `approx-predicate` | `trace` | ASCII approximate predicate and true/false branch selection |
+| `flow-notation` | `trace` | Editable glyph source for arrows, pipes, and compound assignment normalizes |
+| `approx-predicate` | `trace` | Editable glyph source for approximate predicate and true/false branch selection |
 | `source-token-spans` | `trace` | Row and column token spans from editable `.flt` source |
 | `source-shapes` | `shape` | Editable 2D `.flt` files preserve their expected source shapes |
 
@@ -73,8 +73,8 @@ These are the cross-repo demo names that should converge over time:
 | `tuple-arity` | `trace` | checker saga planned | checker fixtures present | checker exists for D1 shapes |
 | `tuple-operators` | `runtime` plus source trace | aspirational demo | planned wave 3/4 | not primary |
 | `plot-splicing` | source `trace` | aspirational demo | planned wave 4 | pipeline/visual analogy only |
-| `flow-notation` | `trace` | prelude/syntax direction | planned wave 4 | arrows in D1 source |
-| `approx-predicate` | `trace` | planned extension | planned wave 4 | not primary |
+| `flow-notation` | source `trace` | prelude/syntax direction | planned wave 4 | arrows in D1 source |
+| `approx-predicate` | source `trace` | planned extension | planned wave 4 | not primary |
 | `minted-syntax-do-while` | planned | PoC target | prelude target | runtime/web |
 | `minted-syntax-unless` | planned | mechanism proof target | prelude target | runtime/web |
 | `result-handle` | planned | aspirational demo | planned wave 4 | not primary |

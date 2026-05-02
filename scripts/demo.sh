@@ -81,6 +81,9 @@ run_demo() {
       ;;
     flow-notation)
       line "flow-notation|trace"
+      line "parse:"
+      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/flow-notation.flt" flow-notation
+      line "runtime:"
       line "copy-left => $(run_fixture "${ROOT_DIR}/fixtures/flow-copy-left.fth")"
       line "copy-right => $(run_fixture "${ROOT_DIR}/fixtures/flow-copy-right.fth")"
       line "pipe-left => $(run_fixture "${ROOT_DIR}/fixtures/flow-pipe-left.fth")"
@@ -92,6 +95,9 @@ run_demo() {
       ;;
     approx-predicate)
       line "approx-predicate|trace"
+      line "parse:"
+      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate
+      line "runtime:"
       line "parse => $(run_fixture "${ROOT_DIR}/fixtures/approx-predicate-parse.fth")"
       line "true => $(run_fixture "${ROOT_DIR}/fixtures/approx-if-true.fth")"
       line "false => $(run_fixture "${ROOT_DIR}/fixtures/approx-if-false.fth")"
@@ -110,6 +116,8 @@ run_demo() {
       line "tuple-var => $("${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/tuple-var.flt" tuple-var)"
       line "tuple-operators => $("${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators)"
       line "plot-splicing => $("${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing)"
+      line "flow-notation => $("${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/flow-notation.flt" flow-notation)"
+      line "approx-predicate => $("${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate)"
       ;;
     *)
       echo "error: unknown demo: $1" >&2

@@ -59,6 +59,22 @@ case "${DEMO}" in
     require "plot⎛coord₂ Red 50%⎠"
     require "plot⎛point₄⎠"
     ;;
+  flow-notation)
+    require "a ⟵ b"
+    require "b ⟶ a"
+    require "verb ⊲ data"
+    require "data ⊳ verb"
+    require "var ⟵❪+❫ 5"
+    require "a ⟵❪§❫ b"
+    require "b ❪§❫⟶ a"
+    require "a ⟵❪❢❫"
+    ;;
+  approx-predicate)
+    require "if α ≈ β ± ρ % then"
+    require "a ≈ b ± p %"
+    require "if 100 ≈ 102 ± 5 % then"
+    require "if 100 ≈ 120 ± 5 % then"
+    ;;
   *)
     echo "error: unknown .flt demo shape: ${DEMO}" >&2
     exit 1

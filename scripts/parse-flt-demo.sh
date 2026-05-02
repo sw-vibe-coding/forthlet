@@ -109,6 +109,42 @@ case "${DEMO}" in
     printf '%s\n' "PLOT-CALL coord2 source 3 values 4"
     printf '%s\n' "PLOT-CALL point4 source 1 values 4"
     ;;
+  flow-notation)
+    require_demo_token "⟵" "PERR FLOW"
+    require_demo_token "⟶" "PERR FLOW"
+    require_demo_token "⊲" "PERR FLOW"
+    require_demo_token "⊳" "PERR FLOW"
+    require_demo_token "⟵❪+❫" "PERR FLOW"
+    require_demo_token "⟵❪§❫" "PERR FLOW"
+    require_demo_token "❪§❫⟶" "PERR FLOW"
+    require_demo_token "⟵❪❢❫" "PERR FLOW"
+    printf '%s\n' "FLOW copy-left a b"
+    printf '%s\n' "FLOW copy-right b a"
+    printf '%s\n' "FLOW pipe-left verb data"
+    printf '%s\n' "FLOW pipe-right data verb"
+    printf '%s\n' "FLOW combo-plus var 5"
+    printf '%s\n' "FLOW combo-op-left a op b"
+    printf '%s\n' "FLOW combo-op-right b op a"
+    printf '%s\n' "FLOW combo-unary a fact"
+    ;;
+  approx-predicate)
+    require_demo_token "α" "PERR APPROX"
+    require_demo_token "≈" "PERR APPROX"
+    require_demo_token "β" "PERR APPROX"
+    require_demo_token "±" "PERR APPROX"
+    require_demo_token "ρ" "PERR APPROX"
+    require_demo_token "%" "PERR APPROX"
+    require_demo_token "a" "PERR APPROX"
+    require_demo_token "b" "PERR APPROX"
+    require_demo_token "p" "PERR APPROX"
+    require_demo_token "100" "PERR APPROX"
+    require_demo_token "102" "PERR APPROX"
+    require_demo_token "120" "PERR APPROX"
+    printf '%s\n' "APPROX if alpha beta rho X Y"
+    printf '%s\n' "APPROX pred a b p"
+    printf '%s\n' "APPROX branch true 100 102 5 X"
+    printf '%s\n' "APPROX branch false 100 120 5 Y"
+    ;;
   *)
     echo "error: unsupported .flt parse demo: ${DEMO}" >&2
     exit 1

@@ -267,6 +267,14 @@ check_command "forthlet flt shape plot splicing" \
   "SHAPE plot-splicing OK" \
   "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing
 
+check_command "forthlet flt shape flow notation" \
+  "SHAPE flow-notation OK" \
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/flow-notation.flt" flow-notation
+
+check_command "forthlet flt shape approx predicate" \
+  "SHAPE approx-predicate OK" \
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate
+
 check_command "forthlet token spans power" \
   "1:41 ╭
 2:41 ┊
@@ -309,6 +317,74 @@ check_command "forthlet token spans tuple var" \
 3:17 coord₂" \
   "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/tuple-var.flt"
 
+check_command "forthlet token spans flow notation" \
+  "1:9 a
+1:11 ⟵
+1:13 b
+2:9 b
+2:11 ⟶
+2:13 a
+4:9 verb
+4:14 ⊲
+4:16 data
+5:9 data
+5:14 ⊳
+5:16 verb
+7:9 var
+7:13 ⟵❪+❫
+7:18 5
+8:9 a
+8:11 ⟵❪§❫
+8:16 b
+9:9 b
+9:11 ❪§❫⟶
+9:16 a
+10:9 a
+10:11 ⟵❪❢❫" \
+  "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/flow-notation.flt"
+
+check_command "forthlet token spans approx predicate" \
+  "1:9 if
+1:12 α
+1:14 ≈
+1:16 β
+1:18 ±
+1:20 ρ
+1:22 %
+1:24 then
+2:11 X
+3:9 else
+4:11 Y
+6:9 a
+6:11 ≈
+6:13 b
+6:15 ±
+6:17 p
+6:19 %
+8:9 if
+8:12 100
+8:16 ≈
+8:18 102
+8:22 ±
+8:24 5
+8:26 %
+8:28 then
+9:11 X
+10:9 else
+11:11 Y
+13:9 if
+13:12 100
+13:16 ≈
+13:18 120
+13:22 ±
+13:24 5
+13:26 %
+13:28 then
+14:11 X
+15:9 else
+16:11 Y" \
+  "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/approx-predicate.flt"
+
 check_command "forthlet flt parse power" \
   "DEF Power VERB 2 1 INPUTS n e OUTPUTS p
 BRANCH init 1
@@ -340,6 +416,24 @@ check_command "forthlet flt parse plot splicing" \
 PLOT-CALL coord2 source 3 values 4
 PLOT-CALL point4 source 1 values 4" \
   "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing
+
+check_command "forthlet flt parse flow notation" \
+  "FLOW copy-left a b
+FLOW copy-right b a
+FLOW pipe-left verb data
+FLOW pipe-right data verb
+FLOW combo-plus var 5
+FLOW combo-op-left a op b
+FLOW combo-op-right b op a
+FLOW combo-unary a fact" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/flow-notation.flt" flow-notation
+
+check_command "forthlet flt parse approx predicate" \
+  "APPROX if alpha beta rho X Y
+APPROX pred a b p
+APPROX branch true 100 102 5 X
+APPROX branch false 100 120 5 Y" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate
 
 check_command "forthlet demo list" \
   "power|runtime|Power from editable 2D .flt source
@@ -412,6 +506,16 @@ PLOT-CALL point4 source 1 values 4" \
 
 check_command "forthlet demo flow notation" \
   "flow-notation|trace
+parse:
+FLOW copy-left a b
+FLOW copy-right b a
+FLOW pipe-left verb data
+FLOW pipe-right data verb
+FLOW combo-plus var 5
+FLOW combo-op-left a op b
+FLOW combo-op-right b op a
+FLOW combo-unary a fact
+runtime:
 copy-left => 1
 copy-right => 1
 pipe-left => 2
@@ -424,6 +528,12 @@ combo-unary => 5" \
 
 check_command "forthlet demo approx predicate" \
   "approx-predicate|trace
+parse:
+APPROX if alpha beta rho X Y
+APPROX pred a b p
+APPROX branch true 100 102 5 X
+APPROX branch false 100 120 5 Y
+runtime:
 parse => APPROX 1
 true => BRANCH X
 false => BRANCH Y" \
@@ -477,5 +587,7 @@ power => SHAPE power OK
 typed-var => SHAPE typed-var OK
 tuple-var => SHAPE tuple-var OK
 tuple-operators => SHAPE tuple-operators OK
-plot-splicing => SHAPE plot-splicing OK" \
+plot-splicing => SHAPE plot-splicing OK
+flow-notation => SHAPE flow-notation OK
+approx-predicate => SHAPE approx-predicate OK" \
   "${ROOT_DIR}/scripts/demo.sh" run source-shapes

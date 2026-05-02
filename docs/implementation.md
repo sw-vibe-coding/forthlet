@@ -93,6 +93,8 @@ Current supported demos:
 ./scripts/parse-flt-demo.sh examples/tuple-var.flt tuple-var
 ./scripts/parse-flt-demo.sh examples/tuple-operators.flt tuple-operators
 ./scripts/parse-flt-demo.sh examples/plot-splicing.flt plot-splicing
+./scripts/parse-flt-demo.sh examples/flow-notation.flt flow-notation
+./scripts/parse-flt-demo.sh examples/approx-predicate.flt approx-predicate
 ```
 
 The Power parser checks the editable three-line 2D source tokens for the
@@ -146,6 +148,16 @@ PLOT-CALL coord2 source 3 values 4
 PLOT-CALL point4 source 1 values 4
 ```
 
+The flow-notation parser checks canonical glyph tokens for deep-copy
+arrows, pipes, binary compound assignment, and unary compound assignment.
+It emits stable `FLOW` traces before the demo shows the existing runtime
+fixture event codes.
+
+The approximate-predicate parser checks glyph tokens for approximate
+equality, plus/minus tolerance, percent tolerance, the standalone
+predicate, and deterministic true/false branch examples. It emits stable
+`APPROX` traces before the demo shows the existing Forth checker traces.
+
 This parser is still intentionally narrow, but it proves the next input
 path: editable `.flt` source to token spans to definition-shaped and
 registry-shaped traces.
@@ -183,6 +195,8 @@ Current checked demo shapes:
 - `tuple-var`
 - `tuple-operators`
 - `plot-splicing`
+- `flow-notation`
+- `approx-predicate`
 
 The checker looks for expected source fragments and prints a stable
 `SHAPE <demo> OK` line when the authored 2D buffer still has the expected
@@ -590,7 +604,8 @@ interactive session, including continuing after a precondition error.
 - scripted REPL session
 - `.flt` runner calls against the editable 2D Power source
 - source-backed parser traces for Power, typed variables, tuple
-  variables, tuple operators, and plot splicing
+  variables, tuple operators, plot splicing, flow notation, and
+  approximate predicates
 
 Run it with:
 
