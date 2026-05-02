@@ -1,0 +1,8 @@
+number = 12
+slug = "source-token-spans"
+status = "pending"
+description = "Move from source-shape grep checks toward a source-token span layer for edita..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T17:02:51"
+commits = []

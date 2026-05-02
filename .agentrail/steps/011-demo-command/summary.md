@@ -1,0 +1,1 @@
+Added scripts/demo.sh with list and run commands for every implemented demo, each labeled as runtime, trace, or shape. Added the Tuplet implementation parity plan and test coverage for every listed demo command.
