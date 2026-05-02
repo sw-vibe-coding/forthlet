@@ -1,8 +1,9 @@
 number = 25
 slug = "tuple-operators-structure-aware-parser"
-status = "in-progress"
+status = "completed"
 description = "Make the source-backed tuple-operators parser more structure-aware. Acceptanc..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-02T13:39:04"
-commits = []
+completed_at = "2026-05-02T15:43:46"
+commits = ["5a43ff1906244912203dd9754436c20a6e0b93c3"]

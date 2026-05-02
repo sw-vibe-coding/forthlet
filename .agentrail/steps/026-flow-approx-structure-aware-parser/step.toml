@@ -1,0 +1,8 @@
+number = 26
+slug = "flow-approx-structure-aware-parser"
+status = "pending"
+description = "Make the source-backed flow-notation and approximate-predicate parsers more s..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-02T15:43:46"
+commits = []
