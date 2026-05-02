@@ -1,6 +1,6 @@
 number = 19
 slug = "parser-helper-refactor"
-status = "pending"
+status = "in-progress"
 description = "Refactor scripts/parse-flt-demo.sh to reduce per-demo duplication without cha..."
 role = "legacy"
 context_files = []
