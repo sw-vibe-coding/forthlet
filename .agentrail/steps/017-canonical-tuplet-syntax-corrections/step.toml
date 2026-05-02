@@ -1,0 +1,8 @@
+number = 17
+slug = "canonical-tuplet-syntax-corrections"
+status = "pending"
+description = "Correct this repo to match the authoritative Tuplet source examples. Acceptan..."
+role = "production"
+context_files = []
+created_at = "2026-05-01T18:56:34"
+commits = []
