@@ -1,0 +1,1 @@
+Documented the source-backed parser's token-presence limitation and laid out the row/column-aware roadmap for tuple-var clauses and Power branch rails.

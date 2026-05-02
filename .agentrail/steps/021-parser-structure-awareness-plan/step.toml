@@ -1,8 +1,9 @@
 number = 21
 slug = "parser-structure-awareness-plan"
-status = "in-progress"
+status = "completed"
 description = "Document and plan the next parser generalization: moving parse-flt-demo.sh be..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-02T09:19:32"
-commits = []
+completed_at = "2026-05-02T11:16:41"
+commits = ["b1b3e848228371e83027baf37c4b1dc994c2d4b2"]
