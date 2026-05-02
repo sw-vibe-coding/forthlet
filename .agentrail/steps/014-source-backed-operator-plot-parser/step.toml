@@ -1,0 +1,8 @@
+number = 14
+slug = "source-backed-operator-plot-parser"
+status = "pending"
+description = "Extend the source-backed parser path to consume the editable tuple-operators ..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T17:13:55"
+commits = []

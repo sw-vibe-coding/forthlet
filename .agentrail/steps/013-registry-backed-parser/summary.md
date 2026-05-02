@@ -1,0 +1,1 @@
+Added scripts/parse-flt-demo.sh to parse editable typed-var.flt and tuple-var.flt through source-token spans and emit registry-shaped traces. Rewired the typed-var and tuple-var demo commands to use the source-backed parser while keeping existing Forth fixture regressions.
