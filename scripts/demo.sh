@@ -35,6 +35,7 @@ list_demos() {
   line "plot-splicing|trace|tuple argument bundle splicing at a call site"
   line "flow-notation|trace|copy arrows, pipes, and compound assignment notation"
   line "approx-predicate|trace|approximate equality predicate and branch selection"
+  line "source-token-spans|trace|row and column token spans for editable .flt source"
   line "source-shapes|shape|editable 2D .flt source preservation checks"
 }
 
@@ -92,6 +93,13 @@ run_demo() {
       line "parse => $(run_fixture "${ROOT_DIR}/fixtures/approx-predicate-parse.fth")"
       line "true => $(run_fixture "${ROOT_DIR}/fixtures/approx-if-true.fth")"
       line "false => $(run_fixture "${ROOT_DIR}/fixtures/approx-if-false.fth")"
+      ;;
+    source-token-spans)
+      line "source-token-spans|trace"
+      line "power:"
+      "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/power.flt"
+      line "tuple-var:"
+      "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/tuple-var.flt"
       ;;
     source-shapes)
       line "source-shapes|shape"

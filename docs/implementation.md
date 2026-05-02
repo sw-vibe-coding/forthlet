@@ -54,6 +54,31 @@ Labels distinguish the implementation level:
 
 Every listed demo is covered by `scripts/test.sh`.
 
+### Source Token Spans
+
+`scripts/token-spans.sh` is the first source projection path for
+editable `.flt` files. It reads source directly and emits one
+non-whitespace token per line:
+
+```text
+row:column token
+```
+
+Rows and columns are one-based. Columns count Unicode characters, not
+UTF-8 bytes. The command currently preserves token text as it appears in
+the source instead of canonicalizing glyphs or splitting punctuation.
+That keeps the trace close to the editable 2D source buffer while later
+work decides the real token classes.
+
+Examples:
+
+```bash
+./scripts/token-spans.sh examples/power.flt
+./scripts/token-spans.sh examples/tuple-var.flt
+```
+
+The `source-token-spans` demo runs both traces.
+
 ### Forth Fixtures
 
 Files under `fixtures/` are Forth scripts. They usually allocate a byte

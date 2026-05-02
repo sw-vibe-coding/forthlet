@@ -267,6 +267,54 @@ check_command "forthlet flt shape plot splicing" \
   "SHAPE plot-splicing OK" \
   "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing
 
+check_command "forthlet token spans power" \
+  "1:39 ⎧
+1:41 1
+1:43 →
+2:4 •
+2:6 Power
+2:12 (n
+2:15 :
+2:17 ℤ
+2:20 e
+2:22 :
+2:24 ℤ)
+2:27 →
+2:29 (p
+2:32 :
+2:34 ℤ)
+2:37 ←
+2:39 ⎨
+2:41 loop
+2:46 e
+2:48 times
+2:57 iff
+2:61 e
+2:63 is
+2:66 positive
+3:39 ⎩
+3:41 n
+3:43 (×)
+3:47 →" \
+  "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/power.flt"
+
+check_command "forthlet token spans tuple var" \
+  "1:9 ▪coord₂
+1:17 ───‣
+1:22 ⎛x
+1:25 y⎠
+2:10 coord₂
+2:17 ⟵
+2:19 3
+2:21 ,
+2:23 9
+3:9 a
+3:11 ,
+3:13 b
+3:15 ⟵
+3:17 coord₂" \
+  "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/tuple-var.flt"
+
 check_command "forthlet demo list" \
   "power|runtime|Power from editable 2D .flt source
 typed-var|trace|typed scalar variable minting
@@ -276,6 +324,7 @@ tuple-operators|runtime|single-output and tuple-output operator demos
 plot-splicing|trace|tuple argument bundle splicing at a call site
 flow-notation|trace|copy arrows, pipes, and compound assignment notation
 approx-predicate|trace|approximate equality predicate and branch selection
+source-token-spans|trace|row and column token spans for editable .flt source
 source-shapes|shape|editable 2D .flt source preservation checks" \
   "${ROOT_DIR}/scripts/demo.sh" list
 
@@ -339,6 +388,54 @@ parse => APPROX 1
 true => BRANCH X
 false => BRANCH Y" \
   "${ROOT_DIR}/scripts/demo.sh" run approx-predicate
+
+check_command "forthlet demo source token spans" \
+  "source-token-spans|trace
+power:
+1:39 ⎧
+1:41 1
+1:43 →
+2:4 •
+2:6 Power
+2:12 (n
+2:15 :
+2:17 ℤ
+2:20 e
+2:22 :
+2:24 ℤ)
+2:27 →
+2:29 (p
+2:32 :
+2:34 ℤ)
+2:37 ←
+2:39 ⎨
+2:41 loop
+2:46 e
+2:48 times
+2:57 iff
+2:61 e
+2:63 is
+2:66 positive
+3:39 ⎩
+3:41 n
+3:43 (×)
+3:47 →
+tuple-var:
+1:9 ▪coord₂
+1:17 ───‣
+1:22 ⎛x
+1:25 y⎠
+2:10 coord₂
+2:17 ⟵
+2:19 3
+2:21 ,
+2:23 9
+3:9 a
+3:11 ,
+3:13 b
+3:15 ⟵
+3:17 coord₂" \
+  "${ROOT_DIR}/scripts/demo.sh" run source-token-spans
 
 check_command "forthlet demo source shapes" \
   "source-shapes|shape

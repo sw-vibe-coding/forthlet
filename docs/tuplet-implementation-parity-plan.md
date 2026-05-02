@@ -46,6 +46,7 @@ Current demos:
 | `plot-splicing` | `trace` | Tuple argument bundles satisfy a four-input `plot` call |
 | `flow-notation` | `trace` | Copy arrows, pipes, and compound-assignment source forms normalize |
 | `approx-predicate` | `trace` | ASCII approximate predicate and true/false branch selection |
+| `source-token-spans` | `trace` | Row and column token spans from editable `.flt` source |
 | `source-shapes` | `shape` | Editable 2D `.flt` files preserve their expected source shapes |
 
 ## Parity Target

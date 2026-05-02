@@ -1,6 +1,6 @@
 number = 12
 slug = "source-token-spans"
-status = "pending"
+status = "in-progress"
 description = "Move from source-shape grep checks toward a source-token span layer for edita..."
 role = "legacy"
 context_files = []

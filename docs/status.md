@@ -2,11 +2,11 @@
 
 ## Current State
 
-The demo command step is implemented. Forthlet now has
-`scripts/demo.sh list` and `scripts/demo.sh run <name>` for every
-implemented idea, with labels showing whether each demo is `runtime`,
-`trace`, or `shape`. The parity plan is captured in
-`docs/tuplet-implementation-parity-plan.md`.
+The source-token span step is implemented. Forthlet now has
+`scripts/token-spans.sh`, which reads editable `.flt` source directly
+and emits deterministic `row:column token` traces for `power.flt` and
+`tuple-var.flt`. The labeled demo command includes this as
+`source-token-spans`.
 
 ## Research Summary
 
@@ -39,8 +39,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue by moving from hardcoded demo recognizers toward a general
-source-token span layer for editable 2D `.flt` input.
+Continue by using the source-token span layer as the input to a small
+registry-backed parser for the existing typed-variable and tuple-variable
+demos.
 
 ## Open Questions
 
@@ -99,3 +100,5 @@ source-token span layer for editable 2D `.flt` input.
   trace, and shape labels.
 - Added `docs/tuplet-implementation-parity-plan.md` to track parity
   across Forthlet, `tuplet`, `tuplet-rs`, and DiscoveryOne.
+- Added `scripts/token-spans.sh` and a `source-token-spans` demo that
+  reports row and column positions for editable `.flt` source tokens.
