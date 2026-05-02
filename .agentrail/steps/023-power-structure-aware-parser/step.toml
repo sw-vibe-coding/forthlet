@@ -1,8 +1,9 @@
 number = 23
 slug = "power-structure-aware-parser"
-status = "in-progress"
+status = "completed"
 description = "Make the source-backed Power parser structure-aware. Acceptance: parse exampl..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-02T12:10:43"
-commits = []
+completed_at = "2026-05-02T12:22:02"
+commits = ["f41c378b8daea75b673946fb922a0e7076c6b880"]
