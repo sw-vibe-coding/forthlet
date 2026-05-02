@@ -1,0 +1,1 @@
+Parsed editable Power source through token spans into a deterministic definition trace and surfaced it in the Power demo while preserving the runtime calls.

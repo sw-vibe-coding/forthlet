@@ -1,0 +1,8 @@
+number = 16
+slug = "source-backed-flow-approx-fixtures"
+status = "pending"
+description = "Add editable .flt source fixtures for the flow-notation and approximate-predi..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T17:50:43"
+commits = []
