@@ -177,9 +177,16 @@ case "${DEMO}" in
       "OP div2 2 2 integer fractional a b"
     ;;
   plot-splicing)
-    require_demo_tokens "PERR PLOT" \
-      "plot" "⎛x" "transparency⎠" "⎛successˀ⎠" "▪coord₂" \
-      "plot⎛coord₂" "▪point₄" "plot⎛point₄⎠"
+    require_row_tokens 1 "PERR PLOT" \
+      "plot" "⎛x" "y" "color" "transparency⎠" "───‣" "⎛successˀ⎠"
+    require_row_tokens 3 "PERR PLOT" "▪coord₂" "───‣" "⎛x" "y⎠"
+    require_row_tokens 4 "PERR PLOT" "coord₂" "⟵" "3" "," "9"
+    require_row_tokens 5 "PERR PLOT" "plot⎛coord₂" "Red" "50%⎠"
+    require_row_tokens 7 "PERR PLOT" \
+      "▪point₄" "───‣" "⎛x" "y" "color" "transparency⎠"
+    require_row_tokens 8 "PERR PLOT" \
+      "point₄" "⟵" "3" "," "9" "," "Red" "," "50%"
+    require_row_tokens 9 "PERR PLOT" "plot⎛point₄⎠"
     emit_trace \
       "PLOT-SIG plot 4 1 x y color transparency success?" \
       "PLOT-CALL coord2 source 3 values 4" \

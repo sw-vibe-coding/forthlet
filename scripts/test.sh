@@ -328,6 +328,37 @@ check_power_shifted_init_branch_column() {
   rm -f "${temp}"
 }
 
+check_plot_moved_declaration_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1,2p' "${ROOT_DIR}/examples/plot-splicing.flt" > "${temp}"
+  sed -n '4p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
+  sed -n '3p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
+  sed -n '5,9p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse plot moved declaration row" \
+    "PERR PLOT" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" plot-splicing; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
+check_plot_moved_call_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1,7p' "${ROOT_DIR}/examples/plot-splicing.flt" > "${temp}"
+  sed -n '9p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
+  sed -n '8p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse plot moved call row" \
+    "PERR PLOT" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" plot-splicing; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
@@ -547,6 +578,10 @@ check_parse_missing_token "forthlet flt parse tuple operators missing token" \
 
 check_parse_missing_token "forthlet flt parse plot splicing missing token" \
   "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing "plot⎛point₄⎠" "PERR PLOT"
+
+check_plot_moved_declaration_row
+
+check_plot_moved_call_row
 
 check_parse_missing_token "forthlet flt parse flow notation missing token" \
   "${ROOT_DIR}/examples/flow-notation.flt" flow-notation "⟵❪❢❫" "PERR FLOW"

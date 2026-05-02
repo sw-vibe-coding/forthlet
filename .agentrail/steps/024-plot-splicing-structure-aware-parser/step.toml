@@ -1,6 +1,6 @@
 number = 24
 slug = "plot-splicing-structure-aware-parser"
-status = "pending"
+status = "in-progress"
 description = "Make the source-backed plot-splicing parser more structure-aware. Acceptance:..."
 role = "legacy"
 context_files = []
