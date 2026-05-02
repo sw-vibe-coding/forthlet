@@ -1,0 +1,8 @@
+number = 19
+slug = "parser-helper-refactor"
+status = "pending"
+description = "Refactor scripts/parse-flt-demo.sh to reduce per-demo duplication without cha..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T19:15:36"
+commits = []

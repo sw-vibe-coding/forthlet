@@ -1,8 +1,9 @@
 number = 18
 slug = "source-backed-flow-approx-fixtures"
-status = "in-progress"
+status = "completed"
 description = "Add editable .flt source fixtures for the flow-notation and approximate-predi..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-01T19:08:21"
-commits = []
+completed_at = "2026-05-01T19:15:36"
+commits = ["db9b37ea06e1bd3fb8b861610b1a2b39df971439"]
