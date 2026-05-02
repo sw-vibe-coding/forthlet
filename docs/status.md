@@ -2,11 +2,10 @@
 
 ## Current State
 
-The source-backed flow and approximate predicate fixture step is
-implemented. Forthlet now has editable canonical `.flt` source fixtures
-and deterministic source-token parser traces for flow notation and
-approximate predicates, while preserving the existing Forth runtime
-checker fixtures.
+The parser structure-awareness planning step is implemented. Forthlet now
+has deterministic missing-token tests for the source-backed parser, and
+the implementation docs record the next move from token-presence checks
+toward row/column-aware source-span parsing.
 
 ## Research Summary
 
@@ -39,9 +38,11 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue by choosing the next demo surface to move from direct Forth
-fixtures toward canonical editable `.flt` source, or start generalizing
-the source-backed parser away from per-demo recognizers.
+Continue by making the source-backed parser structure-aware. The first
+implementation target should be `tuple-var`: parse declaration,
+assignment, and destructuring as distinct row-shaped clauses. The second
+target should be `Power`: tie initializer and multiply branches to their
+rail rows and columns.
 
 ## Open Questions
 
@@ -111,3 +112,5 @@ the source-backed parser away from per-demo recognizers.
   a deterministic definition, branch, loop, guard, and multiply trace.
 - Added editable canonical `.flt` fixtures and source-backed parser
   traces for flow notation and approximate predicates.
+- Added missing-token failure tests for the source-backed parser and
+  documented the row/column-aware parser roadmap.

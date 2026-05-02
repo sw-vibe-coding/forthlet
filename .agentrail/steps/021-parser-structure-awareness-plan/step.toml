@@ -1,6 +1,6 @@
 number = 21
 slug = "parser-structure-awareness-plan"
-status = "pending"
+status = "in-progress"
 description = "Document and plan the next parser generalization: moving parse-flt-demo.sh be..."
 role = "legacy"
 context_files = []

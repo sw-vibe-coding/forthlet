@@ -162,6 +162,32 @@ This parser is still intentionally narrow, but it proves the next input
 path: editable `.flt` source to token spans to definition-shaped and
 registry-shaped traces.
 
+### Structure-Aware Parser Roadmap
+
+`scripts/parse-flt-demo.sh` currently checks for required tokens anywhere
+in the source-token span stream. The missing-token tests in
+`scripts/test.sh` make those failures deterministic, but they also expose
+the current limitation: a demo can still pass if the same required token
+appears on the wrong row or in the wrong spatial relationship.
+
+The next parser generalization should move from token presence to
+row/column-aware shape checks:
+
+1. Preserve token records as triples: row, column, token.
+2. Add helpers that find tokens on a specific row or within a row range.
+3. Add helpers that compare relative columns for spatial relationships.
+4. Parse `tuple-var` as three row-shaped clauses: declaration,
+   assignment, and destructuring.
+5. Parse `Power` as branch-rail structure: initializer branch above the
+   signature row, signature and loop/guard on the anchor row, multiply
+   branch below it.
+
+The first useful acceptance target is `tuple-var`: removing or moving the
+assignment row should fail even if another assignment arrow remains in the
+source. The second target is `Power`: the initializer branch and multiply
+branch should be tied to their rail rows and columns rather than checked
+as loose tokens.
+
 ### Forth Fixtures
 
 Files under `fixtures/` are Forth scripts. They usually allocate a byte
@@ -624,6 +650,7 @@ The current implementation does not yet provide:
 - general tuple variable storage, destructuring, or call-site splicing
 - general source parsing for tuple-valued operator expressions beyond
   the current demo-specific span recognizer
+- structure-aware source parsing beyond token-presence checks
 - general numeric expression parsing for approximate predicates
 - general lowering from Tuplet AST to Forth words
 - general diagnostics with source coordinates
