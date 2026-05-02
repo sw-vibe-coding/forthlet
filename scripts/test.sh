@@ -297,6 +297,37 @@ check_tuple_var_moved_assignment_row() {
   rm -f "${temp}"
 }
 
+check_power_moved_branch_rows() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1p' "${ROOT_DIR}/examples/power.flt" > "${temp}"
+  sed -n '4p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
+  sed -n '3p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
+  sed -n '2p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
+  sed -n '5p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse power moved branch rows" \
+    "PERR POWER" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" power; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
+check_power_shifted_init_branch_column() {
+  local temp
+  temp="$(mktemp)"
+  awk 'NR == 2 { print " " $0; next } { print }' \
+    "${ROOT_DIR}/examples/power.flt" > "${temp}"
+  if ! check_command_failure "forthlet flt parse power shifted init branch column" \
+    "PERR POWER" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" power; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
@@ -495,6 +526,10 @@ APPROX branch false 100 120 5 Y" \
 
 check_parse_missing_token "forthlet flt parse power missing token" \
   "${ROOT_DIR}/examples/power.flt" power "Power" "PERR POWER"
+
+check_power_moved_branch_rows
+
+check_power_shifted_init_branch_column
 
 check_parse_missing_token "forthlet flt parse typed var missing token" \
   "${ROOT_DIR}/examples/typed-var.flt" typed-var "varːInt" "PERR VAR"

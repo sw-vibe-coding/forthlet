@@ -81,6 +81,38 @@ require_row_tokens() {
   done
 }
 
+has_token_at() {
+  local row="$1"
+  local column="$2"
+  local expected="$3"
+  printf '%s\n' "${spans}" | awk -v row="${row}" -v column="${column}" -v expected="${expected}" '
+    {
+      pos = $1
+      token_row = pos
+      token_column = pos
+      sub(/:.*/, "", token_row)
+      sub(/.*:/, "", token_column)
+      $1 = ""
+      sub(/^ /, "")
+      if (token_row == row && token_column == column && $0 == expected) {
+        found = 1
+      }
+    }
+    END { exit found ? 0 : 1 }
+  '
+}
+
+require_token_at() {
+  local row="$1"
+  local column="$2"
+  local expected="$3"
+  local error="$4"
+  has_token_at "${row}" "${column}" "${expected}" || {
+    echo "${error}"
+    exit 1
+  }
+}
+
 emit_trace() {
   local line
   for line in "$@"; do
@@ -90,10 +122,28 @@ emit_trace() {
 
 case "${DEMO}" in
   power)
-    require_demo_tokens "PERR POWER" \
-      "╭" "┊" "1" "⟶" "▪" "Power" "⎛nːℤ" "eːℤ⎠" \
-      "───‣" "⎛pːℤ⎠" "⟵" "loop" "e" "times" "iff" "is" \
-      "positive" "n" "❪×❫⟶" "╰"
+    require_token_at 1 41 "╭" "PERR POWER"
+    require_token_at 2 41 "┊" "PERR POWER"
+    require_token_at 2 43 "1" "PERR POWER"
+    require_token_at 2 45 "⟶" "PERR POWER"
+    require_token_at 3 6 "▪" "PERR POWER"
+    require_token_at 3 8 "Power" "PERR POWER"
+    require_token_at 3 14 "⎛nːℤ" "PERR POWER"
+    require_token_at 3 20 "eːℤ⎠" "PERR POWER"
+    require_token_at 3 25 "───‣" "PERR POWER"
+    require_token_at 3 30 "⎛pːℤ⎠" "PERR POWER"
+    require_token_at 3 37 "⟵" "PERR POWER"
+    require_token_at 3 40 "loop" "PERR POWER"
+    require_token_at 3 45 "e" "PERR POWER"
+    require_token_at 3 47 "times" "PERR POWER"
+    require_token_at 3 57 "iff" "PERR POWER"
+    require_token_at 3 61 "e" "PERR POWER"
+    require_token_at 3 63 "is" "PERR POWER"
+    require_token_at 3 66 "positive" "PERR POWER"
+    require_token_at 4 41 "┊" "PERR POWER"
+    require_token_at 4 46 "n" "PERR POWER"
+    require_token_at 4 48 "❪×❫⟶" "PERR POWER"
+    require_token_at 5 41 "╰" "PERR POWER"
     emit_trace \
       "DEF Power VERB 2 1 INPUTS n e OUTPUTS p" \
       "BRANCH init 1" \

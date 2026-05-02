@@ -1,6 +1,6 @@
 number = 23
 slug = "power-structure-aware-parser"
-status = "pending"
+status = "in-progress"
 description = "Make the source-backed Power parser structure-aware. Acceptance: parse exampl..."
 role = "legacy"
 context_files = []
