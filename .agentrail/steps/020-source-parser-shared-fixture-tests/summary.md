@@ -1,0 +1,1 @@
+Added deterministic missing-token failure tests for the source-backed parser across Power, variable, tuple, operator, plot, flow, and approximate predicate demo families.

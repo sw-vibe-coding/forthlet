@@ -1,0 +1,8 @@
+number = 21
+slug = "parser-structure-awareness-plan"
+status = "pending"
+description = "Document and plan the next parser generalization: moving parse-flt-demo.sh be..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-02T09:19:32"
+commits = []
