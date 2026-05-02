@@ -1,0 +1,1 @@
+Added scripts/token-spans.sh to emit deterministic row and column token traces for editable .flt source, covering power.flt and tuple-var.flt. Added a source-token-spans demo, tests, and documentation without changing the source examples.

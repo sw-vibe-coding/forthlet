@@ -1,8 +1,9 @@
 number = 12
 slug = "source-token-spans"
-status = "in-progress"
+status = "completed"
 description = "Move from source-shape grep checks toward a source-token span layer for edita..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-01T17:02:51"
-commits = []
+completed_at = "2026-05-01T17:09:38"
+commits = ["5c030d4b864d1ba82f170c5f5bd3937d00ffc98d"]

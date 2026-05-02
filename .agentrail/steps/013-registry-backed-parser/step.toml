@@ -1,0 +1,8 @@
+number = 13
+slug = "registry-backed-parser"
+status = "pending"
+description = "Use the source-token span layer as input to a small registry-backed parser fo..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T17:09:38"
+commits = []
