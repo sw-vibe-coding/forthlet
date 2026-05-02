@@ -1,0 +1,8 @@
+number = 15
+slug = "source-backed-power-parser"
+status = "pending"
+description = "Parse editable examples/power.flt through source-token spans into a determini..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-01T17:20:11"
+commits = []

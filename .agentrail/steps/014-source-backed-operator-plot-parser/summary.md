@@ -1,0 +1,1 @@
+Parsed editable tuple-operator and plot-splicing .flt demos through source-token spans, wired the traces into demo commands, and documented the expanded parser surface.

@@ -1,0 +1,1 @@
+Parse editable examples/power.flt through source-token spans into a deterministic Power definition trace. Acceptance: emit signature, branch initializer, loop phrase, guard, and multiply branch traces from token spans; keep run-flt and demo commands passing; preserve power.flt unchanged; validate markdown and run ./scripts/test.sh before committing.
