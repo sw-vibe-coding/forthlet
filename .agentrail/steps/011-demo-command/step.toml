@@ -1,6 +1,6 @@
 number = 11
 slug = "demo-command"
-status = "pending"
+status = "in-progress"
 description = "Package the demos behind a predictable command. Acceptance: one script lists ..."
 role = "legacy"
 context_files = []

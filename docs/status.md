@@ -2,11 +2,11 @@
 
 ## Current State
 
-The approximate-predicate demo step is implemented. Forthlet now traces
-the ASCII predicate shape `a approx b +/- p %` and selects both true and
-false branches for deterministic conditional fixtures. The existing flow
-notation, tuple splicing, tuple-valued operator, and Power execution
-paths still run through the existing Forth implementation.
+The demo command step is implemented. Forthlet now has
+`scripts/demo.sh list` and `scripts/demo.sh run <name>` for every
+implemented idea, with labels showing whether each demo is `runtime`,
+`trace`, or `shape`. The parity plan is captured in
+`docs/tuplet-implementation-parity-plan.md`.
 
 ## Research Summary
 
@@ -39,8 +39,8 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue the `tuplet-demo-generalization` saga with a predictable demo
-command so each implemented idea has its own named CLI demo.
+Continue by moving from hardcoded demo recognizers toward a general
+source-token span layer for editable 2D `.flt` input.
 
 ## Open Questions
 
@@ -95,3 +95,7 @@ command so each implemented idea has its own named CLI demo.
   compound assignment, and unary compound assignment.
 - Added `APPCHK` and `APPIF` approximate-predicate traces for the ASCII
   `approx +/- %` form and true/false conditional branch selection.
+- Added `scripts/demo.sh` as a named demo command surface with runtime,
+  trace, and shape labels.
+- Added `docs/tuplet-implementation-parity-plan.md` to track parity
+  across Forthlet, `tuplet`, `tuplet-rs`, and DiscoveryOne.

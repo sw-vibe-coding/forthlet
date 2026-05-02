@@ -266,3 +266,85 @@ check_command "forthlet flt shape tuple operators" \
 check_command "forthlet flt shape plot splicing" \
   "SHAPE plot-splicing OK" \
   "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing
+
+check_command "forthlet demo list" \
+  "power|runtime|Power from editable 2D .flt source
+typed-var|trace|typed scalar variable minting
+tuple-var|trace|tuple variable declaration, assignment, initialization
+tuple-arity|trace|tuple output arity acceptance and mismatch diagnostics
+tuple-operators|runtime|single-output and tuple-output operator demos
+plot-splicing|trace|tuple argument bundle splicing at a call site
+flow-notation|trace|copy arrows, pipes, and compound assignment notation
+approx-predicate|trace|approximate equality predicate and branch selection
+source-shapes|shape|editable 2D .flt source preservation checks" \
+  "${ROOT_DIR}/scripts/demo.sh" list
+
+check_command "forthlet demo power" \
+  "power|runtime
+Power(2, 8) => 256
+Power(3, 4) => 81
+Power(5, 0) => error: precondition failed: e > 0" \
+  "${ROOT_DIR}/scripts/demo.sh" run power
+
+check_command "forthlet demo typed var" \
+  "typed-var|trace
+Z => REG var VAR 0 1 TYPE Z HOST CELL
+Int => REG var VAR 0 1 TYPE Z HOST CELL" \
+  "${ROOT_DIR}/scripts/demo.sh" run typed-var
+
+check_command "forthlet demo tuple var" \
+  "tuple-var|trace
+decl => REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
+assign => SET coord2 2 3 9
+init => REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE SET coord2 2 3 9" \
+  "${ROOT_DIR}/scripts/demo.sh" run tuple-var
+
+check_command "forthlet demo tuple arity" \
+  "tuple-arity|trace
+ok => OK ARITY expected 2 actual 2
+too-few => error: arity mismatch: expected 1 actual 2
+too-many => error: arity mismatch: expected 2 actual 1" \
+  "${ROOT_DIR}/scripts/demo.sh" run tuple-arity
+
+check_command "forthlet demo tuple operators" \
+  "tuple-operators|runtime
+max => 9
+max2 => 9 3
+min2 => 3 9
+div => 2
+div2 => 2 1" \
+  "${ROOT_DIR}/scripts/demo.sh" run tuple-operators
+
+check_command "forthlet demo plot splicing" \
+  "plot-splicing|trace
+coord2 => PLOT 3 4 4
+point4 => PLOT 1 4 4" \
+  "${ROOT_DIR}/scripts/demo.sh" run plot-splicing
+
+check_command "forthlet demo flow notation" \
+  "flow-notation|trace
+copy-left => 1
+copy-right => 1
+pipe-left => 2
+pipe-right => 2
+combo-plus => 3
+combo-op-left => 4
+combo-op-right => 4
+combo-unary => 5" \
+  "${ROOT_DIR}/scripts/demo.sh" run flow-notation
+
+check_command "forthlet demo approx predicate" \
+  "approx-predicate|trace
+parse => APPROX 1
+true => BRANCH X
+false => BRANCH Y" \
+  "${ROOT_DIR}/scripts/demo.sh" run approx-predicate
+
+check_command "forthlet demo source shapes" \
+  "source-shapes|shape
+power => SHAPE power OK
+typed-var => SHAPE typed-var OK
+tuple-var => SHAPE tuple-var OK
+tuple-operators => SHAPE tuple-operators OK
+plot-splicing => SHAPE plot-splicing OK" \
+  "${ROOT_DIR}/scripts/demo.sh" run source-shapes

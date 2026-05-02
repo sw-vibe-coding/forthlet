@@ -30,6 +30,30 @@ and execute its checker word.
 
 There are three current source entry paths.
 
+### Demo Command
+
+`scripts/demo.sh` is the current user-facing demo index:
+
+```bash
+./scripts/demo.sh list
+./scripts/demo.sh run power
+./scripts/demo.sh run tuple-operators
+```
+
+The list format is:
+
+```text
+name|label|description
+```
+
+Labels distinguish the implementation level:
+
+- `runtime`: executes behavior in the current Forthlet implementation.
+- `trace`: emits a deterministic parser/checker/runtime trace.
+- `shape`: validates editable 2D `.flt` source preservation.
+
+Every listed demo is covered by `scripts/test.sh`.
+
 ### Forth Fixtures
 
 Files under `fixtures/` are Forth scripts. They usually allocate a byte
