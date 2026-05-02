@@ -40,7 +40,7 @@ Current demos:
 |---|---|---|
 | `power` | `runtime` | Editable 2D `.flt` Power source can run supported calls |
 | `typed-var` | `trace` | `Z` and `Int` scalar typed variable minting normalize to one registry shape |
-| `tuple-var` | `trace` | Tuple variable declaration, assignment, and one-stroke initialization |
+| `tuple-var` | `trace` | Tuple variable declaration and assignment |
 | `tuple-arity` | `trace` | Tuple destructuring arity success and mismatch diagnostics |
 | `tuple-operators` | `runtime` | Single-output and tuple-output operators: max, max2, min2, div, div2 |
 | `plot-splicing` | `trace` | Tuple argument bundles satisfy a four-input `plot` call |

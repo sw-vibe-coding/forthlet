@@ -79,6 +79,40 @@ Examples:
 
 The `source-token-spans` demo runs both traces.
 
+### Source-Backed Demo Parser
+
+`scripts/parse-flt-demo.sh` is the first parser path that consumes the
+source-token span layer instead of byte-buffer Forth fixtures or
+grep-only shape checks.
+
+Current supported demos:
+
+```bash
+./scripts/parse-flt-demo.sh examples/typed-var.flt typed-var
+./scripts/parse-flt-demo.sh examples/tuple-var.flt tuple-var
+```
+
+The typed-variable parser checks the editable source tokens for both
+integer spellings and emits the same registry trace shape as the existing
+`PVAR` Forth fixture:
+
+```text
+REG var VAR 0 1 TYPE Z HOST CELL
+REG var VAR 0 1 TYPE Z HOST CELL
+```
+
+The tuple-variable parser checks the editable source tokens for the
+declaration and assignment and emits traces equivalent to the existing
+`PTUP` and `PTAS` Forth fixture paths:
+
+```text
+REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
+SET coord2 2 3 9
+```
+
+This parser is still intentionally narrow, but it proves the next input
+path: editable `.flt` source to token spans to registry-shaped traces.
+
 ### Forth Fixtures
 
 Files under `fixtures/` are Forth scripts. They usually allocate a byte

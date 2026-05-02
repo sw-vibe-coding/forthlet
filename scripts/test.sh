@@ -315,6 +315,16 @@ check_command "forthlet token spans tuple var" \
 3:17 coord₂" \
   "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/tuple-var.flt"
 
+check_command "forthlet flt parse typed var" \
+  "REG var VAR 0 1 TYPE Z HOST CELL
+REG var VAR 0 1 TYPE Z HOST CELL" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" typed-var
+
+check_command "forthlet flt parse tuple var" \
+  "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
+SET coord2 2 3 9" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" tuple-var
+
 check_command "forthlet demo list" \
   "power|runtime|Power from editable 2D .flt source
 typed-var|trace|typed scalar variable minting
@@ -337,15 +347,14 @@ Power(5, 0) => error: precondition failed: e > 0" \
 
 check_command "forthlet demo typed var" \
   "typed-var|trace
-Z => REG var VAR 0 1 TYPE Z HOST CELL
-Int => REG var VAR 0 1 TYPE Z HOST CELL" \
+REG var VAR 0 1 TYPE Z HOST CELL
+REG var VAR 0 1 TYPE Z HOST CELL" \
   "${ROOT_DIR}/scripts/demo.sh" run typed-var
 
 check_command "forthlet demo tuple var" \
   "tuple-var|trace
-decl => REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
-assign => SET coord2 2 3 9
-init => REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE SET coord2 2 3 9" \
+REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
+SET coord2 2 3 9" \
   "${ROOT_DIR}/scripts/demo.sh" run tuple-var
 
 check_command "forthlet demo tuple arity" \

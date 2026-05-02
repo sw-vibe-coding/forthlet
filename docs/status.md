@@ -2,11 +2,10 @@
 
 ## Current State
 
-The source-token span step is implemented. Forthlet now has
-`scripts/token-spans.sh`, which reads editable `.flt` source directly
-and emits deterministic `row:column token` traces for `power.flt` and
-`tuple-var.flt`. The labeled demo command includes this as
-`source-token-spans`.
+The registry-backed parser step is implemented. Forthlet now has
+`scripts/parse-flt-demo.sh`, which consumes source-token spans from
+editable `.flt` files and emits registry-shaped traces for
+`examples/typed-var.flt` and `examples/tuple-var.flt`.
 
 ## Research Summary
 
@@ -39,9 +38,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue by using the source-token span layer as the input to a small
-registry-backed parser for the existing typed-variable and tuple-variable
-demos.
+Continue by extending the source-backed parser to consume the editable
+tuple-operator and plot-splicing demos instead of relying on direct Forth
+demo words for those surfaces.
 
 ## Open Questions
 
@@ -102,3 +101,5 @@ demos.
   across Forthlet, `tuplet`, `tuplet-rs`, and DiscoveryOne.
 - Added `scripts/token-spans.sh` and a `source-token-spans` demo that
   reports row and column positions for editable `.flt` source tokens.
+- Added `scripts/parse-flt-demo.sh` as the first source-token-span parser
+  path for typed-variable and tuple-variable demo source.

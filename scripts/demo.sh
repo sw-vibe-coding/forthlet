@@ -49,14 +49,11 @@ run_demo() {
       ;;
     typed-var)
       line "typed-var|trace"
-      line "Z => $(run_fixture "${ROOT_DIR}/fixtures/parse-typed-var-z.fth")"
-      line "Int => $(run_fixture "${ROOT_DIR}/fixtures/parse-typed-var-int.fth")"
+      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" typed-var
       ;;
     tuple-var)
       line "tuple-var|trace"
-      line "decl => $(run_fixture "${ROOT_DIR}/fixtures/parse-tuple-var-decl.fth")"
-      line "assign => $(run_fixture "${ROOT_DIR}/fixtures/parse-tuple-var-assign.fth")"
-      line "init => $(run_fixture "${ROOT_DIR}/fixtures/parse-tuple-var-init.fth")"
+      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" tuple-var
       ;;
     tuple-arity)
       line "tuple-arity|trace"
