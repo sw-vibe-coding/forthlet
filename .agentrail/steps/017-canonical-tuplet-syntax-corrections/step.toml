@@ -1,8 +1,9 @@
 number = 17
 slug = "canonical-tuplet-syntax-corrections"
-status = "in-progress"
+status = "completed"
 description = "Correct this repo to match the authoritative Tuplet source examples. Acceptan..."
 role = "production"
 context_files = []
 created_at = "2026-05-01T18:56:34"
-commits = []
+completed_at = "2026-05-01T19:08:21"
+commits = ["67a1353f507f4a7f295228b00969f85c75f10f7c"]

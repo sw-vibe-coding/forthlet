@@ -1,0 +1,1 @@
+Corrected canonical Tuplet source syntax for Power and typed-variable fixtures, updated parser/shape/test expectations, and revised high-priority docs to distinguish canonical glyph source from internal ASCII lowering.
