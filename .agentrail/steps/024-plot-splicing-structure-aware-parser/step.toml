@@ -1,8 +1,9 @@
 number = 24
 slug = "plot-splicing-structure-aware-parser"
-status = "in-progress"
+status = "completed"
 description = "Make the source-backed plot-splicing parser more structure-aware. Acceptance:..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-02T12:22:02"
-commits = []
+completed_at = "2026-05-02T13:39:04"
+commits = ["01b8cdcae07ba5870567ef34f7b9a5260c588ec3"]

@@ -1,0 +1,8 @@
+number = 25
+slug = "tuple-operators-structure-aware-parser"
+status = "pending"
+description = "Make the source-backed tuple-operators parser more structure-aware. Acceptanc..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-02T13:39:04"
+commits = []
