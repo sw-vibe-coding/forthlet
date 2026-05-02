@@ -1,0 +1,1 @@
+Add lightweight shared tests around parse-flt-demo.sh failure behavior and helper-driven parser consistency. Acceptance: add shell test coverage for at least one missing-token failure per major demo family without changing successful demo outputs; keep diagnostics deterministic; validate markdown and run ./scripts/test.sh before committing.
