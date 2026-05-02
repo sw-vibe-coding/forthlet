@@ -325,6 +325,20 @@ check_command "forthlet flt parse tuple var" \
 SET coord2 2 3 9" \
   "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" tuple-var
 
+check_command "forthlet flt parse tuple operators" \
+  "OP max 2 1 largest a b
+OP max2 2 2 q r a b
+OP min2 2 2 a b a b
+OP div 2 1 quotient a b
+OP div2 2 2 integer fractional a b" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators
+
+check_command "forthlet flt parse plot splicing" \
+  "PLOT-SIG plot 4 1 x y color transparency success?
+PLOT-CALL coord2 source 3 values 4
+PLOT-CALL point4 source 1 values 4" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing
+
 check_command "forthlet demo list" \
   "power|runtime|Power from editable 2D .flt source
 typed-var|trace|typed scalar variable minting
@@ -366,6 +380,13 @@ too-many => error: arity mismatch: expected 2 actual 1" \
 
 check_command "forthlet demo tuple operators" \
   "tuple-operators|runtime
+parse:
+OP max 2 1 largest a b
+OP max2 2 2 q r a b
+OP min2 2 2 a b a b
+OP div 2 1 quotient a b
+OP div2 2 2 integer fractional a b
+runtime:
 max => 9
 max2 => 9 3
 min2 => 3 9
@@ -375,8 +396,9 @@ div2 => 2 1" \
 
 check_command "forthlet demo plot splicing" \
   "plot-splicing|trace
-coord2 => PLOT 3 4 4
-point4 => PLOT 1 4 4" \
+PLOT-SIG plot 4 1 x y color transparency success?
+PLOT-CALL coord2 source 3 values 4
+PLOT-CALL point4 source 1 values 4" \
   "${ROOT_DIR}/scripts/demo.sh" run plot-splicing
 
 check_command "forthlet demo flow notation" \

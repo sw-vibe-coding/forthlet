@@ -2,10 +2,11 @@
 
 ## Current State
 
-The registry-backed parser step is implemented. Forthlet now has
-`scripts/parse-flt-demo.sh`, which consumes source-token spans from
-editable `.flt` files and emits registry-shaped traces for
-`examples/typed-var.flt` and `examples/tuple-var.flt`.
+The source-backed operator and plot parser step is implemented. Forthlet
+now has `scripts/parse-flt-demo.sh`, which consumes source-token spans
+from editable `.flt` files and emits deterministic traces for
+`examples/typed-var.flt`, `examples/tuple-var.flt`,
+`examples/tuple-operators.flt`, and `examples/plot-splicing.flt`.
 
 ## Research Summary
 
@@ -38,9 +39,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue by extending the source-backed parser to consume the editable
-tuple-operator and plot-splicing demos instead of relying on direct Forth
-demo words for those surfaces.
+Continue by parsing `examples/power.flt` through source-token spans into
+a deterministic Power definition trace. The current Power runner still
+validates source shape and lowers through a temporary internal fixture.
 
 ## Open Questions
 
@@ -103,3 +104,5 @@ demo words for those surfaces.
   reports row and column positions for editable `.flt` source tokens.
 - Added `scripts/parse-flt-demo.sh` as the first source-token-span parser
   path for typed-variable and tuple-variable demo source.
+- Extended `scripts/parse-flt-demo.sh` to parse editable tuple-operator
+  and plot-splicing demo source into deterministic source-backed traces.

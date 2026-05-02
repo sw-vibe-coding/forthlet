@@ -18,7 +18,7 @@ Labels:
 
 | Repo | Role | Current strength | Current gap |
 |---|---|---|---|
-| `forthlet` | Forth-hosted Tuplet subset on COR24 Forth | Broad tested demo traces for Tuplet ideas plus Power runtime | Many demos are narrow Forth recognizers rather than general 2D parsing |
+| `forthlet` | Forth-hosted Tuplet subset on COR24 Forth | Broad tested demo traces for Tuplet ideas plus Power runtime and source-backed traces for several editable `.flt` demos | Many demos are narrow source-span or Forth recognizers rather than general 2D parsing |
 | `tuplet` | OCaml parser plus Forth-lowering design | Strong lexer/parser/syntax-registry design and Forth lowering notes | Demo files are mostly aspirational and not end-to-end runnable |
 | `tuplet-rs` | Rust in-process compiler/evaluator track | Strong compiler architecture, fixture style, and demo catalog | Runtime commands are still incomplete; several language extensions are wave-4 |
 | `DiscoveryOne` | Larger Rust superset | Strong visual/web demo polish, facets, pipeline, WASM/interp parity | Superset concepts are not Tuplet source parity requirements |
@@ -71,8 +71,8 @@ These are the cross-repo demo names that should converge over time:
 | `typed-var` | `trace` | parser direction | parser fixture direction | not primary |
 | `tuple-var` | `trace` | aspirational demo | planned wave 3/4 | not primary |
 | `tuple-arity` | `trace` | checker saga planned | checker fixtures present | checker exists for D1 shapes |
-| `tuple-operators` | `runtime` | aspirational demo | planned wave 3/4 | not primary |
-| `plot-splicing` | `trace` | aspirational demo | planned wave 4 | pipeline/visual analogy only |
+| `tuple-operators` | `runtime` plus source trace | aspirational demo | planned wave 3/4 | not primary |
+| `plot-splicing` | source `trace` | aspirational demo | planned wave 4 | pipeline/visual analogy only |
 | `flow-notation` | `trace` | prelude/syntax direction | planned wave 4 | arrows in D1 source |
 | `approx-predicate` | `trace` | planned extension | planned wave 4 | not primary |
 | `minted-syntax-do-while` | planned | PoC target | prelude target | runtime/web |
@@ -89,7 +89,8 @@ hardcoded trace words to generalizing the implementation:
 1. `source-token-spans`: tokenize editable `.flt` with row and column
    positions while preserving the 2D source buffer.
 2. `registry-backed-parser`: parse typed variables, tuple variables,
-   verb signatures, calls, and assignments through registry data.
+   tuple operators, plot calls, verb signatures, calls, and assignments
+   through registry data.
 3. `tuple-runtime`: implement real tuple storage, destructuring, and
    call-site splicing instead of trace-only checks.
 4. `syntax-registry`: implement user-minted syntax templates, starting

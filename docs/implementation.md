@@ -90,6 +90,8 @@ Current supported demos:
 ```bash
 ./scripts/parse-flt-demo.sh examples/typed-var.flt typed-var
 ./scripts/parse-flt-demo.sh examples/tuple-var.flt tuple-var
+./scripts/parse-flt-demo.sh examples/tuple-operators.flt tuple-operators
+./scripts/parse-flt-demo.sh examples/plot-splicing.flt plot-splicing
 ```
 
 The typed-variable parser checks the editable source tokens for both
@@ -108,6 +110,27 @@ declaration and assignment and emits traces equivalent to the existing
 ```text
 REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
 SET coord2 2 3 9
+```
+
+The tuple-operator parser checks the editable source tokens for the five
+operator shapes and emits deterministic operator traces:
+
+```text
+OP max 2 1 largest a b
+OP max2 2 2 q r a b
+OP min2 2 2 a b a b
+OP div 2 1 quotient a b
+OP div2 2 2 integer fractional a b
+```
+
+The plot-splicing parser checks the editable source tokens for the
+four-input `plot` signature, `coord2`, `point4`, and both plot call
+forms. It emits stable source-shape traces:
+
+```text
+PLOT-SIG plot 4 1 x y color transparency success?
+PLOT-CALL coord2 source 3 values 4
+PLOT-CALL point4 source 1 values 4
 ```
 
 This parser is still intentionally narrow, but it proves the next input
@@ -329,8 +352,9 @@ that return either one value or a tuple of values:
 largest first. `OMIN2` returns both inputs ordered smallest first. `ODIV`
 prints the integer quotient, and `ODIV2` prints quotient and remainder.
 These words are direct Forth demo entry points for the tuple-valued
-operator idea; parsing source forms such as `q, r <- a max2 b` remains a
-later step.
+operator idea. The `tuple-operators` demo now also parses the editable
+`.flt` source into source-backed operator shape traces before showing the
+runtime fixture results.
 
 The `PLOTCHK` word recognizes the first call-site tuple splicing demo
 fixtures:
@@ -357,6 +381,11 @@ emits `PLOT 1 4 4`: one source expression provides the same four runtime
 values. This is still a narrow checker trace, but it demonstrates that
 the call-site tuple shape can satisfy `plot` without introducing
 overloaded `plot` definitions.
+
+The `plot-splicing` demo now uses the source-backed parser trace over
+`examples/plot-splicing.flt` as its user-facing command output. The
+`PLOTCHK` Forth fixtures remain in `scripts/test.sh` as runtime checker
+coverage for the same source idea.
 
 The `FCHK` word recognizes the first flow-notation demo fixtures. Its
 trace is a compact numeric event code:
@@ -489,6 +518,11 @@ Expected behavior:
 - `9 3 OMIN2` prints `3 9`.
 - `7 3 ODIV` prints `2`.
 - `7 3 ODIV2` prints `2 1`.
+- `parse-flt-demo.sh examples/tuple-operators.flt tuple-operators`
+  prints deterministic `OP` shape traces for max, max2, min2, div, and
+  div2.
+- `parse-flt-demo.sh examples/plot-splicing.flt plot-splicing` prints
+  deterministic `PLOT-SIG` and `PLOT-CALL` traces.
 - `PLOTCHK` over the `coord2` fixture prints `PLOT 3 4 4`.
 - `PLOTCHK` over the `point4` fixture prints `PLOT 1 4 4`.
 - `FCHK` over flow fixtures prints event codes `1` through `5`.
@@ -532,6 +566,8 @@ interactive session, including continuing after a precondition error.
 - precondition, arity, and unknown-word errors
 - scripted REPL session
 - `.flt` runner calls against the editable 2D Power source
+- source-backed parser traces for typed variables, tuple variables,
+  tuple operators, and plot splicing
 
 Run it with:
 
@@ -548,7 +584,8 @@ The current implementation does not yet provide:
 - a general parser for minted definitions
 - a registry-driven syntax parser
 - general tuple variable storage, destructuring, or call-site splicing
-- source parsing for tuple-valued operator expressions
+- general source parsing for tuple-valued operator expressions beyond
+  the current demo-specific span recognizer
 - general numeric expression parsing for approximate predicates
 - general lowering from Tuplet AST to Forth words
 - general diagnostics with source coordinates

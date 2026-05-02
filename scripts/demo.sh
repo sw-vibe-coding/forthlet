@@ -63,6 +63,9 @@ run_demo() {
       ;;
     tuple-operators)
       line "tuple-operators|runtime"
+      line "parse:"
+      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators
+      line "runtime:"
       line "max => $(run_fixture "${ROOT_DIR}/fixtures/run-op-max.fth")"
       line "max2 => $(run_fixture "${ROOT_DIR}/fixtures/run-op-max2.fth")"
       line "min2 => $(run_fixture "${ROOT_DIR}/fixtures/run-op-min2.fth")"
@@ -71,8 +74,7 @@ run_demo() {
       ;;
     plot-splicing)
       line "plot-splicing|trace"
-      line "coord2 => $(run_fixture "${ROOT_DIR}/fixtures/check-plot-splice-coord2.fth")"
-      line "point4 => $(run_fixture "${ROOT_DIR}/fixtures/check-plot-splice-point4.fth")"
+      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing
       ;;
     flow-notation)
       line "flow-notation|trace"
