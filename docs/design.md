@@ -9,16 +9,16 @@ where minted syntax and verbs are data, not parser edits.
 
 ## MVP Surface Syntax
 
-Primary syntax is ASCII:
+Primary Tuplet source is the 2D glyph form in `examples/power.flt`.
+That source uses BLACK SMALL SQUARE for minting, tuple brackets for the
+input and output tuples, MODIFIER LETTER TRIANGULAR COLON for field
+typing, the long mapping operator for the signature, the long left arrow
+for body assignment, and a branch rail for the initializer and multiply
+branch.
 
-```
-*Power (n: Z, e: Z) -> (p: Z) <-
-  1 ->
-  iff e > 0
-  loop e times
-    n (*) ->
-  end
-```
+The older one-line ASCII `*Power ... -> ... <-` form is now only an
+internal lowering fixture for the current Forth implementation. It must
+not be presented as the editable Tuplet source surface.
 
 Canonical call syntax:
 
@@ -115,7 +115,7 @@ the primitive operator directly. This is intentionally the smallest
 registry-backed execution path; the next generalization is to store multiple
 entries in a table and perform lookup by glyph or template.
 
-Future `*syntax` entries should add:
+Future minted syntax entries should add:
 
 - template token count
 - hole count
@@ -172,8 +172,9 @@ The REPL can use a small state machine:
 | `RUNNING` | executing a checked call |
 | `ERROR` | printing a diagnostic and restoring `READY` |
 
-The first implementation can treat `*Power ...` through `end` as a complete
-definition and all other non-empty input as a call.
+The first implementation can treat the internal lowered Power fixture as
+a complete definition and all other non-empty input as a call. The
+user-facing `.flt` source remains the 2D glyph form.
 
 ## Test Fixtures
 
@@ -195,7 +196,7 @@ the expected behavior in a host script.
 
 - General AST representation for arbitrary Tuplet expressions.
 - General parser for template applications.
-- User-authored `*syntax`.
+- User-authored minted syntax.
 - Registry table storage and lookup beyond the current `RMUL` singleton.
 - Unicode alias folding.
 - Multi-output tuple storage.

@@ -99,8 +99,9 @@ Parse and register scalar variable minting.
 
 Acceptance:
 
-- `* var:Z` registers `var` as an integer variable
-- `* var:Int` registers the same integer type through an alias
+- the canonical square-mint typed variable source registers `var` as an
+  integer variable
+- the `Int` alias registers the same integer type
 - glyph integer input still folds to the same canonical type
 - malformed typed variable declarations produce deterministic diagnostics
 
@@ -110,10 +111,11 @@ Parse tuple variable declarations and whole-tuple assignment.
 
 Acceptance:
 
-- `*coord2 -> (x y)` registers `coord2` as a zero-input, two-output
-  tuple variable verb
-- `coord2 <- 3, 9` stores both fields together
-- `*coord2 -> (x y) <- 3, 9` mints and initializes in one statement
+- the canonical `coord2` source fixture registers a zero-input,
+  two-output tuple variable verb
+- the long left assignment form stores both fields together
+- a canonical mint-and-initialize source form mints and initializes in one
+  statement
 - registry dump shows arity, field names, and tuple-variable kind
 
 ### Step 6. `tuple-arity-checker`
@@ -209,7 +211,7 @@ Candidate steps:
 
 ### Extensible Syntax And Minted Forms
 
-Make `*syntax` entries real registry data.
+Make minted syntax entries real registry data.
 
 Candidate steps:
 

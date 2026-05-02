@@ -23,21 +23,17 @@ milestone is intentionally narrow: parse a mint operation for the canonical
 - No DiscoveryOne 3D/facet source model.
 - No general type system beyond recording optional type tags.
 - No modules, namespaces, packages, or separate compilation.
-- No Unicode-only dependency; ASCII source must be sufficient.
-- No full `*syntax` macro system before the `Power` vertical slice works.
+- No Unicode-only dependency; ASCII/editor aliases must remain possible.
+- No full minted syntax macro system before the `Power` vertical slice
+  works.
 
 ## MVP User Story
 
-A user starts the Forthlet REPL and enters a Tuplet definition:
-
-```
-*Power (n: Z, e: Z) -> (p: Z) <-
-  1 ->
-  iff e > 0
-  loop e times
-    n (*) ->
-  end
-```
+A user edits the canonical 2D Tuplet definition in `examples/power.flt`.
+That source uses BLACK SMALL SQUARE for minting, tuple brackets for the
+input and output tuples, the long mapping operator for the signature, the
+long left arrow for body assignment, and a branch rail for the initializer
+and multiply branch.
 
 Then the user calls it:
 
@@ -87,11 +83,11 @@ error: precondition failed: e > 0
 
 ### Parser
 
-- Recognize `*Power ... <-` as a minted verb definition.
+- Recognize the canonical 2D Power source as a minted verb definition.
 - Parse input tuple fields and output tuple fields.
 - Parse integer literal calls such as `Power(2, 8)`.
-- Parse the MVP body forms: result initializer, `iff`, `loop`, multiply,
-  and `end`.
+- Parse the MVP body forms: result initializer, `iff`, `loop`, and
+  multiply branch.
 - Reject malformed calls with clear diagnostics.
 
 ### Runtime
@@ -126,7 +122,7 @@ The MVP is accepted when:
 
 After the MVP, Forthlet should generalize:
 
-- registry-driven `*syntax`
+- registry-driven minted syntax
 - user-defined infix and mixfix templates
 - tuple variables and multi-output verbs
 - named field diagnostics

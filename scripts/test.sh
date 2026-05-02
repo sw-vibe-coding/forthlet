@@ -268,34 +268,28 @@ check_command "forthlet flt shape plot splicing" \
   "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing
 
 check_command "forthlet token spans power" \
-  "1:39 ⎧
-1:41 1
-1:43 →
-2:4 •
-2:6 Power
-2:12 (n
-2:15 :
-2:17 ℤ
-2:20 e
-2:22 :
-2:24 ℤ)
-2:27 →
-2:29 (p
-2:32 :
-2:34 ℤ)
-2:37 ←
-2:39 ⎨
-2:41 loop
-2:46 e
-2:48 times
-2:57 iff
-2:61 e
-2:63 is
-2:66 positive
-3:39 ⎩
-3:41 n
-3:43 (×)
-3:47 →" \
+  "1:41 ╭
+2:41 ┊
+2:43 1
+2:45 ⟶
+3:6 ▪
+3:8 Power
+3:14 ⎛nːℤ
+3:20 eːℤ⎠
+3:25 ───‣
+3:30 ⎛pːℤ⎠
+3:37 ⟵
+3:40 loop
+3:45 e
+3:47 times
+3:57 iff
+3:61 e
+3:63 is
+3:66 positive
+4:41 ┊
+4:46 n
+4:48 ❪×❫⟶
+5:41 ╰" \
   "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/power.flt"
 
 check_command "forthlet token spans tuple var" \
@@ -438,34 +432,28 @@ false => BRANCH Y" \
 check_command "forthlet demo source token spans" \
   "source-token-spans|trace
 power:
-1:39 ⎧
-1:41 1
-1:43 →
-2:4 •
-2:6 Power
-2:12 (n
-2:15 :
-2:17 ℤ
-2:20 e
-2:22 :
-2:24 ℤ)
-2:27 →
-2:29 (p
-2:32 :
-2:34 ℤ)
-2:37 ←
-2:39 ⎨
-2:41 loop
-2:46 e
-2:48 times
-2:57 iff
-2:61 e
-2:63 is
-2:66 positive
-3:39 ⎩
-3:41 n
-3:43 (×)
-3:47 →
+1:41 ╭
+2:41 ┊
+2:43 1
+2:45 ⟶
+3:6 ▪
+3:8 Power
+3:14 ⎛nːℤ
+3:20 eːℤ⎠
+3:25 ───‣
+3:30 ⎛pːℤ⎠
+3:37 ⟵
+3:40 loop
+3:45 e
+3:47 times
+3:57 iff
+3:61 e
+3:63 is
+3:66 positive
+4:41 ┊
+4:46 n
+4:48 ❪×❫⟶
+5:41 ╰
 tuple-var:
 1:9 ▪coord₂
 1:17 ───‣

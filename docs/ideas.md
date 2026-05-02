@@ -8,9 +8,13 @@ it to preserve rationale, examples, candidate requirements, and future
 test ideas before they are promoted into `docs/language-reference.md`,
 `docs/implementation.md`, or executable Forthlet tests.
 
-The examples are written in ASCII spellings so this markdown remains
-portable. Glyph forms should be described by name, codepoint, or alias
-until they appear in source fixtures.
+Many examples below were captured before the canonical Tuplet glyph
+surface was corrected. Treat ASCII arrows, `*` minting, ASCII tuple
+parens, and digit suffixes such as `coord2` as sketches or internal
+lowering notation only. The authoritative rendered source examples are
+the `.flt` fixtures, especially `examples/power.flt`,
+`examples/tuple-var.flt`, `examples/tuple-operators.flt`, and
+`examples/plot-splicing.flt`.
 
 ## Tuple-First Direction
 
@@ -27,16 +31,7 @@ Key ideas:
 - A call site may contain fewer names than the number of values supplied,
   because tuple variables can splice their fields into the argument tuple.
 
-Example:
-
-```text
-*plot (x y color transparency) -> (success?)
-
-*coord2 -> (x y)
-coord2 <- 3, 9
-
-plot(coord2 Red 50%)
-```
+Example: see the canonical rendered source in `examples/plot-splicing.flt`.
 
 The call visually contains three argument expressions, but supplies four
 values: `coord2` contributes `x` and `y`, then `Red` and `50%` contribute
@@ -64,20 +59,9 @@ argument slice, and directly splicable at call sites.
 Tuple variables should support declaration, assignment, initialization,
 and destructuring.
 
-Separate declaration and assignment:
-
-```text
-*coord2 -> (x y)
-coord2 <- 3, 9
-a, b <- coord2
-```
-
-One-stroke mint and initialize:
-
-```text
-*coord2 -> (x y) <- 3, 9
-a, b <- coord2
-```
+Separate declaration, assignment, and destructuring are shown in
+`examples/tuple-var.flt`. One-stroke mint-and-initialize remains a
+planned source-shape variant.
 
 Arity-bearing names such as `coord2` or `point4` are a candidate source
 convention. The glyph surface may use subscript numerals, but the ASCII
@@ -137,17 +121,11 @@ Design requirements:
 - It should be possible to mint a variable on the fly inside a loop or a
   nested expression.
 
-Typed variable examples:
-
-```text
-* var:Z
-* var:Int
-```
-
-Both mean create a variable named `var` with integer type. In glyph
-source, the mint spelling may render as BLACK SMALL SQUARE U+25AA or a
-similar small mint glyph, and `Z` may render as DOUBLE-STRUCK CAPITAL Z
-U+2124.
+Typed variable examples are now authoritative in `examples/typed-var.flt`.
+Both the integer glyph spelling and the `Int` alias mean create a
+variable named `var` with integer type. In glyph source, the mint spelling
+renders as BLACK SMALL SQUARE U+25AA and the type separator renders as
+MODIFIER LETTER TRIANGULAR COLON U+02D0.
 
 ## Verb Refinements
 
@@ -334,12 +312,9 @@ Potential Forthlet implementation slices:
 Candidate TDD examples:
 
 ```text
-* var:Z
-* var:Int
-*coord2 -> (x y)
-coord2 <- 3, 9
-a, b <- coord2
-plot(coord2 Red 50%)
+typed-var source fixture
+tuple-var source fixture
+plot-splicing source fixture
 q, r <- a max2 b
 a, b <- a min2 b
 integer, fractional <- a div2 b

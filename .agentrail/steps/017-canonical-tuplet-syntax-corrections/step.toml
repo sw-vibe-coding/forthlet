@@ -1,6 +1,6 @@
 number = 17
 slug = "canonical-tuplet-syntax-corrections"
-status = "pending"
+status = "in-progress"
 description = "Correct this repo to match the authoritative Tuplet source examples. Acceptan..."
 role = "production"
 context_files = []

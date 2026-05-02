@@ -194,11 +194,12 @@ form.
 Today it supports only the canonical Power fixture in
 `examples/power.flt`.
 
-The script first validates that the file still has the expected three-line
-2D Power source shape. It looks for the mint line, initializer branch,
-loop text, side condition, and multiplication branch. This check exists
-to protect the user-facing 2D source from being silently replaced by the
-temporary linear fixture form.
+The script first validates that the file still has the expected canonical
+2D Power source shape. It looks for the square mint, tuple brackets,
+typed-colon fields, mapping operator, left assignment arrow, branch rail,
+initializer branch, loop text, side condition, and multiplication branch.
+This check exists to protect the user-facing 2D source from being
+silently replaced by the temporary linear fixture form.
 
 The Power demo also runs `parse-flt-demo.sh` over the editable source and
 prints the deterministic definition trace. After shape validation,
@@ -225,7 +226,7 @@ token vocabulary is deliberately small:
 
 | Token trace | Meaning |
 |---|---|
-| `S` | mint/operator star byte `42`, `:mint`, or supported mint glyph |
+| `S` | internal mint/operator star byte `42`, `:mint`, or supported mint glyph |
 | `I <name>` | identifier |
 | `N <digits>` | integer literal |
 | `RA` | right arrow `->` |
@@ -248,16 +249,17 @@ Key lexer words:
 - `LEX`: loop over the byte buffer until terminator `126`.
 
 The lexer currently handles ASCII source bytes for the temporary internal
-form plus the first glyph and alias spellings needed by demos. Full
+form plus the first glyph and alias spellings needed by demos. The
+source-token span path handles the canonical `.flt` glyph fixtures. Full
 Tuplet source support still needs coordinate-aware 2D lexing and broader
-glyph coverage.
+glyph coverage in the Forth lexer itself.
 
 ## Parsing
 
 Parsing is currently a narrow recognizer for the Power definition, not a
 general Tuplet parser.
 
-The `PARSE` word checks for this ASCII internal definition prefix:
+The `PARSE` word checks for this ASCII internal lowering prefix:
 
 ```text
 *Power (n: Z, e: Z) -> (p: Z) <-
@@ -276,12 +278,14 @@ On failure, it emits:
 PERR SIG
 ```
 
-The current parser therefore proves the path from a minted Power
+The current Forth parser therefore proves the path from a lowered Power
 signature to a callable registry entry, but it does not yet parse
 arbitrary 2D Tuplet source, arbitrary minted names, syntax templates, or
-tuple destructuring.
+tuple destructuring. The user-facing Power source is parsed through
+`scripts/parse-flt-demo.sh` from token spans.
 
-The `PVAR` word recognizes the first scalar typed-variable mint forms:
+The `PVAR` word recognizes the first scalar typed-variable forms in the
+internal lowering syntax:
 
 ```text
 * var:Z
@@ -304,7 +308,8 @@ PERR VAR
 This parser path is intentionally narrow: it proves typed scalar variable
 registration before general minted-name parsing exists.
 
-The `PTUP` and `PTAS` words recognize the first tuple-variable demo path:
+The `PTUP` and `PTAS` words recognize the first tuple-variable demo path
+in the internal lowering syntax:
 
 ```text
 *coord2 -> (x y)

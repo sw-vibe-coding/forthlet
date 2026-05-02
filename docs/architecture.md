@@ -63,22 +63,29 @@ multi-line verb bodies are accepted.
 ### Source Reader
 
 The source reader builds on Forth words such as `KEY`, `WORD`, `CREATE`,
-`,` and counted buffers. The first milestone can accept ASCII-only Tuplet
-source. Unicode glyph aliases are deferred until the ASCII path works.
+`,` and counted buffers. The editable Tuplet source surface is the 2D
+glyph form in `examples/*.flt`. ASCII forms remain useful as input
+aliases and internal lowering fixtures, but they are not the canonical
+source surface.
 
 ### Lexer
 
-The lexer converts source bytes into a small token stream:
+The lexer converts source bytes into a small token stream. The current
+Forth lexer still handles the internal ASCII lowering form; the
+source-token span path handles the rendered `.flt` glyph fixtures. The
+canonical source token set includes:
 
-- `*` mint
-- `<-` assignment / body mapping
-- `->` signature result mapping
-- `(` `)` grouping
+- BLACK SMALL SQUARE mint
+- long left assignment arrow
+- long right data-flow arrow
+- long signature mapping operator
+- tuple bracket grouping
+- MODIFIER LETTER TRIANGULAR COLON for type tags
 - `,` field separator
 - identifiers
 - signed integer literals
 - line comments beginning with `#`
-- literal words such as `iff`, `loop`, `times`, `end`
+- literal words such as `iff`, `loop`, and `times`
 
 The lexer should be byte-oriented and deterministic. Token dumps should be
 testable before parser work expands.
@@ -87,10 +94,10 @@ testable before parser work expands.
 
 The parser recognizes only kernel forms directly:
 
-- `*name <- expr`
-- `*Name (inputs) -> (outputs) <- body`
+- minted names and tuple signatures from the 2D source fixtures
+- internal lowered forms used by the Forth harness
 - calls such as `Power(2, 8)`
-- result initializer lines such as `1 ->`
+- result initializer branches
 - precondition lines such as `iff e > 0`
 - the MVP loop form used by `Power`
 

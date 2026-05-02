@@ -88,15 +88,21 @@ method. Every required glyph therefore needs a plain-text spelling or
 mnemonic alias. Glyph input is an ergonomic layer, not a hardware
 requirement.
 
-The minimal token vocabulary is:
+The minimal token vocabulary has canonical glyphs plus portable input
+aliases. This markdown file is ASCII-only, so glyphs are named by Unicode
+name and code point here; the literal rendered examples live in
+`examples/*.flt`.
 
-| Role | ASCII spelling | Mnemonic alias | Glyph spelling |
+| Role | Canonical glyph | ASCII/editor alias | Legacy/internal spelling |
 |---|---|---|---|
-| Mint | `*` | `:mint` | BULLET U+2022, BLACK SMALL SQUARE U+25AA, or MIDDLE DOT U+00B7 |
-| Assignment/body input | `<-` | `:left` | LEFTWARDS ARROW U+2190 or LONG LEFTWARDS ARROW U+27F5 |
-| Signature/body output | `->` | `:right` | RIGHTWARDS ARROW U+2192 or LONG RIGHTWARDS ARROW U+27F6 |
-| Tuple grouping | `(` and `)` | same | same |
-| Block grouping | `{` and `}` | same | same |
+| Mint | BLACK SMALL SQUARE U+25AA | `:mint` | `*` in old fixtures only |
+| Signature mapping | BOX DRAWINGS LIGHT HORIZONTAL U+2500 repeated plus TRIANGULAR BULLET U+2023 | TBD mnemonic | `->` in internal lowering |
+| Assignment/body input | LONG LEFTWARDS ARROW U+27F5 | TBD mnemonic | `<-` in internal lowering |
+| Data flow right | LONG RIGHTWARDS ARROW U+27F6 | TBD mnemonic | `->` in internal lowering |
+| Tuple grouping | TOP/BOTTOM PARENTHESIS glyph pair | TBD mnemonic | `(` and `)` in internal lowering |
+| Typed colon | MODIFIER LETTER TRIANGULAR COLON U+02D0 | `:` as input alias | `:` in internal lowering |
+| Operator grouping | MEDIUM LEFT/RIGHT PARENTHESIS ORNAMENT glyph pair | TBD mnemonic | `(` and `)` in internal lowering |
+| Branch rail | BOX DRAWING glyphs U+256D, U+250A, U+2570 | TBD mnemonic | none |
 | Separator | `,` | same | same |
 | Slot | `_` | same | same |
 | Comment | `#` | same | same |
@@ -114,7 +120,7 @@ Useful language glyphs are also expected to fold into canonical names:
 
 The exact mnemonic set is a usability matter, not a semantic one. `:mint`
 is the motivating example because it can serve both as a Latin/ASCII
-source spelling and as an editor trigger for the mint glyph.
+source spelling and as an editor trigger for BLACK SMALL SQUARE.
 
 Type glyphs also have aliases. Tuplet can accept `Z`, `Int`, or `int`
 for integer, and `R`, `Real`, or `real` for real. The glyph spellings are
@@ -282,44 +288,28 @@ middle of a loop. Scope, lifetime, and visibility for such local minted
 names still need exact rules, but the language requirement is that
 creation remains available where the computation needs it.
 
-Typed scalar variable:
+Typed scalar variable examples are in `examples/typed-var.flt`. They use
+BLACK SMALL SQUARE for minting and MODIFIER LETTER TRIANGULAR COLON for
+the type separator. Both the integer glyph spelling and the `Int` alias
+mean create a variable named `var` with integer type.
 
-```text
-* var:Z
-* var:Int
-```
-
-Both examples mean create a variable named `var` with integer type. The
-actual source may use the mint glyph and integer type glyph instead of
-their ASCII spellings.
-
-Tuple variable:
-
-```text
-*coord2 -> (x y)
-coord2 <- 3, 9
-a, b <- coord2
-```
+Tuple variable examples are in `examples/tuple-var.flt`. The canonical
+form uses BLACK SMALL SQUARE, an arity-bearing subscript in `coord2`,
+the long mapping operator, tuple brackets, and the long left assignment
+arrow:
 
 This declares a two-field tuple variable, stores both fields at once,
 then destructures the tuple into two scalar bindings. `coord2` is also a
 zero-input verb: when invoked, it pushes or contributes its two local
 fields, `x` and `y`, as an unboxed tuple.
 
-Tuple variable with initializer:
+The same tuple variable can also be minted and initialized in one
+statement; that is a source-shape variant of the same definition.
 
-```text
-*coord2 -> (x y) <- 3, 9
-a, b <- coord2
-```
-
-This mints and initializes the tuple variable in one statement.
-
-Verb signature with body:
-
-```text
-* add (a b) -> (sum) <- a + b
-```
+Verb signatures use tuple brackets and the long mapping operator. The
+`add` form discussed in `docs/ideas.md` is intended to render as a minted
+verb with input tuple `a b`, output tuple `sum`, and a body assignment
+from `a + b`.
 
 The checker records input arity, output arity, field names, and any type
 tags. The body must produce the output tuple promised by the signature.
@@ -332,7 +322,7 @@ from `a + b`.
 Syntax template:
 
 ```text
-*syntax do _ while _ end expand
+:mint syntax do _ while _ end expand
   _1 while _2
 ```
 
@@ -342,7 +332,7 @@ syntax registry instead of hard-coding each control form.
 Primitive bridge:
 
 ```text
-*syntax _ * _ expand
+:mint syntax _ multiply _ expand
   prim/forth "RMUL"
 ```
 
@@ -378,14 +368,10 @@ The initial refinement set is:
 
 Arity is the tuple contract of the verb. It includes the number and names
 of input fields, the number and names of output fields, and any grouping
-that affects splicing or destructuring.
-
-```text
-*plot (x y color transparency) -> (success?)
-```
-
-This declares a four-input, one-output verb. Tuplet should make that shape
-visible in the source, the checker, and editor displays.
+that affects splicing or destructuring. The `plot` fixture in
+`examples/plot-splicing.flt` declares a four-input, one-output verb using
+canonical tuple brackets and the long mapping operator. Tuplet should make
+that shape visible in the source, the checker, and editor displays.
 
 ### Purity
 
@@ -393,11 +379,14 @@ Purity records whether a verb is a pure tuple transform or whether it
 imports values/effects from outside the input tuple or exports effects
 beyond the output tuple.
 
-The core pure shape is:
+The core pure shape is the mapping from an input tuple to an output tuple:
 
 ```text
 (inputs) -> (outputs)
 ```
+
+That ASCII arrow notation is explanatory only. Canonical source uses the
+long mapping operator shown in `.flt` fixtures.
 
 When a verb reads external state, writes external state, performs I/O, or
 depends on an ambient capability, that should be visible in the minted
@@ -440,11 +429,9 @@ myText\"
 may render the character suffix with an acute-like diminutive suffix and
 the string suffix with a double-acute-like diminutive suffix.
 
-The Power example's integer notation belongs to the explicit view:
-
-```text
-*Power (n: Z e: Z) -> (p: Z)
-```
+The Power example's integer notation belongs to the explicit view. Its
+canonical fixture uses typed fields in tuple brackets: `n` and `e` are
+integer inputs, and `p` is an integer output.
 
 The source may store enough information for verbose checking while an
 editor renders a quieter view.
@@ -526,31 +513,20 @@ Verbs may return a single value or a tuple of values. Operators are verbs
 too, so a binary operator can have a one-value form and a tuple-returning
 form when the spelling makes the output arity clear.
 
-```text
-q, r <- 7 div2 3
-```
+The `div2` spelling is an ASCII explanation of the tuple-valued division
+operator. Canonical source uses the division glyph with a subscript-two
+arity marker. It produces quotient and remainder as a two-field output
+tuple.
 
-Here `div2` produces quotient and remainder as a two-field output tuple.
-
-This should be rejected:
-
-```text
-q <- 7 div2 3
-```
-
-The output arity is two, but the assignment target arity is one.
+Assigning that two-output operator to one target should be rejected: the
+output arity is two, but the assignment target arity is one.
 
 ### Named Fields
 
-Tuple fields may have names:
-
-```text
-*coord2 -> (x y)
-```
-
-Field names should matter for checking, documentation, editor
-affordances, and safe splicing. Positional use should remain available
-for concise numeric code.
+Tuple fields may have names. The `coord2` fixture names its two fields
+`x` and `y` in the tuple signature. Field names should matter for
+checking, documentation, editor affordances, and safe splicing.
+Positional use should remain available for concise numeric code.
 
 ### Named Tuple Variables
 
@@ -560,44 +536,28 @@ unboxed. A tuple variable is not merely a boxed record object. When used
 in a call site, it can contribute its fields as the tuple it names.
 
 A tuple variable is also a verb with no inputs and with tuple outputs.
-For example:
-
-```text
-*coord2 -> (x y)
-```
-
-This means `coord2` is callable/invokable as a zero-input verb that
-outputs `x y`.
+The `coord2` fixture demonstrates this: `coord2` is
+callable/invokable as a zero-input verb that outputs `x y`.
 
 Tuple variables must also be visually recognizable at a glance in source.
-Arity-bearing names such as `coord2` are one candidate convention: the
-suffix tells both reader and checker that the name contributes two
-values. Other glyph or typography conventions may exist, but the source
-must make tuple variables obvious without requiring hover text or external
-metadata.
+The canonical spelling uses a subscript arity marker, as in the rendered
+`coord2` fixture. The suffix tells both reader and checker that the name
+contributes two values. Other glyph or typography conventions may exist,
+but the source must make tuple variables obvious without requiring hover
+text or external metadata.
 
 ### Destructuring
 
-Destructuring is ordinary assignment:
-
-```text
-a, b <- coord2
-```
-
-Future destructuring should support nested patterns, renamed fields,
-partial matches, and open tuples that preserve extra fields.
+Destructuring is ordinary assignment with the long left assignment arrow.
+The `tuple-var` fixture destructures `coord2` into `a, b`. Future
+destructuring should support nested patterns, renamed fields, partial
+matches, and open tuples that preserve extra fields.
 
 ### Call-Site Splicing
 
 When a tuple value appears at a call site, it can contribute its fields
-to the argument tuple:
-
-```text
-*plot (x y color transparency) -> (success?)
-*coord2 -> (x y)
-coord2 <- 3, 9
-success? <- plot (coord2 Red 50%)
-```
+to the argument tuple. The `plot-splicing` fixture demonstrates this with
+the `plot`, `coord2`, and `point4` definitions.
 
 `coord2` contributes `x` and `y`; `Red` and `50%` each contribute one
 value. The call supplies four arguments without requiring field accessors
@@ -607,27 +567,13 @@ This is a key tuple-first promise: a tuple is not just a container passed
 as one opaque object. It can also be a first-class argument slice whose
 shape participates in arity checking.
 
-The demo form should make this visually clear:
+Only three names appear at the `coord2` call site, but four values flow
+into `plot`.
 
-```text
-coord2 <- 3, 9
-plot(coord2 Red 50%)
-```
-
-Only three names appear at the call site, but four values flow into
-`plot`.
-
-The caller can choose a larger tuple bundle without overloading `plot`:
-
-```text
-*point4 -> (x y color transparency)
-point4 <- 3, 9, Red, 50%
-plot(point4)
-```
-
-Here only one name appears in the call, but `point4` contributes the four
-values `plot` requires. The verb is the same; the tuple argument shape is
-what matters.
+The caller can choose a larger tuple bundle without overloading `plot`.
+With `point4`, only one name appears in the call, but `point4`
+contributes the four values `plot` requires. The verb is the same; the
+tuple argument shape is what matters.
 
 ### Candidate: Open Tuples and Update
 
@@ -649,10 +595,10 @@ Recoverable error handling can be expressed as minted tagged tuples and
 minted syntax:
 
 ```text
-*Ok x  := (1, x)
-*Err m := (0, m)
+:mint Ok x  := (1, x)
+:mint Err m := (0, m)
 
-*safe_div (n d) -> (r) <-
+:mint safe_div (n d) -> (r) <-
   if d = 0 then
     Err "div by zero"
   else
@@ -677,17 +623,17 @@ minted rather than built into the compiler.
 Examples:
 
 ```text
-*syntax do _ while _ end expand
+:mint syntax do _ while _ end expand
   _1 while _2
 ```
 
 ```text
-*syntax unless _ do _ end expand
+:mint syntax unless _ do _ end expand
   if not _1 then _2 end
 ```
 
 ```text
-*syntax _ |> _ expand
+:mint syntax _ |> _ expand
   _1 _2
 ```
 
@@ -701,22 +647,11 @@ without leaving Tuplet.
 Demonstrates tuple declaration, whole-tuple assignment, one-stroke
 mint-and-initialize, and destructuring.
 
-```text
-*coord2 -> (x y)
-coord2 <- 3, 9
-a, b <- coord2
-
-*coord2 -> (x y) <- 3, 9
-a, b <- coord2
-```
+The canonical rendered source is `examples/tuple-var.flt`.
 
 ### `div2`
 
 Demonstrates multiple outputs as the normal result shape.
-
-```text
-q, r <- 7 div2 3
-```
 
 Expected values: `q = 2`, `r = 1`.
 
@@ -725,39 +660,27 @@ Expected values: `q = 2`, `r = 1`.
 Demonstrates verbs that return either one value or a tuple of values.
 Tuplet treats infix operators as verbs, not as a separate category.
 
-```text
-largest <- a max b
-q, r <- a max2 b
-
-a, b <- a min2 b
-
-quotient <- a div b
-integer, fractional <- a div2 b
-```
+The canonical rendered source is `examples/tuple-operators.flt`.
 
 In the glyph surface, `max` may render as CURLY LOGICAL AND U+22CF, and
 `min` may render as CURLY LOGICAL OR U+22CE. The arity-bearing forms
-`max2`, `min2`, and `div2` return two values. `q, r <- a max2 b`
-guarantees `q` is greater than or equal to `r`; `a, b <- a min2 b` sorts
-the two values so `a` is less than or equal to `b`.
+use a subscript-two marker and return two values. The max-two form
+guarantees its first output is greater than or equal to its second; the
+min-two form sorts the two values so the first output is less than or
+equal to the second.
 
 ### `plot`
 
 Demonstrates call-site tuple splicing.
 
-```text
-*plot (x y color transparency) -> (success?)
-*coord2 -> (x y)
-coord2 <- 3, 9
-plot(coord2 Red 50%)
-```
+The canonical rendered source is `examples/plot-splicing.flt`.
 
 ### `do while`
 
 Demonstrates user-minted control syntax.
 
 ```text
-*syntax do _ while _ end expand
+:mint syntax do _ while _ end expand
   _1 while _2
 ```
 
@@ -766,7 +689,7 @@ Demonstrates user-minted control syntax.
 Demonstrates an alternate control form as user syntax.
 
 ```text
-*syntax unless _ do _ end expand
+:mint syntax unless _ do _ end expand
   if not _1 then _2 end
 ```
 
@@ -799,7 +722,7 @@ a approx b +/- p %
 Demonstrates a user-minted ergonomic operator.
 
 ```text
-*syntax _ |> _ expand
+:mint syntax _ |> _ expand
   _1 _2
 
 x <- 5 |> square |> double
@@ -810,7 +733,7 @@ x <- 5 |> square |> double
 Records should be sugar over named tuples plus generated accessors:
 
 ```text
-*record Point (x y)
+:mint record Point (x y)
 ```
 
 This can mint a constructor, field accessors, destructuring support, and
@@ -822,7 +745,7 @@ Algebraic data can be represented by minted constructors that produce
 tagged tuples:
 
 ```text
-*type Color = Red | Green | Blue
+:mint type Color = Red | Green | Blue
 ```
 
 The likely expansion mints `Red`, `Green`, and `Blue` constructors plus

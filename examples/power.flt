@@ -1,3 +1,5 @@
-                                      ⎧ 1 →
-   • Power (n : ℤ  e : ℤ) → (p : ℤ) ← ⎨ loop e times    iff e is positive
-                                      ⎩ n (×) →
+                                        ╭
+                                        ┊ 1 ⟶
+     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵  loop e times     iff e is positive
+                                        ┊    n ❪×❫⟶
+                                        ╰

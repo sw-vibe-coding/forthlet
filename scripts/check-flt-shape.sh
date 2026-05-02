@@ -29,15 +29,17 @@ require() {
 
 case "${DEMO}" in
   power)
-    require "• Power"
-    require "⎧ 1 →"
+    require "╭"
+    require "┊ 1 ⟶"
+    require "▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵"
     require "loop e times"
     require "iff e is positive"
-    require "⎩ n (×) →"
+    require "┊    n ❪×❫⟶"
+    require "╰"
     ;;
   typed-var)
-    require "▪ var:ℤ"
-    require "▪ var:Int"
+    require "▪ varːℤ"
+    require "▪ varːInt"
     require "mint typed integer variables"
     ;;
   tuple-var)

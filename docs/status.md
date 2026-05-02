@@ -2,12 +2,10 @@
 
 ## Current State
 
-The source-backed Power parser step is implemented. Forthlet now has
-`scripts/parse-flt-demo.sh`, which consumes source-token spans from
-editable `.flt` files and emits deterministic traces for
-`examples/power.flt`, `examples/typed-var.flt`,
-`examples/tuple-var.flt`, `examples/tuple-operators.flt`, and
-`examples/plot-splicing.flt`.
+The canonical syntax correction step is in progress. The live `.flt`
+fixtures are being aligned to the authoritative Tuplet surface: square
+mint, tuple brackets, typed colon, long mapping, long assignment and flow
+arrows, subscript arity names, and the rail-shaped Power body.
 
 ## Research Summary
 
@@ -18,9 +16,9 @@ Important findings:
 - The older Tuplet prototype exists at
   `~/github/sw-vibe-coding/tuplet` and includes useful parser and Forth
   lowering notes.
-- DiscoveryOne exists at `~/github/sw-vibe-coding/DiscoveryOne` and
-  confirms the mint operator and `Power` example as central language
-  concepts.
+- Some older docs and fixtures in Tuplet-related repositories used
+  legacy ASCII or obsolete glyph spellings. Those forms should now be
+  treated as aliases or internal lowerings, not as canonical source.
 - `tuplet-rs` exists at `~/github/sw-vibe-coding/tuplet-rs` and provides a
   current CLI-oriented spec, but its Rust implementation is not suitable
   for this repo's Forth-only requirement.
@@ -40,10 +38,9 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue by moving another demo surface from direct Forth fixtures toward
-editable `.flt` source. The flow-notation and approximate-predicate demos
-are good next candidates because they currently have stable traces but no
-editable source fixtures.
+Continue by finishing the canonical syntax correction, then return to
+moving flow-notation and approximate-predicate demos toward editable
+`.flt` source fixtures.
 
 ## Open Questions
 
@@ -72,8 +69,9 @@ editable source fixtures.
 - Added an interactive REPL wrapper and scripted Power session fixture.
 - Added `examples/power.flt` and `scripts/run-flt.sh` so the Power demo can
   be edited as source and run directly.
-- Corrected `examples/power.flt` from canonical line form to the requested
-  three-line 2D glyph source.
+- Corrected `examples/power.flt` from an older line form to 2D glyph
+  source, then corrected it again to the current rail-shaped canonical
+  Power form.
 - Added the first primitive registry entry for multiply and routed Power
   execution through it.
 - Added editable `.flt` demo placeholders for typed variable minting, tuple
