@@ -1,6 +1,6 @@
 number = 15
 slug = "source-backed-power-parser"
-status = "pending"
+status = "in-progress"
 description = "Parse editable examples/power.flt through source-token spans into a determini..."
 role = "legacy"
 context_files = []

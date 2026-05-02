@@ -315,6 +315,14 @@ check_command "forthlet token spans tuple var" \
 3:17 coord₂" \
   "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/tuple-var.flt"
 
+check_command "forthlet flt parse power" \
+  "DEF Power VERB 2 1 INPUTS n e OUTPUTS p
+BRANCH init 1
+LOOP e times
+GUARD e is positive
+BRANCH multiply n *" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" power
+
 check_command "forthlet flt parse typed var" \
   "REG var VAR 0 1 TYPE Z HOST CELL
 REG var VAR 0 1 TYPE Z HOST CELL" \
@@ -354,6 +362,13 @@ source-shapes|shape|editable 2D .flt source preservation checks" \
 
 check_command "forthlet demo power" \
   "power|runtime
+parse:
+DEF Power VERB 2 1 INPUTS n e OUTPUTS p
+BRANCH init 1
+LOOP e times
+GUARD e is positive
+BRANCH multiply n *
+runtime:
 Power(2, 8) => 256
 Power(3, 4) => 81
 Power(5, 0) => error: precondition failed: e > 0" \

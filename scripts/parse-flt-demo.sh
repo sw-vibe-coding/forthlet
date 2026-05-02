@@ -36,6 +36,33 @@ require_demo_token() {
 }
 
 case "${DEMO}" in
+  power)
+    require_demo_token "⎧" "PERR POWER"
+    require_demo_token "1" "PERR POWER"
+    require_demo_token "→" "PERR POWER"
+    require_demo_token "•" "PERR POWER"
+    require_demo_token "Power" "PERR POWER"
+    require_demo_token "(n" "PERR POWER"
+    require_demo_token "ℤ" "PERR POWER"
+    require_demo_token "e" "PERR POWER"
+    require_demo_token "ℤ)" "PERR POWER"
+    require_demo_token "(p" "PERR POWER"
+    require_demo_token "←" "PERR POWER"
+    require_demo_token "⎨" "PERR POWER"
+    require_demo_token "loop" "PERR POWER"
+    require_demo_token "times" "PERR POWER"
+    require_demo_token "iff" "PERR POWER"
+    require_demo_token "is" "PERR POWER"
+    require_demo_token "positive" "PERR POWER"
+    require_demo_token "⎩" "PERR POWER"
+    require_demo_token "n" "PERR POWER"
+    require_demo_token "(×)" "PERR POWER"
+    printf '%s\n' "DEF Power VERB 2 1 INPUTS n e OUTPUTS p"
+    printf '%s\n' "BRANCH init 1"
+    printf '%s\n' "LOOP e times"
+    printf '%s\n' "GUARD e is positive"
+    printf '%s\n' "BRANCH multiply n *"
+    ;;
   typed-var)
     require_demo_token "▪" "PERR VAR"
     require_demo_token "var:ℤ" "PERR VAR"

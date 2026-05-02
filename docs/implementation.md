@@ -88,10 +88,23 @@ grep-only shape checks.
 Current supported demos:
 
 ```bash
+./scripts/parse-flt-demo.sh examples/power.flt power
 ./scripts/parse-flt-demo.sh examples/typed-var.flt typed-var
 ./scripts/parse-flt-demo.sh examples/tuple-var.flt tuple-var
 ./scripts/parse-flt-demo.sh examples/tuple-operators.flt tuple-operators
 ./scripts/parse-flt-demo.sh examples/plot-splicing.flt plot-splicing
+```
+
+The Power parser checks the editable three-line 2D source tokens for the
+signature, initializer branch, loop phrase, guard, and multiply branch.
+It emits:
+
+```text
+DEF Power VERB 2 1 INPUTS n e OUTPUTS p
+BRANCH init 1
+LOOP e times
+GUARD e is positive
+BRANCH multiply n *
 ```
 
 The typed-variable parser checks the editable source tokens for both
@@ -134,7 +147,8 @@ PLOT-CALL point4 source 1 values 4
 ```
 
 This parser is still intentionally narrow, but it proves the next input
-path: editable `.flt` source to token spans to registry-shaped traces.
+path: editable `.flt` source to token spans to definition-shaped and
+registry-shaped traces.
 
 ### Forth Fixtures
 
@@ -186,9 +200,11 @@ loop text, side condition, and multiplication branch. This check exists
 to protect the user-facing 2D source from being silently replaced by the
 temporary linear fixture form.
 
-After validation, the script builds a temporary Forth fixture containing
-the current ASCII lowering of the Power definition, invokes `PARSE`, then
-runs one supported call:
+The Power demo also runs `parse-flt-demo.sh` over the editable source and
+prints the deterministic definition trace. After shape validation,
+`scripts/run-flt.sh` builds a temporary Forth fixture containing the
+current ASCII lowering of the Power definition, invokes `PARSE`, then runs
+one supported call:
 
 ```text
 Power(2, 8) -> 2 8 PWR
@@ -513,6 +529,8 @@ Expected behavior:
 - `2 8 PWR` prints `256`.
 - `3 4 PWR` prints `81`.
 - `5 0 PWR` prints `error: precondition failed: e > 0`.
+- `parse-flt-demo.sh examples/power.flt power` prints a deterministic
+  `DEF`, initializer branch, loop, guard, and multiply branch trace.
 - `3 9 OMAX` prints `9`.
 - `3 9 OMAX2` prints `9 3`.
 - `9 3 OMIN2` prints `3 9`.
@@ -566,8 +584,8 @@ interactive session, including continuing after a precondition error.
 - precondition, arity, and unknown-word errors
 - scripted REPL session
 - `.flt` runner calls against the editable 2D Power source
-- source-backed parser traces for typed variables, tuple variables,
-  tuple operators, and plot splicing
+- source-backed parser traces for Power, typed variables, tuple
+  variables, tuple operators, and plot splicing
 
 Run it with:
 

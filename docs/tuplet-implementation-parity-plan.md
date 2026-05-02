@@ -18,7 +18,7 @@ Labels:
 
 | Repo | Role | Current strength | Current gap |
 |---|---|---|---|
-| `forthlet` | Forth-hosted Tuplet subset on COR24 Forth | Broad tested demo traces for Tuplet ideas plus Power runtime and source-backed traces for several editable `.flt` demos | Many demos are narrow source-span or Forth recognizers rather than general 2D parsing |
+| `forthlet` | Forth-hosted Tuplet subset on COR24 Forth | Broad tested demo traces for Tuplet ideas plus Power runtime and source-backed traces for editable `.flt` demos | Many demos are narrow source-span or Forth recognizers rather than general 2D parsing |
 | `tuplet` | OCaml parser plus Forth-lowering design | Strong lexer/parser/syntax-registry design and Forth lowering notes | Demo files are mostly aspirational and not end-to-end runnable |
 | `tuplet-rs` | Rust in-process compiler/evaluator track | Strong compiler architecture, fixture style, and demo catalog | Runtime commands are still incomplete; several language extensions are wave-4 |
 | `DiscoveryOne` | Larger Rust superset | Strong visual/web demo polish, facets, pipeline, WASM/interp parity | Superset concepts are not Tuplet source parity requirements |
@@ -38,7 +38,7 @@ Current demos:
 
 | Demo | Label | What it proves |
 |---|---|---|
-| `power` | `runtime` | Editable 2D `.flt` Power source can run supported calls |
+| `power` | `runtime` | Editable 2D `.flt` Power source parses to a definition trace and runs supported calls |
 | `typed-var` | `trace` | `Z` and `Int` scalar typed variable minting normalize to one registry shape |
 | `tuple-var` | `trace` | Tuple variable declaration and assignment |
 | `tuple-arity` | `trace` | Tuple destructuring arity success and mismatch diagnostics |
@@ -67,7 +67,7 @@ These are the cross-repo demo names that should converge over time:
 
 | Demo | Forthlet | `tuplet` | `tuplet-rs` | DiscoveryOne |
 |---|---|---|---|---|
-| `power` | `runtime` | planned | planned PoC | runtime/web/WASM |
+| `power` | `runtime` plus source trace | planned | planned PoC | runtime/web/WASM |
 | `typed-var` | `trace` | parser direction | parser fixture direction | not primary |
 | `tuple-var` | `trace` | aspirational demo | planned wave 3/4 | not primary |
 | `tuple-arity` | `trace` | checker saga planned | checker fixtures present | checker exists for D1 shapes |

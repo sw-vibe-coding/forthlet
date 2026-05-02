@@ -43,6 +43,9 @@ run_demo() {
   case "$1" in
     power)
       line "power|runtime"
+      line "parse:"
+      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" power
+      line "runtime:"
       line "Power(2, 8) => $(run_flt "${ROOT_DIR}/examples/power.flt" "Power(2, 8)")"
       line "Power(3, 4) => $(run_flt "${ROOT_DIR}/examples/power.flt" "Power(3, 4)")"
       line "Power(5, 0) => $(run_flt "${ROOT_DIR}/examples/power.flt" "Power(5, 0)")"
