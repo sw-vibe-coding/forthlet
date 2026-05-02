@@ -390,6 +390,39 @@ check_tuple_operators_moved_quotient_row() {
   rm -f "${temp}"
 }
 
+check_flow_moved_compound_assignment_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1,7p' "${ROOT_DIR}/examples/flow-notation.flt" > "${temp}"
+  sed -n '9p' "${ROOT_DIR}/examples/flow-notation.flt" >> "${temp}"
+  sed -n '8p' "${ROOT_DIR}/examples/flow-notation.flt" >> "${temp}"
+  sed -n '10p' "${ROOT_DIR}/examples/flow-notation.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse flow moved compound assignment row" \
+    "PERR FLOW" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" flow-notation; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
+check_approx_moved_branch_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1p' "${ROOT_DIR}/examples/approx-predicate.flt" > "${temp}"
+  sed -n '4p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
+  sed -n '3p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
+  sed -n '2p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
+  sed -n '5,16p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse approx moved branch row" \
+    "PERR APPROX" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" approx-predicate; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
@@ -621,8 +654,12 @@ check_plot_moved_call_row
 check_parse_missing_token "forthlet flt parse flow notation missing token" \
   "${ROOT_DIR}/examples/flow-notation.flt" flow-notation "⟵❪❢❫" "PERR FLOW"
 
+check_flow_moved_compound_assignment_row
+
 check_parse_missing_token "forthlet flt parse approx predicate missing token" \
   "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate "120" "PERR APPROX"
+
+check_approx_moved_branch_row
 
 check_command "forthlet demo list" \
   "power|runtime|Power from editable 2D .flt source

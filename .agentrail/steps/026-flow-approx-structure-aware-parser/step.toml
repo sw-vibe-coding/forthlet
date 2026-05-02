@@ -1,6 +1,6 @@
 number = 26
 slug = "flow-approx-structure-aware-parser"
-status = "pending"
+status = "in-progress"
 description = "Make the source-backed flow-notation and approximate-predicate parsers more s..."
 role = "legacy"
 context_files = []

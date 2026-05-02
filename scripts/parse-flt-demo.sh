@@ -195,9 +195,14 @@ case "${DEMO}" in
       "PLOT-CALL point4 source 1 values 4"
     ;;
   flow-notation)
-    require_demo_tokens "PERR FLOW" \
-      "⟵" "⟶" "⊲" "⊳" "⟵❪+❫" "⟵❪§❫" "❪§❫⟶" \
-      "⟵❪❢❫"
+    require_row_tokens 1 "PERR FLOW" "a" "⟵" "b"
+    require_row_tokens 2 "PERR FLOW" "b" "⟶" "a"
+    require_row_tokens 4 "PERR FLOW" "verb" "⊲" "data"
+    require_row_tokens 5 "PERR FLOW" "data" "⊳" "verb"
+    require_row_tokens 7 "PERR FLOW" "var" "⟵❪+❫" "5"
+    require_row_tokens 8 "PERR FLOW" "a" "⟵❪§❫" "b"
+    require_row_tokens 9 "PERR FLOW" "b" "❪§❫⟶" "a"
+    require_row_tokens 10 "PERR FLOW" "a" "⟵❪❢❫"
     emit_trace \
       "FLOW copy-left a b" \
       "FLOW copy-right b a" \
@@ -209,8 +214,19 @@ case "${DEMO}" in
       "FLOW combo-unary a fact"
     ;;
   approx-predicate)
-    require_demo_tokens "PERR APPROX" \
-      "α" "≈" "β" "±" "ρ" "%" "a" "b" "p" "100" "102" "120"
+    require_row_tokens 1 "PERR APPROX" "if" "α" "≈" "β" "±" "ρ" "%" "then"
+    require_row_tokens 2 "PERR APPROX" "X"
+    require_row_tokens 3 "PERR APPROX" "else"
+    require_row_tokens 4 "PERR APPROX" "Y"
+    require_row_tokens 6 "PERR APPROX" "a" "≈" "b" "±" "p" "%"
+    require_row_tokens 8 "PERR APPROX" "if" "100" "≈" "102" "±" "5" "%" "then"
+    require_row_tokens 9 "PERR APPROX" "X"
+    require_row_tokens 10 "PERR APPROX" "else"
+    require_row_tokens 11 "PERR APPROX" "Y"
+    require_row_tokens 13 "PERR APPROX" "if" "100" "≈" "120" "±" "5" "%" "then"
+    require_row_tokens 14 "PERR APPROX" "X"
+    require_row_tokens 15 "PERR APPROX" "else"
+    require_row_tokens 16 "PERR APPROX" "Y"
     emit_trace \
       "APPROX if alpha beta rho X Y" \
       "APPROX pred a b p" \
