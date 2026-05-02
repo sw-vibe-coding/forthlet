@@ -282,6 +282,21 @@ check_parse_missing_token() {
   rm -f "${temp}"
 }
 
+check_tuple_var_moved_assignment_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1p' "${ROOT_DIR}/examples/tuple-var.flt" > "${temp}"
+  sed -n '3p' "${ROOT_DIR}/examples/tuple-var.flt" >> "${temp}"
+  sed -n '2p' "${ROOT_DIR}/examples/tuple-var.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse tuple var moved assignment row" \
+    "PERR TVAR" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" tuple-var; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
@@ -486,6 +501,11 @@ check_parse_missing_token "forthlet flt parse typed var missing token" \
 
 check_parse_missing_token "forthlet flt parse tuple var missing token" \
   "${ROOT_DIR}/examples/tuple-var.flt" tuple-var "▪coord₂" "PERR TVAR"
+
+check_parse_missing_token "forthlet flt parse tuple var missing assignment row" \
+  "${ROOT_DIR}/examples/tuple-var.flt" tuple-var "coord₂ ⟵" "PERR TVAR"
+
+check_tuple_var_moved_assignment_row
 
 check_parse_missing_token "forthlet flt parse tuple operators missing token" \
   "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators "quotient" "PERR OP"

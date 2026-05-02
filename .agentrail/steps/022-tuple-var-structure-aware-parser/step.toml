@@ -1,6 +1,6 @@
 number = 22
 slug = "tuple-var-structure-aware-parser"
-status = "pending"
+status = "in-progress"
 description = "Make the source-backed tuple-var parser structure-aware. Acceptance: parse ex..."
 role = "legacy"
 context_files = []

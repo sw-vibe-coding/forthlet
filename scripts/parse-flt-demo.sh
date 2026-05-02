@@ -44,6 +44,43 @@ require_demo_tokens() {
   done
 }
 
+has_row_token() {
+  local row="$1"
+  local expected="$2"
+  printf '%s\n' "${spans}" | awk -v row="${row}" -v expected="${expected}" '
+    {
+      pos = $1
+      sub(/:.*/, "", pos)
+      $1 = ""
+      sub(/^ /, "")
+      if (pos == row && $0 == expected) {
+        found = 1
+      }
+    }
+    END { exit found ? 0 : 1 }
+  '
+}
+
+require_row_token() {
+  local row="$1"
+  local expected="$2"
+  local error="$3"
+  has_row_token "${row}" "${expected}" || {
+    echo "${error}"
+    exit 1
+  }
+}
+
+require_row_tokens() {
+  local row="$1"
+  local error="$2"
+  shift 2
+  local expected
+  for expected in "$@"; do
+    require_row_token "${row}" "${expected}" "${error}"
+  done
+}
+
 emit_trace() {
   local line
   for line in "$@"; do
@@ -71,8 +108,9 @@ case "${DEMO}" in
       "REG var VAR 0 1 TYPE Z HOST CELL"
     ;;
   tuple-var)
-    require_demo_tokens "PERR TVAR" \
-      "▪coord₂" "───‣" "⎛x" "y⎠" "coord₂" "⟵"
+    require_row_tokens 1 "PERR TVAR" "▪coord₂" "───‣" "⎛x" "y⎠"
+    require_row_tokens 2 "PERR TVAR" "coord₂" "⟵" "3" "," "9"
+    require_row_tokens 3 "PERR TVAR" "a" "," "b" "⟵" "coord₂"
     emit_trace \
       "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE" \
       "SET coord2 2 3 9"
