@@ -1,0 +1,8 @@
+number = 27
+slug = "parser-structure-helper-cleanup"
+status = "pending"
+description = "Clean up the structure-aware source parser helpers without changing behavior...."
+role = "legacy"
+context_files = []
+created_at = "2026-05-02T16:20:31"
+commits = []

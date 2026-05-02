@@ -1,8 +1,9 @@
 number = 26
 slug = "flow-approx-structure-aware-parser"
-status = "in-progress"
+status = "completed"
 description = "Make the source-backed flow-notation and approximate-predicate parsers more s..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-02T15:43:46"
-commits = []
+completed_at = "2026-05-02T16:20:31"
+commits = ["8be0828454c4ed6237d9894af7797d23714c49b6"]
