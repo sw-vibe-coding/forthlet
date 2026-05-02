@@ -239,6 +239,49 @@ check_command() {
   echo "PASS: ${name}"
 }
 
+check_command_failure() {
+  local name="$1"
+  local expected="$2"
+  shift 2
+  local output
+  local status
+  set +e
+  output="$("$@" 2>&1)"
+  status=$?
+  set -e
+  if [ "${status}" -eq 0 ]; then
+    echo "FAIL: ${name}"
+    echo "expected failure: ${expected}"
+    echo "got success:      ${output}"
+    exit 1
+  fi
+  if [ "${output}" != "${expected}" ]; then
+    echo "FAIL: ${name}"
+    echo "expected: ${expected}"
+    echo "got:      ${output}"
+    exit 1
+  fi
+  echo "PASS: ${name}"
+}
+
+check_parse_missing_token() {
+  local name="$1"
+  local source="$2"
+  local demo="$3"
+  local token="$4"
+  local expected="$5"
+  local temp
+  temp="$(mktemp)"
+  awk -v token="${token}" 'index($0, token) == 0 { print }' "${source}" > "${temp}"
+  if ! check_command_failure "${name}" \
+    "${expected}" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" "${demo}"; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
@@ -434,6 +477,27 @@ APPROX pred a b p
 APPROX branch true 100 102 5 X
 APPROX branch false 100 120 5 Y" \
   "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate
+
+check_parse_missing_token "forthlet flt parse power missing token" \
+  "${ROOT_DIR}/examples/power.flt" power "Power" "PERR POWER"
+
+check_parse_missing_token "forthlet flt parse typed var missing token" \
+  "${ROOT_DIR}/examples/typed-var.flt" typed-var "varːInt" "PERR VAR"
+
+check_parse_missing_token "forthlet flt parse tuple var missing token" \
+  "${ROOT_DIR}/examples/tuple-var.flt" tuple-var "▪coord₂" "PERR TVAR"
+
+check_parse_missing_token "forthlet flt parse tuple operators missing token" \
+  "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators "quotient" "PERR OP"
+
+check_parse_missing_token "forthlet flt parse plot splicing missing token" \
+  "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing "plot⎛point₄⎠" "PERR PLOT"
+
+check_parse_missing_token "forthlet flt parse flow notation missing token" \
+  "${ROOT_DIR}/examples/flow-notation.flt" flow-notation "⟵❪❢❫" "PERR FLOW"
+
+check_parse_missing_token "forthlet flt parse approx predicate missing token" \
+  "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate "120" "PERR APPROX"
 
 check_command "forthlet demo list" \
   "power|runtime|Power from editable 2D .flt source

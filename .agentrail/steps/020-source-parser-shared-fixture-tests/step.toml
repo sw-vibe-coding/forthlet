@@ -1,6 +1,6 @@
 number = 20
 slug = "source-parser-shared-fixture-tests"
-status = "pending"
+status = "in-progress"
 description = "Add lightweight shared tests around parse-flt-demo.sh failure behavior and he..."
 role = "legacy"
 context_files = []
