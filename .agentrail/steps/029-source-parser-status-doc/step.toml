@@ -1,8 +1,9 @@
 number = 29
 slug = "source-parser-status-doc"
-status = "in-progress"
+status = "completed"
 description = "Document the current source-backed parser coverage and remaining generalizati..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-04T09:41:34"
-commits = []
+completed_at = "2026-05-04T11:50:59"
+commits = ["0c0e03a71e60a19467fd2c07c81feccf8acd7c8d"]
