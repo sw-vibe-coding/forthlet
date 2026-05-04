@@ -1,0 +1,8 @@
+number = 29
+slug = "source-parser-status-doc"
+status = "pending"
+description = "Document the current source-backed parser coverage and remaining generalizati..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-04T09:41:34"
+commits = []

@@ -1,8 +1,9 @@
 number = 28
 slug = "typed-var-structure-aware-parser"
-status = "in-progress"
+status = "completed"
 description = "Make the source-backed typed-var parser structure-aware. Acceptance: parse ex..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-04T09:24:42"
-commits = []
+completed_at = "2026-05-04T09:41:34"
+commits = ["4dde367559bbd0948edd618d546b2cbade726fc0"]
