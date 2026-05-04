@@ -2,10 +2,10 @@
 
 ## Current State
 
-The parser structure-awareness planning step is implemented. Forthlet now
-has deterministic missing-token tests for the source-backed parser, and
-the implementation docs record the next move from token-presence checks
-toward row/column-aware source-span parsing.
+The source-backed parser now uses row-aware checks for every editable
+`.flt` demo and exact row/column checks for the Power branch rail. The
+implementation docs record which demos are covered, which pieces remain
+fixture-specific, and the next parser generalization work.
 
 ## Research Summary
 
@@ -38,11 +38,11 @@ The first milestone is `Power`:
 
 ## Next Step
 
-Continue by making the source-backed parser structure-aware. The first
-implementation target should be `tuple-var`: parse declaration,
-assignment, and destructuring as distinct row-shaped clauses. The second
-target should be `Power`: tie initializer and multiply branches to their
-rail rows and columns.
+Move from fixture-specific row specs toward reusable parser clauses:
+mint signatures, tuple declarations, assignment rows, branch rails,
+operator rows, and call rows. Those clauses should feed a shared
+intermediate representation before lowering to Forth registry and runtime
+paths.
 
 ## Open Questions
 
@@ -114,3 +114,9 @@ rail rows and columns.
   traces for flow notation and approximate predicates.
 - Added missing-token failure tests for the source-backed parser and
   documented the row/column-aware parser roadmap.
+- Made all source-backed `.flt` demo parser paths row-aware, with exact
+  row/column checks for the Power branch rail and deterministic moved-row
+  failure tests for the other demos.
+- Added a compact row-spec helper for fixture-shaped source parser checks
+  and documented the remaining path from fixture-specific checks to a
+  general Tuplet parser.

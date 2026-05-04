@@ -162,31 +162,56 @@ This parser is still intentionally narrow, but it proves the next input
 path: editable `.flt` source to token spans to definition-shaped and
 registry-shaped traces.
 
-### Structure-Aware Parser Roadmap
+### Source-Backed Parser Coverage
 
-`scripts/parse-flt-demo.sh` currently checks for required tokens anywhere
-in the source-token span stream. The missing-token tests in
-`scripts/test.sh` make those failures deterministic, but they also expose
-the current limitation: a demo can still pass if the same required token
-appears on the wrong row or in the wrong spatial relationship.
+`scripts/parse-flt-demo.sh` now uses source-token spans as row/column
+records for every editable `.flt` demo listed above.
 
-The next parser generalization should move from token presence to
-row/column-aware shape checks:
+Current structure-aware coverage:
 
-1. Preserve token records as triples: row, column, token.
-2. Add helpers that find tokens on a specific row or within a row range.
-3. Add helpers that compare relative columns for spatial relationships.
-4. Parse `tuple-var` as three row-shaped clauses: declaration,
-   assignment, and destructuring.
-5. Parse `Power` as branch-rail structure: initializer branch above the
-   signature row, signature and loop/guard on the anchor row, multiply
-   branch below it.
+- `power`: exact row and column checks for the branch rail, initializer
+  branch, signature/loop/guard anchor row, multiply branch, and closing
+  rail.
+- `typed-var`: separate row checks for the integer glyph mint row and
+  the `Int` alias mint row.
+- `tuple-var`: row-shaped checks for declaration, whole-tuple assignment,
+  and destructuring.
+- `tuple-operators`: row-shaped checks for single-output max, tuple-output
+  max/min, quotient, and tuple-output division.
+- `plot-splicing`: row-shaped checks for the `plot` signature, tuple
+  declarations, tuple assignments, and both call forms.
+- `flow-notation`: row-shaped checks for copy arrows, pipes, binary
+  compound assignments, and unary compound assignment.
+- `approx-predicate`: row-shaped checks for the standalone predicate and
+  the true/false branch examples.
 
-The first useful acceptance target is `tuple-var`: removing or moving the
-assignment row should fail even if another assignment arrow remains in the
-source. The second target is `Power`: the initializer branch and multiply
-branch should be tied to their rail rows and columns rather than checked
-as loose tokens.
+The failure tests in `scripts/test.sh` cover missing required source
+tokens and moved-row or shifted-column cases. Those tests intentionally
+keep another matching token in the file when possible, so they prove the
+parser is checking source shape rather than only token presence.
+
+This parser is still fixture-specific. It recognizes the known demo
+shapes and emits deterministic traces, but it is not yet a general Tuplet
+grammar parser. Important remaining limitations:
+
+- Token records are still plain shell text rather than a structured AST
+  or reusable parser data model.
+- Row checks are anchored to exact fixture rows, and Power uses exact
+  fixture columns.
+- The parser does not yet infer signatures, arities, tuple fields, branch
+  rails, operator forms, or call splicing from general grammar rules.
+- The source-token layer preserves token text but does not yet classify
+  glyphs, aliases, identifiers, operators, tuple delimiters, or literal
+  forms.
+- The source-backed parser emits traces; only the current Power path is
+  lowered through `scripts/run-flt.sh` into executable Forth behavior.
+
+The next practical generalization is to replace per-demo row specs with
+small reusable clause recognizers: mint signatures, tuple declarations,
+assignment rows, branch rails, operator application rows, and call rows.
+After that, the parser can build a shared intermediate representation
+that the Forth registry, arity checker, and runtime demos consume instead
+of each demo maintaining a hand-shaped trace.
 
 ### Forth Fixtures
 

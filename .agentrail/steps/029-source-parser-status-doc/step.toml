@@ -1,6 +1,6 @@
 number = 29
 slug = "source-parser-status-doc"
-status = "pending"
+status = "in-progress"
 description = "Document the current source-backed parser coverage and remaining generalizati..."
 role = "legacy"
 context_files = []
