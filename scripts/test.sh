@@ -423,6 +423,21 @@ check_approx_moved_branch_row() {
   rm -f "${temp}"
 }
 
+check_typed_var_moved_int_alias_row() {
+  local temp
+  temp="$(mktemp)"
+  sed -n '1p' "${ROOT_DIR}/examples/typed-var.flt" > "${temp}"
+  sed -n '3p' "${ROOT_DIR}/examples/typed-var.flt" >> "${temp}"
+  sed -n '2p' "${ROOT_DIR}/examples/typed-var.flt" >> "${temp}"
+  if ! check_command_failure "forthlet flt parse typed var moved Int alias row" \
+    "PERR VAR" \
+    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" typed-var; then
+    rm -f "${temp}"
+    exit 1
+  fi
+  rm -f "${temp}"
+}
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"
@@ -628,6 +643,8 @@ check_power_shifted_init_branch_column
 
 check_parse_missing_token "forthlet flt parse typed var missing token" \
   "${ROOT_DIR}/examples/typed-var.flt" typed-var "varːInt" "PERR VAR"
+
+check_typed_var_moved_int_alias_row
 
 check_parse_missing_token "forthlet flt parse tuple var missing token" \
   "${ROOT_DIR}/examples/tuple-var.flt" tuple-var "▪coord₂" "PERR TVAR"

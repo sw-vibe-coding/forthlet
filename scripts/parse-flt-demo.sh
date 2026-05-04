@@ -166,7 +166,9 @@ case "${DEMO}" in
       "BRANCH multiply n *"
     ;;
   typed-var)
-    require_demo_tokens "PERR VAR" "▪" "varːℤ" "varːInt"
+    require_row_specs "PERR VAR" \
+      "2|▪|varːℤ" \
+      "3|▪|varːInt"
     emit_trace \
       "REG var VAR 0 1 TYPE Z HOST CELL" \
       "REG var VAR 0 1 TYPE Z HOST CELL"

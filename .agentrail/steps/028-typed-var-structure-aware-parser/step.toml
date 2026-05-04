@@ -1,6 +1,6 @@
 number = 28
 slug = "typed-var-structure-aware-parser"
-status = "pending"
+status = "in-progress"
 description = "Make the source-backed typed-var parser structure-aware. Acceptance: parse ex..."
 role = "legacy"
 context_files = []
