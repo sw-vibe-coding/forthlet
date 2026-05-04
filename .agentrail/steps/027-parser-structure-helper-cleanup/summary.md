@@ -1,0 +1,1 @@
+Added a compact row-spec helper for structure-aware parser clauses without changing parser behavior or diagnostics.
