@@ -1,6 +1,6 @@
 number = 27
 slug = "parser-structure-helper-cleanup"
-status = "pending"
+status = "in-progress"
 description = "Clean up the structure-aware source parser helpers without changing behavior...."
 role = "legacy"
 context_files = []

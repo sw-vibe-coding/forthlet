@@ -81,6 +81,20 @@ require_row_tokens() {
   done
 }
 
+require_row_specs() {
+  local error="$1"
+  shift
+  local spec
+  for spec in "$@"; do
+    local row
+    local tokens
+    IFS='|' read -r -a tokens <<< "${spec}"
+    row="${tokens[0]}"
+    unset 'tokens[0]'
+    require_row_tokens "${row}" "${error}" "${tokens[@]}"
+  done
+}
+
 has_token_at() {
   local row="$1"
   local column="$2"
@@ -158,19 +172,21 @@ case "${DEMO}" in
       "REG var VAR 0 1 TYPE Z HOST CELL"
     ;;
   tuple-var)
-    require_row_tokens 1 "PERR TVAR" "▪coord₂" "───‣" "⎛x" "y⎠"
-    require_row_tokens 2 "PERR TVAR" "coord₂" "⟵" "3" "," "9"
-    require_row_tokens 3 "PERR TVAR" "a" "," "b" "⟵" "coord₂"
+    require_row_specs "PERR TVAR" \
+      "1|▪coord₂|───‣|⎛x|y⎠" \
+      "2|coord₂|⟵|3|,|9" \
+      "3|a|,|b|⟵|coord₂"
     emit_trace \
       "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE" \
       "SET coord2 2 3 9"
     ;;
   tuple-operators)
-    require_row_tokens 1 "PERR OP" "largest" "⟵" "a" "⋏" "b"
-    require_row_tokens 2 "PERR OP" "q" "," "r" "⟵" "a" "⋏₂" "b"
-    require_row_tokens 3 "PERR OP" "a" "," "b" "⟵" "a" "⋎₂" "b"
-    require_row_tokens 5 "PERR OP" "quotient" "⟵" "a" "÷" "b"
-    require_row_tokens 6 "PERR OP" "integer" "," "fractional" "⟵" "a" "÷₂" "b"
+    require_row_specs "PERR OP" \
+      "1|largest|⟵|a|⋏|b" \
+      "2|q|,|r|⟵|a|⋏₂|b" \
+      "3|a|,|b|⟵|a|⋎₂|b" \
+      "5|quotient|⟵|a|÷|b" \
+      "6|integer|,|fractional|⟵|a|÷₂|b"
     emit_trace \
       "OP max 2 1 largest a b" \
       "OP max2 2 2 q r a b" \
@@ -179,30 +195,29 @@ case "${DEMO}" in
       "OP div2 2 2 integer fractional a b"
     ;;
   plot-splicing)
-    require_row_tokens 1 "PERR PLOT" \
-      "plot" "⎛x" "y" "color" "transparency⎠" "───‣" "⎛successˀ⎠"
-    require_row_tokens 3 "PERR PLOT" "▪coord₂" "───‣" "⎛x" "y⎠"
-    require_row_tokens 4 "PERR PLOT" "coord₂" "⟵" "3" "," "9"
-    require_row_tokens 5 "PERR PLOT" "plot⎛coord₂" "Red" "50%⎠"
-    require_row_tokens 7 "PERR PLOT" \
-      "▪point₄" "───‣" "⎛x" "y" "color" "transparency⎠"
-    require_row_tokens 8 "PERR PLOT" \
-      "point₄" "⟵" "3" "," "9" "," "Red" "," "50%"
-    require_row_tokens 9 "PERR PLOT" "plot⎛point₄⎠"
+    require_row_specs "PERR PLOT" \
+      "1|plot|⎛x|y|color|transparency⎠|───‣|⎛successˀ⎠" \
+      "3|▪coord₂|───‣|⎛x|y⎠" \
+      "4|coord₂|⟵|3|,|9" \
+      "5|plot⎛coord₂|Red|50%⎠" \
+      "7|▪point₄|───‣|⎛x|y|color|transparency⎠" \
+      "8|point₄|⟵|3|,|9|,|Red|,|50%" \
+      "9|plot⎛point₄⎠"
     emit_trace \
       "PLOT-SIG plot 4 1 x y color transparency success?" \
       "PLOT-CALL coord2 source 3 values 4" \
       "PLOT-CALL point4 source 1 values 4"
     ;;
   flow-notation)
-    require_row_tokens 1 "PERR FLOW" "a" "⟵" "b"
-    require_row_tokens 2 "PERR FLOW" "b" "⟶" "a"
-    require_row_tokens 4 "PERR FLOW" "verb" "⊲" "data"
-    require_row_tokens 5 "PERR FLOW" "data" "⊳" "verb"
-    require_row_tokens 7 "PERR FLOW" "var" "⟵❪+❫" "5"
-    require_row_tokens 8 "PERR FLOW" "a" "⟵❪§❫" "b"
-    require_row_tokens 9 "PERR FLOW" "b" "❪§❫⟶" "a"
-    require_row_tokens 10 "PERR FLOW" "a" "⟵❪❢❫"
+    require_row_specs "PERR FLOW" \
+      "1|a|⟵|b" \
+      "2|b|⟶|a" \
+      "4|verb|⊲|data" \
+      "5|data|⊳|verb" \
+      "7|var|⟵❪+❫|5" \
+      "8|a|⟵❪§❫|b" \
+      "9|b|❪§❫⟶|a" \
+      "10|a|⟵❪❢❫"
     emit_trace \
       "FLOW copy-left a b" \
       "FLOW copy-right b a" \
@@ -214,19 +229,20 @@ case "${DEMO}" in
       "FLOW combo-unary a fact"
     ;;
   approx-predicate)
-    require_row_tokens 1 "PERR APPROX" "if" "α" "≈" "β" "±" "ρ" "%" "then"
-    require_row_tokens 2 "PERR APPROX" "X"
-    require_row_tokens 3 "PERR APPROX" "else"
-    require_row_tokens 4 "PERR APPROX" "Y"
-    require_row_tokens 6 "PERR APPROX" "a" "≈" "b" "±" "p" "%"
-    require_row_tokens 8 "PERR APPROX" "if" "100" "≈" "102" "±" "5" "%" "then"
-    require_row_tokens 9 "PERR APPROX" "X"
-    require_row_tokens 10 "PERR APPROX" "else"
-    require_row_tokens 11 "PERR APPROX" "Y"
-    require_row_tokens 13 "PERR APPROX" "if" "100" "≈" "120" "±" "5" "%" "then"
-    require_row_tokens 14 "PERR APPROX" "X"
-    require_row_tokens 15 "PERR APPROX" "else"
-    require_row_tokens 16 "PERR APPROX" "Y"
+    require_row_specs "PERR APPROX" \
+      "1|if|α|≈|β|±|ρ|%|then" \
+      "2|X" \
+      "3|else" \
+      "4|Y" \
+      "6|a|≈|b|±|p|%" \
+      "8|if|100|≈|102|±|5|%|then" \
+      "9|X" \
+      "10|else" \
+      "11|Y" \
+      "13|if|100|≈|120|±|5|%|then" \
+      "14|X" \
+      "15|else" \
+      "16|Y"
     emit_trace \
       "APPROX if alpha beta rho X Y" \
       "APPROX pred a b p" \
