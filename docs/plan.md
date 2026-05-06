@@ -193,6 +193,79 @@ Acceptance:
   predicate examples
 - `./scripts/test.sh` runs every demo acceptance fixture
 
+## Next Saga Proposal: Parser Clause Recognizers
+
+The source-backed parser at `scripts/parse-flt-demo.sh` is now
+structure-aware, but every demo case still enumerates its own rows and
+tokens. This saga replaces those per-demo row specs with a small set of
+reusable clause recognizers so multiple demos share the same matchers
+and future demos do not need new bespoke recognizers.
+
+### Target Recognizers
+
+Six clause shapes appear across the existing demos and are the first
+candidates for reusable recognizers:
+
+- mint anchor: a mint glyph followed by a name, in either the split
+  form (mint glyph and name in separate tokens) or the fused form
+  (mint glyph attached to the name). Used by typed-var, tuple-var,
+  plot-splicing, and Power.
+- typed name: a name and a type joined by a typed-colon, supporting
+  both the integer glyph form and the `Int` alias form. Used by
+  typed-var and the Power signature.
+- tuple declaration: a mint anchor followed by a mapping arrow and a
+  parenthesized tuple field list. Used by tuple-var and plot-splicing.
+- assignment row: a name followed by a left assignment arrow and a
+  comma-separated value list. Used by tuple-var and plot-splicing
+  initial values.
+- branch rail: vertical rail glyphs aligned in a column to indicate
+  the start, body, and end of a branched definition. Used by Power.
+- operator row: a one-or-two output target followed by a left
+  assignment arrow, two operands, and an operator glyph. Used by
+  tuple-operators.
+- call row: a verb name immediately followed by a parenthesized
+  argument list. Used by plot-splicing.
+
+### First Recognizer
+
+Implement the mint anchor recognizer first. It is the smallest clause
+reused across the most demos and gives every definition row a shared
+entry point that the later recognizers can build on.
+
+Acceptance for the first recognizer:
+
+- one helper takes a row argument and succeeds when that row starts a
+  mint, whether the mint glyph is a separate token from the following
+  name or fused into the same token as the name.
+- existing typed-var, tuple-var, plot-splicing, and Power parser cases
+  call this helper in place of their current per-demo mint-token
+  checks.
+- `./scripts/test.sh` continues to produce the same demo traces and
+  the same failure traces (`PERR VAR`, `PERR TVAR`, `PERR PLOT`,
+  `PERR POWER`) without modification to expected outputs.
+- new tests assert the recognizer matches both split and fused forms
+  on real fixtures and rejects rows that do not start with a mint
+  glyph.
+
+### Saga Sequencing
+
+Each subsequent recognizer follows the same pattern:
+
+1. Add the recognizer helper alongside the current per-demo specs.
+2. Replace the per-demo specs that match the recognizer shape, leaving
+   demo output and failure traces unchanged.
+3. Add tests that name the recognizer directly so future demos can
+   reuse it without re-reading every parser case.
+4. Keep at least one demo's per-demo spec until the saga completes as
+   a regression check against over-generalization.
+
+### Out Of Scope
+
+- No new demos.
+- No changes to runtime behavior or to `examples/*.flt` source.
+- No move from row-of-tokens to a tree intermediate representation.
+- No glyph or alias additions in the Forth lexer.
+
 ## Later Sagas
 
 ### 2D Parser Generalization

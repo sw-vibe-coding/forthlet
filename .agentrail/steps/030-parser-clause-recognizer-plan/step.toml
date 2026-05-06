@@ -1,6 +1,6 @@
 number = 30
 slug = "parser-clause-recognizer-plan"
-status = "pending"
+status = "in-progress"
 description = "Plan the first reusable parser clause recognizers. Acceptance: update docs/im..."
 role = "legacy"
 context_files = []
