@@ -438,6 +438,42 @@ check_typed_var_moved_int_alias_row() {
   rm -f "${temp}"
 }
 
+check_command "forthlet recognize mint-anchor power split row 3" \
+  "MINT-ANCHOR row 3" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" mint-anchor-row 3
+
+check_command "forthlet recognize mint-anchor typed-var split row 2" \
+  "MINT-ANCHOR row 2" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" mint-anchor-row 2
+
+check_command "forthlet recognize mint-anchor typed-var split row 3" \
+  "MINT-ANCHOR row 3" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" mint-anchor-row 3
+
+check_command "forthlet recognize mint-anchor tuple-var fused row 1" \
+  "MINT-ANCHOR row 1" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" mint-anchor-row 1
+
+check_command "forthlet recognize mint-anchor plot-splicing fused row 3" \
+  "MINT-ANCHOR row 3" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" mint-anchor-row 3
+
+check_command "forthlet recognize mint-anchor plot-splicing fused row 7" \
+  "MINT-ANCHOR row 7" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" mint-anchor-row 7
+
+check_command_failure "forthlet recognize mint-anchor power row 1 negative" \
+  "PERR MINT-ANCHOR" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" mint-anchor-row 1
+
+check_command_failure "forthlet recognize mint-anchor tuple-var row 2 negative" \
+  "PERR MINT-ANCHOR" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" mint-anchor-row 2
+
+check_command_failure "forthlet recognize mint-anchor plot-splicing row 1 negative" \
+  "PERR MINT-ANCHOR" \
+  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" mint-anchor-row 1
+
 check_command "forthlet flt power 2 8" \
   "256" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 8)"

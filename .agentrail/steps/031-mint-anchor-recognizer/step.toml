@@ -1,0 +1,8 @@
+number = 31
+slug = "mint-anchor-recognizer"
+status = "in-progress"
+description = "Implement the first reusable parser clause recognizer: a mint anchor row help..."
+role = "legacy"
+context_files = []
+created_at = "2026-05-06T15:19:50"
+commits = []

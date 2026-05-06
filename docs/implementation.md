@@ -206,12 +206,24 @@ grammar parser. Important remaining limitations:
 - The source-backed parser emits traces; only the current Power path is
   lowered through `scripts/run-flt.sh` into executable Forth behavior.
 
-The next practical generalization is to replace per-demo row specs with
-small reusable clause recognizers: mint signatures, tuple declarations,
-assignment rows, branch rails, operator application rows, and call rows.
-After that, the parser can build a shared intermediate representation
-that the Forth registry, arity checker, and runtime demos consume instead
-of each demo maintaining a hand-shaped trace.
+The first reusable clause recognizer is the mint anchor row helper.
+`require_mint_anchor_row <row> <error>` succeeds when the leftmost token
+on the given row begins with the mint glyph, accepting both the split
+form (mint glyph and name in separate tokens, as in Power and typed-var)
+and the fused form (mint glyph attached to the name, as in tuple-var
+and plot-splicing). The `typed-var`, `tuple-var`, `plot-splicing`, and
+`power` parser cases call this helper instead of their previous
+per-demo mint-token checks. The recognizer can also be exercised
+directly through `parse-flt-demo.sh <source> mint-anchor-row <row>`,
+which prints `MINT-ANCHOR row <row>` on success and `PERR MINT-ANCHOR`
+on failure.
+
+The remaining practical generalizations are the other clause
+recognizers planned in `docs/plan.md`: typed names, tuple declarations,
+assignment rows, branch rails, operator application rows, and call
+rows. After those, the parser can build a shared intermediate
+representation that the Forth registry, arity checker, and runtime
+demos consume instead of each demo maintaining a hand-shaped trace.
 
 ### Forth Fixtures
 

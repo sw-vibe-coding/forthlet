@@ -95,6 +95,36 @@ require_row_specs() {
   done
 }
 
+has_mint_anchor_row() {
+  local row="$1"
+  printf '%s\n' "${spans}" | awk -v row="${row}" '
+    BEGIN { glyph = "▪" }
+    {
+      pos = $1
+      sub(/:.*/, "", pos)
+      $1 = ""
+      sub(/^ /, "")
+      if (pos == row && !seen) {
+        first = $0
+        seen = 1
+      }
+    }
+    END {
+      if (seen && index(first, glyph) == 1) exit 0
+      exit 1
+    }
+  '
+}
+
+require_mint_anchor_row() {
+  local row="$1"
+  local error="$2"
+  has_mint_anchor_row "${row}" || {
+    echo "${error}"
+    exit 1
+  }
+}
+
 has_token_at() {
   local row="$1"
   local column="$2"
@@ -140,7 +170,7 @@ case "${DEMO}" in
     require_token_at 2 41 "┊" "PERR POWER"
     require_token_at 2 43 "1" "PERR POWER"
     require_token_at 2 45 "⟶" "PERR POWER"
-    require_token_at 3 6 "▪" "PERR POWER"
+    require_mint_anchor_row 3 "PERR POWER"
     require_token_at 3 8 "Power" "PERR POWER"
     require_token_at 3 14 "⎛nːℤ" "PERR POWER"
     require_token_at 3 20 "eːℤ⎠" "PERR POWER"
@@ -166,16 +196,19 @@ case "${DEMO}" in
       "BRANCH multiply n *"
     ;;
   typed-var)
+    require_mint_anchor_row 2 "PERR VAR"
+    require_mint_anchor_row 3 "PERR VAR"
     require_row_specs "PERR VAR" \
-      "2|▪|varːℤ" \
-      "3|▪|varːInt"
+      "2|varːℤ" \
+      "3|varːInt"
     emit_trace \
       "REG var VAR 0 1 TYPE Z HOST CELL" \
       "REG var VAR 0 1 TYPE Z HOST CELL"
     ;;
   tuple-var)
+    require_mint_anchor_row 1 "PERR TVAR"
     require_row_specs "PERR TVAR" \
-      "1|▪coord₂|───‣|⎛x|y⎠" \
+      "1|───‣|⎛x|y⎠" \
       "2|coord₂|⟵|3|,|9" \
       "3|a|,|b|⟵|coord₂"
     emit_trace \
@@ -197,12 +230,14 @@ case "${DEMO}" in
       "OP div2 2 2 integer fractional a b"
     ;;
   plot-splicing)
+    require_mint_anchor_row 3 "PERR PLOT"
+    require_mint_anchor_row 7 "PERR PLOT"
     require_row_specs "PERR PLOT" \
       "1|plot|⎛x|y|color|transparency⎠|───‣|⎛successˀ⎠" \
-      "3|▪coord₂|───‣|⎛x|y⎠" \
+      "3|───‣|⎛x|y⎠" \
       "4|coord₂|⟵|3|,|9" \
       "5|plot⎛coord₂|Red|50%⎠" \
-      "7|▪point₄|───‣|⎛x|y|color|transparency⎠" \
+      "7|───‣|⎛x|y|color|transparency⎠" \
       "8|point₄|⟵|3|,|9|,|Red|,|50%" \
       "9|plot⎛point₄⎠"
     emit_trace \
@@ -250,6 +285,15 @@ case "${DEMO}" in
       "APPROX pred a b p" \
       "APPROX branch true 100 102 5 X" \
       "APPROX branch false 100 120 5 Y"
+    ;;
+  mint-anchor-row)
+    ROW="${3:-}"
+    if [ -z "${ROW}" ]; then
+      echo "error: missing row argument for mint-anchor-row" >&2
+      exit 1
+    fi
+    require_mint_anchor_row "${ROW}" "PERR MINT-ANCHOR"
+    emit_trace "MINT-ANCHOR row ${ROW}"
     ;;
   *)
     echo "error: unsupported .flt parse demo: ${DEMO}" >&2

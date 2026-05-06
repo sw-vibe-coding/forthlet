@@ -1,8 +1,9 @@
 number = 30
 slug = "parser-clause-recognizer-plan"
-status = "in-progress"
+status = "completed"
 description = "Plan the first reusable parser clause recognizers. Acceptance: update docs/im..."
 role = "legacy"
 context_files = []
 created_at = "2026-05-04T11:50:59"
-commits = []
+completed_at = "2026-05-06T15:19:50"
+commits = ["f3673a0a56f8d099f72e2349f5ae57f7103cf3c7"]
