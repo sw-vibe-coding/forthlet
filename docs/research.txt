@@ -1,8 +1,8 @@
 read all docs. 
 
-Look at ~/github/sw-embed/sw-cor24-tuplet and ~/github/vibe-coding/{DiscoveryOne,tuplet-rsi} to understand what Tuplet is, a new programminging language with a mint operator/glyph that lets a user extend a minimal language, like forth or lisp but with a 2D syntax instead of single lines of code.
+Look at ~/github/sw-vibe-coding/tuplet and ~/github/vibe-coding/{DiscoveryOne,tuplet-rsi} to understand what Tuplet is, a new programminging language with a mint operator/glyph that lets a user extend a minimal language, like forth or lisp but with a 2D syntax instead of single lines of code.
 
-This is a new/different implementation that is to strictly use Forth (../sw-cor24-forth) only for implementation (no C, OCaml, Pascal, Python, Rust, etc.)
+This is a new/different implementation that is to strictly use Forth (../../sw-embed/sw-cor24-forth) only for implementation (no C, OCaml, Pascal, Python, Rust, etc.)
 
 The forth app should be able to run standalone as a Tuple REPL.
 
