@@ -1,0 +1,1 @@
+Implemented forthlet-vm: token-threaded VM with in-memory stacks, 61 forth-in-forth-compatible primitives (NUMBER/. reuse reva-words-text), Rust-built kernel with hand-assembled INTERPRET/QUIT, fault recovery, step budget and blocking input; CLI runs files/-e/stdin with --max-steps. 31 VM + 7 CLI tests, clippy clean, ~170M steps/s.
