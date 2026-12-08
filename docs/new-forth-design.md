@@ -1,0 +1,251 @@
+# New Forth for Forthlet — design
+
+Status: design (saga `forth-first-reva`, step 1). No code yet.
+Working name: TBD (see §12).
+
+## 1. Goal and constraints
+
+Forthlet gets its own Forth, kept in this repository under `forth/`:
+
+- a **COR24-inspired** threaded-code VM,
+- written in **Rust for now**,
+- whose **primitives reuse reva-fork's Rust word code**,
+- with the compiler, control structures and outer interpreter written
+  **in Forth**, taken from sw-cor24-forth's Forth-in-Forth layers,
+- built so it can later be **self-hosting** (bootstrapped), and so that
+  Forthlet can later be written in Forthlet.
+
+It does not need Reva compatibility, and it does not emulate 32-bit x86
+or Windows.
+
+Source repositories (commits at the time of writing):
+
+| Repo | Path | Commit |
+|---|---|---|
+| reva-fork | `~/github/softwarewrighter/reva-fork` | `0cb2612` |
+| sw-cor24-forth | `~/github/sw-embed/sw-cor24-forth` | `0f89bc3` |
+| sw-cor24-isa | `~/github/sw-embed/sw-cor24-isa` | (machine model reference only) |
+
+## 2. What each source gives us
+
+**reva-fork** is a Rust host for Reva. Its core is *vx86*: an IA-32
+interpreter (`components/x86*`) running Reva's compiled x86 code, plus
+*gates*: Rust implementations of the routines that used to be
+`newcore.asm`, at fixed addresses (`components/core*`, `components/words*`).
+Around it are good hosts: CLI with line editing, web/WASM, an in-memory
+and real filesystem, saved images, and diagnostics with FILE:LINE.
+
+**sw-cor24-forth** shows how to make Forth mostly out of Forth:
+
+- `forth-in-forth/kernel.s`: about 51 asm primitives (stack, memory,
+  arithmetic, `WORD`, `FIND`, `CREATE`, `INTERPRET`, `QUIT`, `(DO)`, ...)
+  plus `forth-in-forth/core/{minimal,lowlevel,midlevel,highlevel}.fth`.
+- `forth-from-forth/`: an even smaller primitive set (33 `PRIM:` lines in
+  `core/prims.fth`; `DUP`, `DROP`, `SWAP`, `AND`, `OR`, `-` are built from
+  `SP@`, `SP!`, `NAND`, `+` in `core/runtime.fth`), and a Forth
+  cross-compiler `compiler/xcomp.fth` (625 lines) that emits the kernel
+  as COR24 assembly. The kernel is regenerated from Forth source.
+
+## 3. VM shape ("COR24-inspired")
+
+COR24's Forth uses a fixed register allocation (from sw-cor24-forth
+`CLAUDE.md`): `r0` = W, `r1` = RSP, `r2` = IP, `sp` = DSP, `fp` = scratch.
+It is direct-threaded (DTC) with a far-CFA `DOCOL` template.
+
+The new VM keeps that model, as a Rust struct, not an ISA:
+
+| Register | Role |
+|---|---|
+| `ip` | next cell of threaded code |
+| `w` | current word's CFA |
+| `dsp` | data stack pointer, in VM memory, grows down |
+| `rsp` | return stack pointer, in VM memory, grows down |
+| `tos` | top of stack cached in a register (as reva caches it in `eax`) |
+
+- **Threading:** indirect or token threading over a flat byte memory. A
+  code field holds a primitive number (`< N_PRIMS`) or `DOCOL`/`DOVAR`/
+  `DOCON`/`DODOES`. The inner loop is one Rust `match`, which is fast
+  enough in WASM and keeps images position-independent and portable.
+- **Memory:** one `Vec<u8>`, byte addressed, as in reva-fork's `mem`.
+  Stacks live in memory so `SP@`/`SP!`/`RP@` work, which the
+  forth-from-forth layers depend on.
+- **Headers:** link, flags+length byte, name, CFA. This is the layout the
+  sw-cor24-forth layers assume (`LATEST @ 3 + DUP C@ 64 OR`), with the
+  link at cell size.
+- **No machine code anywhere.** `,DOCOL` writes a code-field value, not
+  instructions.
+
+### Cell size
+
+The COR24 layers hard-code 3-byte cells (`: DROP SP@ 3 + SP! ;`,
+`: SWAP >R DUP R> SP@ 6 + ! ;`). reva's gates use `u32`. Options:
+
+1. **32-bit cells** (recommended), and change the shared layers to use
+   `CELL` / `CELL+` / `CELLS` instead of `3` and `6`. On COR24, `CELL` is
+   3, so the same edited files run on both VMs. That edit is what makes
+   the COR24 retrofit cheap.
+2. 24-bit cells stored in 32 bits: the COR24 layers run unedited, but
+   arithmetic must wrap at 24 bits everywhere and reva's gates change.
+3. 64-bit cells: natural on hosts and good for large addresses, but it
+   costs more in WASM and moves further from COR24.
+
+## 4. Primitive set
+
+The VM implements the forth-from-forth set, plus the forth-in-forth
+words that are worth keeping native for speed or for host access.
+"reva-fork source" names the Rust code to reuse; *new* means no reva
+counterpart (because Reva compiled it as x86).
+
+| Primitive | Stack effect | reva-fork source / note |
+|---|---|---|
+| `EXIT` `LIT` `BRANCH` `0BRANCH` `EXECUTE` | threading | *new*: the inner interpreter (reva used x86 `call`/`ret`/`jz`) |
+| `@` `!` `C@` `C!` | memory | `reva-core` `mem` (`write_u32`, reads) |
+| `+` `NAND` `<` | arithmetic | *new*: trivial; reva had them as `inline{}` x86 bytes |
+| `*` `/MOD` | arithmetic | *new* (x86 bytes in reva), kept native for speed |
+| `SP@` `SP!` `RP@` `>R` `R>` | stacks | `reva-core` `cells.rs` (`upsh`, `upop`, `rpush`, `rpop`), `stack.rs` |
+| `,` `C,` `ALLOT` `HERE` `LATEST` `STATE` `BASE` | dictionary | `reva-words-code` (`space.rs`, `emit.rs`), `reva-core` `vars.rs` |
+| `CREATE` `,DOCOL` `]` `IMMEDIATE` | definitions | `reva-words-code` `header.rs`, `semi.rs`, with a new header layout |
+| `FIND` | lookup | `reva-words-dict` / `reva-core-inspect` `words.rs`, adapted to the new header |
+| `WORD` `NUMBER` | parsing | `reva-words-scan` (`parse.rs`), `reva-words-text` (`number.rs`, `digits.rs`) |
+| `EMIT` `KEY` `TYPE` | I/O | `reva-words-os` and the `Host` trait (`host`, `host-base`) |
+| `MOVE` `FILL` `COMPARE` | memory/strings | `reva-words-memory` `memory.rs`, `reva-words-text` `compare.rs` |
+| file words (`OPEN-FILE`, `READ-FILE`, `INCLUDED`, ...) | files | `reva-words-os`, `reva-vm` `fileio`, `vfs` |
+| `ALLOCATE` `FREE` `RESIZE` | heap | `reva-words-calls` `heap.rs`, `reva-vm` `heap` |
+| `(DO)` `(?DO)` `I` `UNLOOP` | loops | *new*: native for speed (forth-in-forth keeps them in asm) |
+| `BYE`, step limit, `SAVE-IMAGE` | system | `reva-words-system`, `reva-vm` `image` |
+| UTF-8 helpers (`UTF8@`, `UTF8-LEN`) | text | *new*: for Tuplet glyphs |
+
+**How reva's word code is detached from x86.** Each reva word is a gate:
+`fn(m: &mut Machine, Gate, &mut dyn Host) -> Result<Next, Fault>` (see
+`components/words-dict/crates/reva-words-memory/src/memory.rs`). The
+bodies touch the CPU only through a small API: `upop`, `upsh`, `eax`
+(TOS), `nos`, `rpush`, `rpop`, `here`, `m.mem.*`, and in a few places the
+`ESI` register directly. Plan: define a `Vm` trait with that API, implement
+it on the new VM, and port gate bodies by replacing `Machine` with the
+trait and removing direct register access. `reva_macros::words!` tables
+become the primitive-number table.
+
+## 5. What goes in `forth/`
+
+Copied from reva-fork (then trimmed and renamed):
+
+| Keep | reva-fork component | Why |
+|---|---|---|
+| yes | `host`, `host-base` | `Host` trait, terminal and embedded hosts |
+| yes | `cli`, `cli-host`, `cli-edit` | the command-line program and line editor |
+| yes | `web` | WASM host and the browser page |
+| yes | `vfs` | MemFs/StdFs, embedded library files |
+| yes | `words-base`, `words-dict`, `words-os`, `macros` | gate bodies to port (§4) |
+| parts | `core`, `core-parts`, `core-run`, `vm` | memory, heap, faults, image, diagnostics; not the dispatcher |
+| no | `x86`, `x86-alu`, `x86-decode`, `x86-exec`, `x86-types` | IA-32 emulation |
+| no | `iup`, `cd`, `canvas`, `ui*`, `desktop`, `sqlite`, `vlib` | not needed now |
+| no | `words-interp`, `serve` | Reva's interpreter is replaced by Forth; serving comes back with the web step if needed |
+| no | `src/reva.f`, `lib/`, `legacy/` | Reva's Forth system; not compatible |
+
+Copied from sw-cor24-forth (as Forth source):
+
+- `forth-from-forth/core/{runtime,minimal,lowlevel,midlevel,highlevel}.fth`
+  → `forth/lib/core/`, with `CELL` edits (§3).
+- `forth-from-forth/compiler/xcomp.fth` → `forth/lib/xcomp.fth`,
+  retargeted (§6).
+- `forth-in-forth/core/*.fth` as a reference for anything the
+  forth-from-forth layers moved into primitives.
+
+Each copy is recorded in `forth/PROVENANCE.md` with repo and commit.
+Licensing: reva-fork's `components/` are MIT (Copyright (c) 2026 Michael
+A. Wright), so they can be copied with notices kept. Reva's own
+`src/`/`lib/` are public domain but aren't used.
+
+Layout:
+
+```
+forth/            Cargo workspace for the new Forth
+  crates/vm       VM, primitives, image
+  crates/host*    hosts (from reva-fork)
+  crates/cli      the command
+  crates/web      WASM build
+  lib/core/*.fth  Forth-in-Forth layers
+  lib/xcomp.fth   image builder
+  PROVENANCE.md
+forthlet.fth, src/  Forthlet (Forth), unchanged location
+host/new.fth        Forthlet's portability layer for this Forth
+host/cor24.fth      ... and for sw-cor24-forth
+```
+
+## 6. Boot and the boot image
+
+Stage A (step 4): the Rust VM starts with primitives only, and the CLI
+feeds `lib/core/*.fth` as source, in order. This needs an outer
+interpreter before the Forth one exists, so for stage A, `INTERPRET` and
+`QUIT` are primitives (as in forth-in-forth `kernel.s`).
+
+Stage B (step 5): `xcomp.fth` runs on the stage-A Forth and writes a
+**boot image** (bytes of the dictionary plus a start CFA), the same way
+forth-from-forth writes `kernel.s`. Its emit words (`EMIT-WORD-LITERAL`,
+`EMIT-LABEL-DEF`, `XC-MAKE-LABEL`, ...) are replaced by words that
+write cells into a target buffer. `PRIM:` lines map names to primitive
+numbers instead of asm labels. The Rust VM loads the image; `INTERPRET`
+and `QUIT` are then Forth, and the stage-A versions can go.
+
+The image is checked in and also rebuildable (as forth-from-forth commits
+`kernel.s`).
+
+## 7. Path to self-hosting
+
+1. **Now:** Rust VM with primitives; everything else Forth; image built
+   by Forth.
+2. **Fewer primitives:** move primitives into Forth wherever speed allows
+   (the forth-from-forth set is the floor).
+3. **VM described in Forth:** the primitive set and inner interpreter are
+   written as Forth (or as a small VM description), from which Rust,
+   COR24 assembly, or WASM is generated, so the Rust becomes generated
+   output, not the source of truth.
+4. **Forthlet in Forthlet:** with inline Forth (`gen`), the Forthlet
+   compiler moves from Forth into `.flt` source. Step 17 writes this
+   roadmap in detail.
+
+## 8. UTF-8
+
+Tuplet source is glyph-heavy (`▪ ⎛ ⎠ ───‣ ⟵ ⟶ ❪ ❫ ╭ ┊ ╰ ℤ`). Memory is
+bytes; `C@` stays a byte. Add `UTF8@ ( a -- a' cp )` and
+`UTF8-LEN ( c -- n )` primitives, and treat column positions as code
+points (not bytes) for 2D layout. Host I/O is bytes in and out.
+
+## 9. Diagnostics and determinism
+
+Keep from reva-fork: FILE:LINE in errors, the stack shown on error, the
+caller chain, and a step limit (`--max-steps`) so test runs give the same
+result on every machine. Forthlet's fixture tests use the step limit.
+
+## 10. Testing
+
+- Rust unit tests per primitive.
+- Forth fixture tests (input → expected output) per layer, run through
+  the CLI.
+- Image round trip: the image built by `xcomp.fth` passes the same
+  fixture suite as stage A.
+- Forthlet's `scripts/test.sh` runs on this Forth from step 6.
+
+## 11. Risks
+
+- reva gate bodies that depend on x86 details (direct `ESI` use, the x86
+  return convention `Next::Ret`) need more than a rename.
+- The COR24 layers assume COR24 specifics beyond cell size: the 6-byte
+  far-CFA `DOCOL` template and UART `EOL-FLAG`/`WORD-BUFFER` conventions.
+- Stage A needs a native `INTERPRET`, which is thrown away later.
+
+## 12. Open decisions for the user
+
+1. **Cell size:** 32-bit (recommended), 24-in-32, or 64-bit.
+2. **Threading:** token/indirect threading with a Rust `match`
+   (recommended), or direct threading with function pointers.
+3. **Case:** case-sensitive with upper-case core words, like
+   sw-cor24-forth (recommended, matches Forthlet's source), or
+   case-insensitive.
+4. **Name.** Proposals:
+   - **Tupforth**: the Forth under Tuplet/Forthlet.
+   - **Corva**: COR24 shape and reva parts.
+   - **Glyph Forth** (`gforth` is taken, so the command would be
+     `glyf`): a Forth that reads UTF-8 glyph source natively.
+5. **Copy method:** plain copy with `PROVENANCE.md` (recommended; no Reva
+   history needed) or `git subtree` to keep reva-fork history.
