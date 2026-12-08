@@ -18,7 +18,7 @@ rails run down the side of the definition. Here is the whole of
 ```
                                         ╭
                                         ┊ 1 ⟶
-     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵  loop e times     iff e is positive
+     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵   ┊ loop e times     iff e is positive
                                         ┊    n ❪×❫⟶
                                         ╰
 ```
@@ -74,7 +74,7 @@ is `Power` again, with its multiply step written in Forth instead of
 ```
                                         ╭
                                         ┊ 1 ⟶
-     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵  loop e times     iff e is positive
+     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵   ┊ loop e times     iff e is positive
                                         ┊    forth ⟦ {n} * ⟧
                                         ╰
 ```

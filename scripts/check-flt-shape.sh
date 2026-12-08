@@ -32,7 +32,7 @@ case "${DEMO}" in
     require "╭"
     require "┊ 1 ⟶"
     require "▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵"
-    require "loop e times"
+    require "⟵   ┊ loop e times"
     require "iff e is positive"
     require "┊    n ❪×❫⟶"
     require "╰"
