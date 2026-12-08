@@ -1,0 +1,1 @@
+User request: in Power, put a vertical rail before 'loop' on the mint row so it lines up with the rails above and below, and 'loop' lines up with the '1'.
