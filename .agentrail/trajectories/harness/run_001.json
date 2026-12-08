@@ -1,0 +1,11 @@
+{
+  "task_type": "harness",
+  "state": {
+    "number": 1,
+    "step": "reva-host-harness"
+  },
+  "action": "Read reva-fork design and word crates, sw-cor24-forth kernel.s/prims.fth/runtime.fth/xcomp.fth, cor24-isa registers; wrote design doc",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-08T08:51:02"
+}

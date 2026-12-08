@@ -1,9 +1,10 @@
 number = 1
 slug = "reva-host-harness"
-status = "in-progress"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Design the new Forth (design only, no co..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:33"
+completed_at = "2026-12-08T08:51:02"
 task_type = "harness"
-commits = []
+commits = ["16859a95e6955620588b83521b478ec1d784d475"]

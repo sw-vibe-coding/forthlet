@@ -1,0 +1,1 @@
+Wrote docs/new-forth-design.md: COR24-inspired Rust VM whose primitives port reva-fork gate bodies through a Vm trait, sw-cor24-forth forth-from-forth layers and a retargeted xcomp.fth for the boot image, component keep/drop table, self-hosting path, and open decisions (cell size, threading, case, name, copy method).
