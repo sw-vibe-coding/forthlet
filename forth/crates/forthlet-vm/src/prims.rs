@@ -85,6 +85,7 @@ prims! {
     Type = "TYPE";
     Dot = ".";
     Bye = "BYE";
+    Include = "INCLUDE";
     Token = "(TOKEN)";
     More = "(MORE?)";
     OkPrompt = "(OK)";
@@ -414,6 +415,20 @@ impl Vm {
                 self.dot(n)?;
             }
             Bye => return Err(Trap::Halt),
+            Include => {
+                let a = self.word()?;
+                let name = String::from_utf8_lossy(&self.counted(a)?).into_owned();
+                if name.is_empty() {
+                    return Err(Fault::MissingName.into());
+                }
+                match (self.include)(&name) {
+                    Some(mut text) => {
+                        text.push(b'\n');
+                        self.push_front_input(&text);
+                    }
+                    None => return Err(Fault::NoFile(name).into()),
+                }
+            }
             Token => return self.interpret_token(),
             More => self.push_flag(self.more)?,
             OkPrompt => {

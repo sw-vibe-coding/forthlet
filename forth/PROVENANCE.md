@@ -68,6 +68,28 @@ instruction bytes.
 
 ## sw-cor24-forth
 
-Not copied yet. Steps 4-5 will copy `forth-from-forth/core/*.fth` and
-`forth-from-forth/compiler/xcomp.fth` from
-https://github.com/sw-embed/sw-cor24-forth and record the commit here.
+- Repository: https://github.com/sw-embed/sw-cor24-forth
+  (local: `~/github/sw-embed/sw-cor24-forth`)
+- Commit: `0f89bc3` (HEAD at copy time); the copied files last changed in
+  `d6f66b795dc92a486133bf90e74e87873573db91` (2026-04-26).
+- Licence: MIT, Copyright (c) 2026 Michael A Wright.
+
+### Forth layers (`lib/core/`, step 4)
+
+Copied from `forth-in-forth/core/`, the layers that run on a
+primitive kernel like Forthlet's (forth-from-forth's layers are written
+for its cross-compiler and come in step 5). Every edit is marked
+`Forthlet:` in a comment or uses `CELL`:
+
+| File | Changes |
+|---|---|
+| minimal.fth | none |
+| lowlevel.fth | `PICK`, `RECURSE`, `J`, `VARIABLE` use `CELL`/`CELLS` instead of 3-byte offsets; `0<` is `0 <` instead of testing the 24-bit sign bit |
+| midlevel.fth | `.` takes digits from the non-positive value, so the most negative number prints |
+| highlevel.fth | `DEPTH` uses `S0` and `CELL`; `.S`, `WORDS`, `>NAME`, `SEE-CFA`, `DUMP-ALL` use `CELL` header offsets; new `COLON?` replaces the COR24 opcode test in `DUMP-ALL`; `VER` moved to strings.fth |
+
+New Forthlet files: `lib/host.fth` (`CELL`, `CELLS`, `CELL+`, `S0`: what
+a host differs in), `lib/core/strings.fth` (`S"`, `."`, `.(`, `VER`),
+and `lib/boot.fth` (load order).
+
+Still to copy (step 5): `forth-from-forth/compiler/xcomp.fth`.

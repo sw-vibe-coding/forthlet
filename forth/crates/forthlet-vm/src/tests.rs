@@ -300,3 +300,20 @@ fn fault_without_kernel_is_returned() {
     vm.store(DICT_START, Prim::Drop.token()).unwrap();
     assert_eq!(vm.call(DICT_START), Err(Fault::StackUnderflow));
 }
+
+#[test]
+fn include_reads_before_the_rest_of_the_line() {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().unwrap();
+    vm.include = |name| (name == "two.fth").then(|| b"2".to_vec());
+    vm.feed(b"1 INCLUDE two.fth 3");
+    vm.close_input();
+    assert_eq!(vm.run(10_000), Status::Halted);
+    assert_eq!(vm.stack(), vec![1, 2, 3]);
+}
+
+#[test]
+fn include_of_a_missing_file_reports() {
+    let (o, _) = forth("INCLUDE nowhere.fth");
+    assert_eq!(o, "INCLUDE: cannot open nowhere.fth\n");
+}

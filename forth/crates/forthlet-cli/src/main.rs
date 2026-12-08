@@ -14,6 +14,7 @@ use reva_version::version;
 const USAGE: &str = "usage: forthlet [options] [file ...]
 
   -e, --eval TEXT    evaluate TEXT after the files (repeatable)
+      --bare         skip lib/boot.fth: primitives only
       --max-steps N  stop after N VM steps (0: no limit)
   -V, --version      print the version and exit
   -h, --help         print this help and exit";
@@ -23,6 +24,7 @@ struct Args {
     files: Vec<String>,
     evals: Vec<String>,
     max_steps: u64,
+    bare: bool,
 }
 
 fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
@@ -39,6 +41,7 @@ fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
                 }
                 return Ok(None);
             }
+            "--bare" => a.bare = true,
             "-e" | "--eval" => a.evals.push(it.next().ok_or("-e needs TEXT")?),
             "--max-steps" => {
                 let n = it.next().ok_or("--max-steps needs N")?;
@@ -77,6 +80,10 @@ fn main() -> ExitCode {
     if let Err(f) = vm.boot() {
         eprintln!("forthlet: boot failed: {f}");
         return ExitCode::from(1);
+    }
+    vm.include = resolve;
+    if !args.bare {
+        vm.feed(b"INCLUDE boot.fth\n");
     }
     for f in &args.files {
         match std::fs::read(f) {
@@ -133,4 +140,13 @@ fn main() -> ExitCode {
             }
         }
     }
+}
+
+/// `INCLUDE`'s files: the embedded `forth/lib/` tree first, then the
+/// file system.
+fn resolve(name: &str) -> Option<Vec<u8>> {
+    let embedded_path = format!("{}/{name}", embedded::LIB_ROOT);
+    embedded::lib_file(&embedded_path)
+        .map(<[u8]>::to_vec)
+        .or_else(|| std::fs::read(name).ok())
 }

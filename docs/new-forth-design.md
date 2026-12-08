@@ -265,3 +265,20 @@ without hurting speed.
   stacks and `STATE`, drop the rest of the line, and restart `QUIT`.
 - About 170 million primitive steps per second in a release build
   (10 million iterations of a `BEGIN ... UNTIL` loop take 0.41 s).
+
+## 14. As built (step 4)
+
+- Stage A loads sw-cor24-forth's **forth-in-forth** layers, not the
+  forth-from-forth ones: they are written to run interactively on a
+  primitive kernel like this one. forth-from-forth's layers belong with
+  its cross-compiler (step 5).
+- `lib/boot.fth` loads `core/minimal.fth`, `host.fth`,
+  `core/lowlevel.fth`, `core/midlevel.fth`, `core/highlevel.fth` and
+  `core/strings.fth` with a new `INCLUDE` primitive. The host supplies
+  file text (the CLI: embedded `forth/lib/` first, then the file
+  system), and `INCLUDE` puts it in front of the remaining input.
+- Cell-size knowledge lives in `host.fth` (`CELL`, `CELLS`, `CELL+`,
+  `S0`); the same layer files would run on COR24 with a host file that
+  sets `CELL` to 3.
+- `forthlet --bare` skips the layers. Fixture tests:
+  `forth/tests/fixtures/*.fth` with expected `*.out`.

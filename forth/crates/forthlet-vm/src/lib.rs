@@ -84,6 +84,8 @@ pub enum Fault {
     MissingName,
     /// `[']` named a word that does not exist.
     Undefined(String),
+    /// `INCLUDE` could not find the file.
+    NoFile(String),
 }
 
 impl fmt::Display for Fault {
@@ -100,6 +102,7 @@ impl fmt::Display for Fault {
             }
             Fault::MissingName => write!(f, "missing name"),
             Fault::Undefined(w) => write!(f, "{w} ?"),
+            Fault::NoFile(n) => write!(f, "INCLUDE: cannot open {n}"),
         }
     }
 }
@@ -152,6 +155,8 @@ pub struct Vm {
     more: bool,
     /// Where `QUIT` restarts after a fault, once a kernel is built.
     quit_body: Option<u32>,
+    /// How `INCLUDE` finds a file's text (set by the host).
+    pub include: fn(&str) -> Option<Vec<u8>>,
     /// Execution tokens the compiler needs.
     pub(crate) xt_lit: u32,
     pub(crate) xt_exit: u32,
@@ -185,6 +190,7 @@ impl Vm {
             eol: false,
             more: false,
             quit_body: None,
+            include: |_| None,
             xt_lit: 0,
             xt_exit: 0,
         };
@@ -363,6 +369,13 @@ impl Vm {
             Some(b) => Ok(b),
             None if self.input_closed => Err(Trap::Halt),
             None => Err(Trap::Block),
+        }
+    }
+
+    /// Put `text` in front of the remaining input, so it is read next.
+    pub fn push_front_input(&mut self, text: &[u8]) {
+        for b in text.iter().rev() {
+            self.input.push_front(*b);
         }
     }
 
