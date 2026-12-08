@@ -1,6 +1,6 @@
 number = 5
 slug = "boot-image-xcomp"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Follow docs/new-forth-design.md. Retarge..."
 role = "production"
 context_files = []
