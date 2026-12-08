@@ -15,13 +15,12 @@ row, its signature maps an input tuple to an output tuple, and branch
 rails run down the side of the definition. Here is the whole of
 `Power`:
 
-```
-                                        ╭
-                                        ┊ 1 ⟶
-     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵   ┊ loop e times     iff e is positive
-                                        ┊    n ❪×❫⟶
-                                        ╰
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/power-dark.svg">
+  <img src="images/power-light.svg" alt="The Power definition in 2D Tuplet source: the anchor row mints Power with signature n of type integer, e of type integer, mapping to p of type integer; a vertical rail on the right holds the branches 1, loop e times iff e is positive, and n multiply">
+</picture>
+
+(Drawn in [JuliaMono](https://juliamono.netlify.app/) so the columns line up; the text is [`examples/power.flt`](examples/power.flt).)
 
 The mapping `⎛nːℤ eːℤ⎠ ───‣ ⎛pːℤ⎠` is also a Forth stack effect,
 `( n e -- p )`. That correspondence is the core idea behind Forthlet:
@@ -71,13 +70,10 @@ Inline Forth also works in the middle of an ordinary Tuplet body. Here
 is `Power` again, with its multiply step written in Forth instead of
 `n ❪×❫⟶`:
 
-```
-                                        ╭
-                                        ┊ 1 ⟶
-     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵   ┊ loop e times     iff e is positive
-                                        ┊    forth ⟦ {n} * ⟧
-                                        ╰
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/power-inline-forth-dark.svg">
+  <img src="images/power-inline-forth-light.svg" alt="The Power definition again, with the multiply branch written as inline Forth: forth, then in white square brackets, the slot n and a Forth multiply">
+</picture>
 
 A primitive bridge, as the language reference writes it today
 (`prim/forth "RMUL"`), becomes the one-word case of the same feature.
