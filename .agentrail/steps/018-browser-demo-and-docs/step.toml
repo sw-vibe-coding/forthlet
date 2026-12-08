@@ -1,7 +1,7 @@
 number = 18
 slug = "browser-demo-and-docs"
 status = "pending"
-description = "Read docs/forth-first-plan.md first. Add a reva-fork browser demo link (reva ..."
+description = "Read docs/forth-first-plan.md first. Build the GitHub Pages live demo and ref..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:34"
