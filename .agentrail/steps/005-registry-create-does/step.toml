@@ -1,0 +1,9 @@
+number = 5
+slug = "registry-create-does"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Replace printed registry traces with a r..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:28:33"
+task_type = "registry"
+commits = []

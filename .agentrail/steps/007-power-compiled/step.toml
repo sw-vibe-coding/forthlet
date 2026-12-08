@@ -1,0 +1,9 @@
+number = 7
+slug = "power-compiled"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Compile the Power body (seed, iff precon..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:28:33"
+task_type = "runtime"
+commits = []

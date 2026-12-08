@@ -1,0 +1,1 @@
+Support enough general source handling, registry data, tuple shape checking, and demo fixtures to show Tuplet concepts beyond Power while staying inside a small Forth implementation. Work incrementally from source fixtures and shape checks toward lexer/parser/checker/runtime support.

@@ -1,0 +1,1 @@
+Read docs/forth-first-plan.md first. Lexer writes token records (kind, start, len, row, col) into a memory buffer instead of printing. Add .TOKENS to print the buffer in the current trace format. Track row and column so 2D layout is available. Acceptance: lexer fixtures pass through .TOKENS; a new fixture checks row/col for examples/power.flt.

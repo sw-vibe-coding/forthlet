@@ -1,0 +1,9 @@
+number = 1
+slug = "reva-host-harness"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Make reva-fork the default host. Add hos..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:28:33"
+task_type = "harness"
+commits = []

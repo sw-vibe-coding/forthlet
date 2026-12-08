@@ -1,0 +1,9 @@
+number = 8
+slug = "inline-forth-design"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Design inline Forth for Tuplet (see the ..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:28:34"
+task_type = "design"
+commits = []

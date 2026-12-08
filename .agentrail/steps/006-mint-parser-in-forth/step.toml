@@ -1,0 +1,9 @@
+number = 6
+slug = "mint-parser-in-forth"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Parse mint signatures (scalar var, tuple..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:28:33"
+task_type = "parser"
+commits = []

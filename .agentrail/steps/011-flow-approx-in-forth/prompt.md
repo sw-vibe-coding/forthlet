@@ -1,0 +1,1 @@
+Read docs/forth-first-plan.md first. Bring flow-notation and approx-predicate demos into the Forth parser/runtime (FCHK, APPCHK, APPIF currently print fixed answers). Approx must actually compute. Then delete parse-flt-demo.sh paths that Forth now covers. Acceptance: demo.sh runs every example through Forth only.

@@ -1,0 +1,1 @@
+Superseded by forth-first-reva saga: move host to reva-fork, move parsing from shell into Forth, add inline Forth. Last COR24 state tagged cor24-v0.1. Step 032 (typed-name recognizer, shell-based) dropped.

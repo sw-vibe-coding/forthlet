@@ -1,0 +1,1 @@
+Read docs/forth-first-plan.md first. Add a reva-fork browser demo link (reva web ?eval= or a packaged page) that runs Forthlet on examples, update README, status.md, plan.md and the parity table to describe what really runs where. Prepare a short talk outline for a Forth SIG meetup in docs/. Note the COR24 retrofit as the next saga.

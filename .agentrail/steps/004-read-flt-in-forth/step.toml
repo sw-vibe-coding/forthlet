@@ -1,0 +1,9 @@
+number = 4
+slug = "read-flt-in-forth"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Load .flt files from disk in Forth (reva..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:28:33"
+task_type = "lexer"
+commits = []

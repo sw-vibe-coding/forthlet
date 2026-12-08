@@ -1,0 +1,1 @@
+Read docs/forth-first-plan.md first. Move arity and call-site splicing checks (tuple-var, plot-splicing, tuple-operators) into Forth driven by registry shapes, replacing TCHK, PLOTCHK, AOK/AER canned text. Acceptance: existing checker fixtures pass from .flt input; diagnostics are built from data.

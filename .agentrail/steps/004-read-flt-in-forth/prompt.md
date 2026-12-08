@@ -1,0 +1,1 @@
+Read docs/forth-first-plan.md first. Load .flt files from disk in Forth (reva file words via host/reva.fth), lex UTF-8 glyphs directly, and replace scripts/token-spans.sh with a Forth word. Keep the shell script only as a thin wrapper. Acceptance: token span output for all 7 examples is produced by Forth and matches the previous shell output (or differences are documented).

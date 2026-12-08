@@ -1,0 +1,1 @@
+Read docs/forth-first-plan.md first. Replace printed registry traces with a real registry: minting creates a dictionary entry via create/does> holding kind, arity in/out, slot names and types, and an xt. Add .REGISTRY to print it. Remove the fixed-text registry words (RTD, RSTAR, RPOW, ...). Acceptance: registry fixtures produce the same lines, generated from data.
