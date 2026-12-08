@@ -1,7 +1,7 @@
 # New Forth for Forthlet — design
 
 Status: design (saga `forth-first-reva`, step 1). No code yet.
-Working name: TBD (see §12).
+Name: **Forthlet**, the same as this repository (decided 2026-12-08, §12).
 
 ## 1. Goal and constraints
 
@@ -80,7 +80,7 @@ The new VM keeps that model, as a Rust struct, not an ISA:
 The COR24 layers hard-code 3-byte cells (`: DROP SP@ 3 + SP! ;`,
 `: SWAP >R DUP R> SP@ 6 + ! ;`). reva's gates use `u32`. Options:
 
-1. **32-bit cells** (recommended), and change the shared layers to use
+1. **32-bit cells** (chosen, §12), and change the shared layers to use
    `CELL` / `CELL+` / `CELLS` instead of `3` and `6`. On COR24, `CELL` is
    3, so the same edited files run on both VMs. That edit is what makes
    the COR24 retrofit cheap.
@@ -234,18 +234,16 @@ result on every machine. Forthlet's fixture tests use the step limit.
   far-CFA `DOCOL` template and UART `EOL-FLAG`/`WORD-BUFFER` conventions.
 - Stage A needs a native `INTERPRET`, which is thrown away later.
 
-## 12. Open decisions for the user
+## 12. Decisions (2026-12-08)
 
-1. **Cell size:** 32-bit (recommended), 24-in-32, or 64-bit.
-2. **Threading:** token/indirect threading with a Rust `match`
-   (recommended), or direct threading with function pointers.
-3. **Case:** case-sensitive with upper-case core words, like
-   sw-cor24-forth (recommended, matches Forthlet's source), or
-   case-insensitive.
-4. **Name.** Proposals:
-   - **Tupforth**: the Forth under Tuplet/Forthlet.
-   - **Corva**: COR24 shape and reva parts.
-   - **Glyph Forth** (`gforth` is taken, so the command would be
-     `glyf`): a Forth that reads UTF-8 glyph source natively.
-5. **Copy method:** plain copy with `PROVENANCE.md` (recommended; no Reva
-   history needed) or `git subtree` to keep reva-fork history.
+| Question | Decision |
+|---|---|
+| Cell size | **32-bit.** The shared layers use `CELL` / `CELL+` / `CELLS` instead of `3` and `6`. |
+| Threading | **Token threading**, dispatched by a Rust `match`. |
+| Case | **Case-sensitive, upper-case core words**, as in sw-cor24-forth and Forthlet's existing source. |
+| Name | **Forthlet**, the same as this repository. The language (Tuplet) runs on the Forth called Forthlet, and both live here. |
+| Copy method | **Plain copy** with `forth/PROVENANCE.md` recording source repo and commit for every copied file group; no reva-fork history. |
+
+Still open (to decide during the steps that need them): the exact header
+layout, the boot image format, and which primitives can move to Forth
+without hurting speed.

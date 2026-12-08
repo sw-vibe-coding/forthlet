@@ -13,7 +13,7 @@ literal calls. This plan moves the language into Forth.
 
 Forthlet gets its own Forth, started from a copy of reva-fork
 (`~/github/softwarewrighter/reva-fork`) and kept in this repository
-under `forth/` (working name TBD). It does **not** need to be backward
+under `forth/`, and it is also named **Forthlet** (decided 2026-12-08). It does **not** need to be backward
 compatible with Reva and does **not** emulate 32-bit x86 or Windows.
 
 What that means:
