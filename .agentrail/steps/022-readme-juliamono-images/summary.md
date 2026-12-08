@@ -1,0 +1,1 @@
+Power blocks in README rendered as JuliaMono-outline SVGs (light/dark via picture) by scripts/render-flt-svg.py; regenerate with scripts/render-readme-images.sh.

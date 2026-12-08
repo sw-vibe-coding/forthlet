@@ -1,0 +1,9 @@
+number = 22
+slug = "readme-juliamono-images"
+status = "completed"
+description = "User request: the Power rail looked one column off on GitHub; show it in a mo..."
+role = "meta"
+context_files = []
+created_at = "2026-12-08T10:28:48"
+completed_at = "2026-12-08T10:28:48"
+commits = ["f0b7f5465dfdb4f44c6a8ba8094352fb25c085b5"]
