@@ -1,0 +1,11 @@
+{
+  "task_type": "import",
+  "state": {
+    "number": 2,
+    "step": "import-reva-hosts"
+  },
+  "action": "cp of crates, sed path rewrites, rewrote embedded build.rs/embedded.rs, new vm/cli crates with tests, cargo build/test/clippy/fmt",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-08T09:22:36"
+}
