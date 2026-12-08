@@ -1,0 +1,9 @@
+number = 17
+slug = "reva-bootstrap-investigation"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Investigation and roadmap only. Long-ter..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:33:02"
+task_type = "research"
+commits = []

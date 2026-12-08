@@ -1,4 +1,4 @@
-number = 4
+number = 9
 slug = "read-flt-in-forth"
 status = "pending"
 description = "Read docs/forth-first-plan.md first. Load .flt files from disk in Forth (reva..."

@@ -1,4 +1,4 @@
-number = 5
+number = 10
 slug = "registry-create-does"
 status = "pending"
 description = "Read docs/forth-first-plan.md first. Replace printed registry traces with a r..."

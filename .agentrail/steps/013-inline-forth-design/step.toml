@@ -1,4 +1,4 @@
-number = 8
+number = 13
 slug = "inline-forth-design"
 status = "pending"
 description = "Read docs/forth-first-plan.md first. Design inline Forth for Tuplet (see the ..."

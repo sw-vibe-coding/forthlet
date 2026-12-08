@@ -1,0 +1,9 @@
+number = 4
+slug = "forth-in-forth-layers"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Follow docs/new-forth-design.md. Bring t..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:42:29"
+task_type = "forth"
+commits = []

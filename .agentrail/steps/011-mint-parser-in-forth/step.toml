@@ -1,4 +1,4 @@
-number = 6
+number = 11
 slug = "mint-parser-in-forth"
 status = "pending"
 description = "Read docs/forth-first-plan.md first. Parse mint signatures (scalar var, tuple..."
