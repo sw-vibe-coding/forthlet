@@ -1,0 +1,9 @@
+number = 6
+slug = "rename-reva-crates"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Reva is only the starting point now: no ..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:42:29"
+task_type = "harness"
+commits = []
