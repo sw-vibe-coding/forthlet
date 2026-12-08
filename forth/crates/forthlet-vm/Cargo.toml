@@ -1,0 +1,11 @@
+[package]
+name = "forthlet-vm"
+description = "Forthlet's Forth VM: COR24-inspired, token-threaded, 32-bit cells (stub)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]

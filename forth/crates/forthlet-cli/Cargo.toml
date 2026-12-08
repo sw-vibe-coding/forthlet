@@ -1,0 +1,18 @@
+[package]
+name = "forthlet-cli"
+description = "The forthlet command: Forthlet's Forth from the terminal"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "forthlet"
+path = "src/main.rs"
+
+[dependencies]
+forthlet-vm = { path = "../forthlet-vm" }
+reva-version = { path = "../reva-version" }
+reva-embedded = { path = "../reva-embedded" }
