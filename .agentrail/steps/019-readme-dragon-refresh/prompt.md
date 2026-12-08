@@ -1,0 +1,1 @@
+User request: add the Forthlet Dragon logo to README.md and rewrite it with intro, project goals, build instructions, copyright and license, modelled on X_eTaL's README.

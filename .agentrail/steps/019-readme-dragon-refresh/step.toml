@@ -1,0 +1,8 @@
+number = 19
+slug = "readme-dragon-refresh"
+status = "pending"
+description = "User request: add the Forthlet Dragon logo to README.md and rewrite it with i..."
+role = "meta"
+context_files = []
+created_at = "2026-12-08T09:23:41"
+commits = ["b1cac7dd4091dc5635a77e4fd2ea570ca2ec5a90"]
