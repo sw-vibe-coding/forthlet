@@ -282,3 +282,38 @@ without hurting speed.
   sets `CELL` to 3.
 - `forthlet --bare` skips the layers. Fixture tests:
   `forth/tests/fixtures/*.fth` with expected `*.out`.
+
+## 15. As built (step 5)
+
+The kernel image is now built by Forth from Forth source.
+
+- **Image format** (`crates/forthlet-vm/src/image.rs`): `FLTIMG01`, then
+  origin (`DICT_START`), entry (QUIT's xt), here, latest (u32 LE), then
+  the dictionary bytes. `Vm::load_image` installs it and finds `LIT` and
+  `EXIT` by name; `Vm::save_image` and the `SAVE-IMAGE ( c-addr u -- )`
+  primitive write one from a running system.
+- **File words** (`files.rs`): `OPEN-FILE CREATE-FILE READ-FILE
+  WRITE-FILE CLOSE-FILE`, standard stack effects. The VM has no file
+  system: reads go through the host's `include` resolver, and closed
+  written files come back through `Vm::take_written_files`, so the same
+  VM runs in a browser.
+- **Support primitives:** `(PRIM) ( c-addr u -- token | -1 )` for
+  `PRIM:`, and `(UNDEFINED) ( c-addr -- )`, the "NAME ?" error raised by
+  the Forth `INTERPRET`. `(MORE?)` now reports whether `WORD`'s last
+  token was the end of the line, so `INTERPRET` needs no `(TOKEN)`.
+- **`lib/xcomp.fth`** runs on the stage-A kernel (the Rust-assembled one)
+  and compiles `lib/kernel.fth`: 68 `PRIM:` headers (all but `(TOKEN)` and
+  `(MORE?)`, which only stage A uses), plus `INTERPRET` and
+  `QUIT` in Forth. The image is 1142 dictionary bytes.
+- **`lib/kernel.img`** is checked in and embedded. `forthlet` boots it by
+  default; `--stage-a` boots the Rust kernel and `--image FILE` boots
+  another image.
+- **`scripts/build-kernel.sh`** rebuilds the image on stage A, then has
+  the new image rebuild itself, and fails unless both builds are
+  byte-identical (a fixpoint). `--check` only verifies that the
+  checked-in image is current. Tests check the same things, and run
+  every fixture on both kernels.
+
+Still Rust: the primitives and the stage-A kernel, which the bootstrap
+needs. A later step can retire stage A by building from the checked-in
+image only.

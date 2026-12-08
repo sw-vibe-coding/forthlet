@@ -15,6 +15,8 @@ const USAGE: &str = "usage: forthlet [options] [file ...]
 
   -e, --eval TEXT    evaluate TEXT after the files (repeatable)
       --bare         skip lib/boot.fth: primitives only
+      --image FILE   boot from a kernel image (default: the embedded lib/kernel.img)
+      --stage-a      boot the Rust-built kernel instead of an image
       --max-steps N  stop after N VM steps (0: no limit)
   -V, --version      print the version and exit
   -h, --help         print this help and exit";
@@ -25,6 +27,8 @@ struct Args {
     evals: Vec<String>,
     max_steps: u64,
     bare: bool,
+    image: Option<String>,
+    stage_a: bool,
 }
 
 fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
@@ -42,6 +46,8 @@ fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
                 return Ok(None);
             }
             "--bare" => a.bare = true,
+            "--stage-a" => a.stage_a = true,
+            "--image" => a.image = Some(it.next().ok_or("--image needs FILE")?),
             "-e" | "--eval" => a.evals.push(it.next().ok_or("-e needs TEXT")?),
             "--max-steps" => {
                 let n = it.next().ok_or("--max-steps needs N")?;
@@ -77,8 +83,8 @@ fn main() -> ExitCode {
         return ExitCode::from(1);
     }
     let mut vm = Vm::default();
-    if let Err(f) = vm.boot() {
-        eprintln!("forthlet: boot failed: {f}");
+    if let Err(e) = boot(&mut vm, &args) {
+        eprintln!("forthlet: boot failed: {e}");
         return ExitCode::from(1);
     }
     vm.include = resolve;
@@ -119,6 +125,11 @@ fn main() -> ExitCode {
         let status = vm.run(budget);
         used += vm.steps - before;
         let _ = stdout.write_all(&vm.take_output());
+        for (name, data) in vm.take_written_files() {
+            if let Err(e) = std::fs::write(&name, &data) {
+                eprintln!("forthlet: {name}: {e}");
+            }
+        }
         let _ = stdout.flush();
         match status {
             Status::Halted => return ExitCode::SUCCESS,
@@ -141,6 +152,23 @@ fn main() -> ExitCode {
         }
     }
 }
+
+/// Start the VM from a kernel image or, with `--stage-a` (or when no image
+/// is embedded), from the kernel the Rust code builds.
+fn boot(vm: &mut Vm, args: &Args) -> Result<(), String> {
+    let image = match &args.image {
+        Some(f) => Some(std::fs::read(f).map_err(|e| format!("{f}: {e}"))?),
+        None if args.stage_a => None,
+        None => embedded::lib_file(KERNEL_IMAGE).map(<[u8]>::to_vec),
+    };
+    match image {
+        Some(img) => vm.load_image(&img).map_err(|e| e.to_string()),
+        None => vm.boot().map(|_| ()).map_err(|f| f.to_string()),
+    }
+}
+
+/// The checked-in kernel image, built by `scripts/build-kernel.sh`.
+const KERNEL_IMAGE: &str = "/forthlet/lib/kernel.img";
 
 /// `INCLUDE`'s files: the embedded `forth/lib/` tree first, then the
 /// file system.

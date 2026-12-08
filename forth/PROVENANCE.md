@@ -92,4 +92,14 @@ New Forthlet files: `lib/host.fth` (`CELL`, `CELLS`, `CELL+`, `S0`: what
 a host differs in), `lib/core/strings.fth` (`S"`, `."`, `.(`, `VER`),
 and `lib/boot.fth` (load order).
 
-Still to copy (step 5): `forth-from-forth/compiler/xcomp.fth`.
+### Cross-compiler (`lib/xcomp.fth`, step 5)
+
+After `forth-from-forth/compiler/xcomp.fth`: its design is kept
+(a `PRIM:` registry, colon bodies resolved against the target
+dictionary, control flow resolved at compile time with offsets relative
+to the offset cell) but the code is rewritten. It writes target cells
+into a buffer and saves a Forthlet boot image instead of emitting COR24
+assembler text, and it drops the COR24 assembler vocabulary.
+`lib/kernel.fth` is new; its `INTERPRET` follows forth-in-forth`s.
+
+`lib/core/files.fth` (COUNT, +!, S=, R/O W/O R/W) is new.

@@ -317,3 +317,80 @@ fn include_of_a_missing_file_reports() {
     let (o, _) = forth("INCLUDE nowhere.fth");
     assert_eq!(o, "INCLUDE: cannot open nowhere.fth\n");
 }
+
+// ---- files and images -----------------------------------------------
+
+#[test]
+fn written_files_go_to_the_host() {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    let (id, ior) = vm.create_file("a.txt".into());
+    assert_eq!(ior, 0);
+    vm.cstore(0x2000, b'h').unwrap();
+    vm.cstore(0x2001, b'i').unwrap();
+    assert_eq!(vm.write_file(0x2000, 2, id).unwrap(), 0);
+    assert_eq!(vm.close_file(id), 0);
+    assert_eq!(vm.close_file(id), IOR_FAIL, "closed twice");
+    assert_eq!(vm.take_written_files(), vec![("a.txt".to_string(), b"hi".to_vec())]);
+}
+
+#[test]
+fn open_file_reads_through_the_include_resolver() {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    vm.include = |n| (n == "f").then(|| b"abc".to_vec());
+    assert_eq!(vm.open_file("nope".into(), FAM_RO), (0, IOR_FAIL));
+    let (id, ior) = vm.open_file("f".into(), FAM_RO);
+    assert_eq!(ior, 0);
+    assert_eq!(vm.read_file(0x2000, 2, id).unwrap(), (2, 0));
+    assert_eq!(vm.read_file(0x2000, 9, id).unwrap(), (1, 0));
+    assert_eq!(vm.read_file(0x2000, 9, id).unwrap(), (0, 0));
+    assert_eq!(vm.write_file(0x2000, 1, id).unwrap(), IOR_FAIL, "read-only");
+    assert_eq!(vm.close_file(id), 0);
+    assert!(vm.take_written_files().is_empty());
+}
+
+#[test]
+fn saved_image_boots_with_its_words() {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    vm.feed(b": SQ DUP * ;\n");
+    vm.close_input();
+    assert_eq!(vm.run(1_000_000), Status::Halted);
+    let image = vm.save_image().unwrap();
+    assert_eq!(&image[..8], IMAGE_MAGIC);
+
+    let mut vm2 = Vm::new(1 << 18);
+    vm2.load_image(&image).expect("load");
+    vm2.feed(b"7 SQ .\n");
+    vm2.close_input();
+    assert_eq!(vm2.run(1_000_000), Status::Halted);
+    assert_eq!(vm2.take_output(), b"49 ");
+}
+
+#[test]
+fn bad_images_are_refused() {
+    let mut vm = Vm::new(1 << 18);
+    assert_eq!(vm.load_image(b"nope"), Err(ImageError::NotAnImage));
+    let mut src = Vm::new(1 << 18);
+    src.boot().expect("boot");
+    let image = src.save_image().unwrap();
+    assert_eq!(vm.load_image(&image[..image.len() - 1]), Err(ImageError::Truncated));
+    let mut moved = image.clone();
+    moved[9] = 0x08; // origin 0x400 -> 0x800 (little-endian)
+    assert!(matches!(vm.load_image(&moved), Err(ImageError::WrongOrigin(_))));
+}
+
+#[test]
+fn prim_token_names_a_primitive() {
+    // WORD leaves a counted string; (PRIM) takes ( c-addr u ).
+    let tok = |name: &str| stack(&format!(": T WORD DUP 1 + SWAP C@ (PRIM) ; T {name}"));
+    let dup = PRIMS.iter().position(|(_, n, _)| *n == "DUP").unwrap() as i32;
+    assert_eq!(tok("DUP"), vec![dup]);
+    assert_eq!(tok("NOSUCH"), vec![-1]);
+}
+
+#[test]
+fn undefined_raises_the_name_fault() {
+    assert_eq!(out(": T WORD (UNDEFINED) ; T FROB 7 ."), "FROB ?\n");
+}

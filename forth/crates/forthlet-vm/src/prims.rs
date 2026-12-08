@@ -86,6 +86,14 @@ prims! {
     Dot = ".";
     Bye = "BYE";
     Include = "INCLUDE";
+    OpenFile = "OPEN-FILE";
+    CreateFile = "CREATE-FILE";
+    ReadFile = "READ-FILE";
+    WriteFile = "WRITE-FILE";
+    CloseFile = "CLOSE-FILE";
+    SaveImage = "SAVE-IMAGE";
+    PrimToken = "(PRIM)";
+    Undefined = "(UNDEFINED)";
     Token = "(TOKEN)";
     More = "(MORE?)";
     OkPrompt = "(OK)";
@@ -134,6 +142,13 @@ impl Vm {
         Ok(())
     }
 
+    /// Pop ( c-addr u ) as a string.
+    fn string_arg(&mut self) -> Result<String, Fault> {
+        let n = self.upop()?;
+        let a = self.upop()?;
+        Ok(String::from_utf8_lossy(self.bytes(a, n)?).into_owned())
+    }
+
     /// `NUMBER` on the counted string at `a`: `Some(n)` if it is one.
     fn number(&self, a: u32) -> Result<Option<u32>, Fault> {
         let s = self.counted(a)?;
@@ -169,7 +184,6 @@ impl Vm {
     fn interpret_token(&mut self) -> R {
         let a = self.word()?;
         let name = self.counted(a)?;
-        self.more = !name.is_empty();
         if name.is_empty() {
             return Ok(());
         }
@@ -415,6 +429,58 @@ impl Vm {
                 self.dot(n)?;
             }
             Bye => return Err(Trap::Halt),
+            OpenFile => {
+                let fam = self.upop()?;
+                let name = self.string_arg()?;
+                let (id, ior) = self.open_file(name, fam);
+                self.upsh(id)?;
+                self.upsh(ior)?;
+            }
+            CreateFile => {
+                let _fam = self.upop()?;
+                let name = self.string_arg()?;
+                let (id, ior) = self.create_file(name);
+                self.upsh(id)?;
+                self.upsh(ior)?;
+            }
+            ReadFile => {
+                let id = self.upop()?;
+                let n = self.upop()?;
+                let a = self.upop()?;
+                let (got, ior) = self.read_file(a, n, id)?;
+                self.upsh(got)?;
+                self.upsh(ior)?;
+            }
+            WriteFile => {
+                let id = self.upop()?;
+                let n = self.upop()?;
+                let a = self.upop()?;
+                let ior = self.write_file(a, n, id)?;
+                self.upsh(ior)?;
+            }
+            CloseFile => {
+                let id = self.upop()?;
+                let ior = self.close_file(id);
+                self.upsh(ior)?;
+            }
+            SaveImage => {
+                let name = self.string_arg()?;
+                let image = self.save_image()?;
+                self.written.push((name, image));
+            }
+            PrimToken => {
+                let name = self.string_arg()?;
+                let t = PRIMS
+                    .iter()
+                    .find(|(_, n, _)| *n == name)
+                    .map_or(u32::MAX, |(p, _, _)| p.token());
+                self.upsh(t)?;
+            }
+            Undefined => {
+                let a = self.upop()?;
+                let name = String::from_utf8_lossy(&self.counted(a)?).into_owned();
+                return Err(Fault::Undefined(name).into());
+            }
             Include => {
                 let a = self.word()?;
                 let name = String::from_utf8_lossy(&self.counted(a)?).into_owned();

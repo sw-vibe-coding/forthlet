@@ -14,9 +14,13 @@
 //! Hosts drive the VM in slices: push input with [`Vm::feed`], call
 //! [`Vm::run`] with a step budget, take output with [`Vm::take_output`].
 
+mod files;
+mod image;
 mod kernel;
 mod prims;
 
+pub use files::{FAM_RO, FAM_RW, FAM_WO, IOR_FAIL};
+pub use image::{IMAGE_MAGIC, ImageError};
 pub use kernel::Kernel;
 pub use prims::{PRIMS, Prim};
 
@@ -151,12 +155,16 @@ pub struct Vm {
     output: Vec<u8>,
     /// `EOL!` was called: the next `WORD` returns an empty token.
     eol: bool,
-    /// The last `(TOKEN)` found a token (the line is not finished).
+    /// The last `WORD` found a token (the line is not finished).
     more: bool,
     /// Where `QUIT` restarts after a fault, once a kernel is built.
     quit_body: Option<u32>,
     /// How `INCLUDE` finds a file's text (set by the host).
     pub include: fn(&str) -> Option<Vec<u8>>,
+    /// Open files (`fileid` is index + 1).
+    files: Vec<Option<files::OpenFile>>,
+    /// Files written and closed, for the host to store.
+    written: Vec<(String, Vec<u8>)>,
     /// Execution tokens the compiler needs.
     pub(crate) xt_lit: u32,
     pub(crate) xt_exit: u32,
@@ -191,6 +199,8 @@ impl Vm {
             more: false,
             quit_body: None,
             include: |_| None,
+            files: Vec::new(),
+            written: Vec::new(),
             xt_lit: 0,
             xt_exit: 0,
         };
@@ -394,6 +404,7 @@ impl Vm {
     /// terminating newline is left for the next call. Blocks if the token may continue in input not yet fed.
     pub(crate) fn word(&mut self) -> R<u32> {
         if std::mem::take(&mut self.eol) {
+            self.more = false;
             self.cstore(WORD_BUFFER, 0)?;
             return Ok(WORD_BUFFER);
         }
@@ -405,6 +416,7 @@ impl Vm {
             None => return Err(Trap::Block),
             Some(b'\n') => {
                 self.input.pop_front();
+                self.more = false;
                 self.cstore(WORD_BUFFER, 0)?;
                 return Ok(WORD_BUFFER);
             }
@@ -420,6 +432,7 @@ impl Vm {
             None => return Err(Trap::Block),
         };
         let token: Vec<u8> = self.input.drain(..len).collect();
+        self.more = true;
         if matches!(self.input.front(), Some(b' ' | b'\t' | b'\r')) {
             self.input.pop_front();
         }

@@ -9,3 +9,4 @@ INCLUDE core/lowlevel.fth
 INCLUDE core/midlevel.fth
 INCLUDE core/highlevel.fth
 INCLUDE core/strings.fth
+INCLUDE core/files.fth
