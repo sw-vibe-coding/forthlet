@@ -1,0 +1,1 @@
+Kernel image is now built by Forth: lib/xcomp.fth cross-compiles lib/kernel.fth (PRIM: headers, INTERPRET and QUIT in Forth) into lib/kernel.img, which forthlet boots by default. Added file words, SAVE-IMAGE, (PRIM), (UNDEFINED); build-kernel.sh checks a byte-identical self-rebuild; fixtures pass on both kernels.

@@ -1,9 +1,10 @@
 number = 5
 slug = "boot-image-xcomp"
-status = "in-progress"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Follow docs/new-forth-design.md. Retarge..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:42:29"
+completed_at = "2026-12-08T11:58:51"
 task_type = "forth"
-commits = []
+commits = ["d96a87ac0dffabe899dfc96cd73770a80648086d"]
