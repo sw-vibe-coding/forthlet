@@ -1,9 +1,10 @@
 //! `forthlet`: run Forthlet's Forth from the terminal.
 //!
-//! Step-2 stub: parses the command line, checks that the files exist and
-//! that the boot source is embedded, prints the banner, runs the (empty)
-//! VM and exits. Steps 3-4 make it a real REPL.
+//! Boots the kernel, interprets the files, then each `-e` text, then
+//! standard input (with ` ok` prompts at a terminal). End of input ends
+//! the session, as does `BYE`.
 
+use std::io::{BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
 use forthlet_vm::{Status, Vm};
@@ -72,16 +73,64 @@ fn main() -> ExitCode {
         );
         return ExitCode::from(1);
     }
-    println!("{}", version::BANNER);
-    let mut vm = Vm {
-        max_steps: args.max_steps,
-        ..Vm::default()
-    };
-    match vm.run() {
-        Status::Halted => ExitCode::SUCCESS,
-        Status::StepLimit => {
-            eprintln!("*** step limit");
-            ExitCode::from(124)
+    let mut vm = Vm::default();
+    if let Err(f) = vm.boot() {
+        eprintln!("forthlet: boot failed: {f}");
+        return ExitCode::from(1);
+    }
+    for f in &args.files {
+        match std::fs::read(f) {
+            Ok(mut src) => {
+                src.push(b'\n');
+                vm.feed(&src);
+            }
+            Err(e) => {
+                eprintln!("forthlet: {f}: {e}");
+                return ExitCode::from(1);
+            }
+        }
+    }
+    for e in &args.evals {
+        vm.feed(e.as_bytes());
+        vm.feed(b"\n");
+    }
+    let stdin = std::io::stdin();
+    let interactive = stdin.is_terminal();
+    if interactive {
+        println!("{}", version::BANNER);
+    }
+    let mut stdin = stdin.lock();
+    let mut stdout = std::io::stdout();
+    let mut used: u64 = 0;
+    loop {
+        let budget = match args.max_steps {
+            0 => 0,
+            n if used >= n => 1,
+            n => n - used,
+        };
+        let before = vm.steps;
+        let status = vm.run(budget);
+        used += vm.steps - before;
+        let _ = stdout.write_all(&vm.take_output());
+        let _ = stdout.flush();
+        match status {
+            Status::Halted => return ExitCode::SUCCESS,
+            Status::StepLimit => {
+                eprintln!("*** step limit ({} steps)", args.max_steps);
+                return ExitCode::from(124);
+            }
+            Status::Fault(f) => {
+                eprintln!("*** {f}");
+                return ExitCode::from(1);
+            }
+            Status::NeedInput => {
+                vm.prompt = interactive;
+                let mut line = String::new();
+                match stdin.read_line(&mut line) {
+                    Ok(0) | Err(_) => vm.close_input(),
+                    Ok(_) => vm.feed(line.as_bytes()),
+                }
+            }
         }
     }
 }

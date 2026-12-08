@@ -60,7 +60,7 @@ The new VM keeps that model, as a Rust struct, not an ISA:
 | `w` | current word's CFA |
 | `dsp` | data stack pointer, in VM memory, grows down |
 | `rsp` | return stack pointer, in VM memory, grows down |
-| `tos` | top of stack cached in a register (as reva caches it in `eax`) |
+| (no `tos`) | the top of stack is kept in memory, not cached in a register, so `SP@` is simply the address of the top item (step 3) |
 
 - **Threading:** indirect or token threading over a flat byte memory. A
   code field holds a primitive number (`< N_PRIMS`) or `DOCOL`/`DOVAR`/
@@ -247,3 +247,21 @@ result on every machine. Forthlet's fixture tests use the step limit.
 Still open (to decide during the steps that need them): the exact header
 layout, the boot image format, and which primitives can move to Forth
 without hurting speed.
+
+## 13. As built (step 3)
+
+- Header: link cell, length+flags byte (`0x80` immediate, `0x40`
+  hidden, low 6 bits length), name bytes, then the code field (one
+  cell), with no alignment padding, as in sw-cor24-forth.
+- Code-field tokens: primitive index, or `DOCOL` (`0x80000000`).
+- Branch offsets (`BRANCH`, `0BRANCH`, `(?DO)`, `(LOOP)`) are relative
+  to the offset cell, as in sw-cor24-forth.
+- `/MOD` is signed (truncating); sw-cor24-forth's is unsigned.
+- `WORD` consumes one blank after a token; an end of line gives an
+  empty token. `EOL!` forces the next one to be empty.
+- The outer interpreter is hand-assembled threaded code over two hidden
+  helpers: `(TOKEN)` interprets or compiles one token, and `(MORE?)`
+  says whether the line goes on. Faults print a message, reset both
+  stacks and `STATE`, drop the rest of the line, and restart `QUIT`.
+- About 170 million primitive steps per second in a release build
+  (10 million iterations of a `BEGIN ... UNTIL` loop take 0.41 s).

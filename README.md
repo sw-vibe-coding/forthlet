@@ -86,8 +86,9 @@ cargo test                     # unit and CLI tests
 ```
 
 The `forthlet` command takes Forth files and `-e TEXT` to evaluate, and
-`--max-steps N` gives deterministic test runs. At this stage it starts,
-prints its banner and exits; the REPL arrives with the VM.
+`--max-steps N` gives deterministic test runs. It runs the 61-primitive
+kernel: `forthlet -e ": SQ DUP * ; 7 SQ ."` prints `49`. The
+Forth-in-Forth layers (`IF`, `DO`, `VARIABLE`, ...) come next.
 
 The Forthlet test suite (`./scripts/test.sh`) and the editable demos
 (`./scripts/run-flt.sh examples/power.flt "Power(2, 8)"`) are from the

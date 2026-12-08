@@ -1,12 +1,27 @@
 //! Forthlet's Forth VM.
 //!
 //! COR24-inspired register model (see `docs/new-forth-design.md` §3):
-//! `ip`, `w`, `dsp`, `rsp`, and a cached `tos`, over one flat byte memory.
-//! Cells are 32 bits and code is token threaded.
+//! `ip`, `w`, `dsp`, `rsp` over one flat byte memory. Cells are 32 bits,
+//! little-endian and may be unaligned (dictionary headers are packed, as
+//! in sw-cor24-forth). Code is token threaded: a code field holds a
+//! primitive number or [`DOCOL`], and threaded code is a list of
+//! execution tokens (code-field addresses).
 //!
-//! This is the step-2 stub: it holds the machine state and a step limit
-//! but has no primitives yet, so [`Vm::run`] halts at once. Step 3 adds
-//! the primitive set, ported from reva-fork's word code.
+//! The data stack lives in memory and holds every item, so `SP@` / `SP!`
+//! work as the sw-cor24-forth layers expect: `SP@` is the address of the
+//! top item. The return stack does the same with `RP@`.
+//!
+//! Hosts drive the VM in slices: push input with [`Vm::feed`], call
+//! [`Vm::run`] with a step budget, take output with [`Vm::take_output`].
+
+mod kernel;
+mod prims;
+
+pub use kernel::Kernel;
+pub use prims::{PRIMS, Prim};
+
+use std::collections::VecDeque;
+use std::fmt;
 
 /// Bytes per cell.
 pub const CELL: u32 = 4;
@@ -14,34 +29,132 @@ pub const CELL: u32 = 4;
 /// Default memory size in bytes.
 pub const DEFAULT_MEMORY: usize = 1 << 20;
 
+/// Code-field token of a colon definition.
+pub const DOCOL: u32 = 0x8000_0000;
+
+/// System variables (their addresses are what `HERE`, `LATEST`, `STATE`
+/// and `BASE` push).
+pub const VAR_HERE: u32 = 0x10;
+pub const VAR_LATEST: u32 = 0x14;
+pub const VAR_STATE: u32 = 0x18;
+pub const VAR_BASE: u32 = 0x1C;
+/// The counted string `WORD` returns.
+pub const WORD_BUFFER: u32 = 0x40;
+/// Where the dictionary starts.
+pub const DICT_START: u32 = 0x400;
+
+/// Header flag: `IMMEDIATE`.
+pub const F_IMMEDIATE: u8 = 0x80;
+/// Header flag: hidden from `FIND` (set while a definition is compiled).
+pub const F_HIDDEN: u8 = 0x40;
+/// Mask of the name length in a header's length byte.
+pub const LEN_MASK: u8 = 0x3F;
+
+/// Data stack size in bytes; the return stack gets the same.
+pub const STACK_BYTES: u32 = 0x4000;
+
 /// Why [`Vm::run`] returned.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Status {
-    /// The program executed `BYE`, or there is nothing to run.
+    /// `BYE`, or end of input reached by the outer interpreter.
     Halted,
-    /// The step limit was reached.
+    /// `KEY` or `WORD` needs input; [`Vm::feed`] more or [`Vm::close_input`].
+    NeedInput,
+    /// The step budget given to [`Vm::run`] is used up.
     StepLimit,
+    /// A fault with no outer interpreter to recover in.
+    Fault(Fault),
 }
 
-/// The machine state.
+/// Something a primitive cannot do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Fault {
+    StackUnderflow,
+    StackOverflow,
+    ReturnStackUnderflow,
+    ReturnStackOverflow,
+    BadAddress(u32),
+    DivideByZero,
+    /// A code field holds neither a primitive nor `DOCOL`.
+    BadToken {
+        xt: u32,
+        token: u32,
+    },
+    /// A defining word found no name in the input.
+    MissingName,
+    /// `[']` named a word that does not exist.
+    Undefined(String),
+}
+
+impl fmt::Display for Fault {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Fault::StackUnderflow => write!(f, "stack underflow"),
+            Fault::StackOverflow => write!(f, "stack overflow"),
+            Fault::ReturnStackUnderflow => write!(f, "return stack underflow"),
+            Fault::ReturnStackOverflow => write!(f, "return stack overflow"),
+            Fault::BadAddress(a) => write!(f, "bad address {a:#x}"),
+            Fault::DivideByZero => write!(f, "division by zero"),
+            Fault::BadToken { xt, token } => {
+                write!(f, "not executable: xt {xt:#x} holds {token:#x}")
+            }
+            Fault::MissingName => write!(f, "missing name"),
+            Fault::Undefined(w) => write!(f, "{w} ?"),
+        }
+    }
+}
+
+/// How a primitive stops short.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Trap {
+    /// Needs input: undo this step and wait.
+    Block,
+    /// `BYE` or end of input.
+    Halt,
+    Fault(Fault),
+}
+
+impl From<Fault> for Trap {
+    fn from(f: Fault) -> Self {
+        Trap::Fault(f)
+    }
+}
+
+pub(crate) type R<T = ()> = Result<T, Trap>;
+
+/// The machine.
 #[derive(Debug, Clone)]
 pub struct Vm {
     /// Flat byte memory; every address Forth sees is an offset into it.
     pub mem: Vec<u8>,
     /// Instruction pointer: next cell of threaded code.
     pub ip: u32,
-    /// Current word's code field address.
+    /// Execution token being executed.
     pub w: u32,
-    /// Data stack pointer (grows down).
+    /// Data stack pointer: address of the top item (`s0` when empty).
     pub dsp: u32,
-    /// Return stack pointer (grows down).
+    /// Return stack pointer: address of the top item (`r0` when empty).
     pub rsp: u32,
-    /// Top of the data stack, cached.
-    pub tos: u32,
+    /// Empty data stack.
+    pub s0: u32,
+    /// Empty return stack.
+    pub r0: u32,
     /// Steps executed so far.
     pub steps: u64,
-    /// Stop after this many steps (0: no limit).
-    pub max_steps: u64,
+    /// Print ` ok` after each interpreted line.
+    pub prompt: bool,
+    input: VecDeque<u8>,
+    input_closed: bool,
+    output: Vec<u8>,
+    /// `EOL!` was called: the next `WORD` returns an empty token.
+    eol: bool,
+    /// The last `(TOKEN)` found a token (the line is not finished).
+    more: bool,
+    /// Where `QUIT` restarts after a fault, once a kernel is built.
+    quit_body: Option<u32>,
+    /// Execution tokens the compiler needs.
+    pub(crate) xt_lit: u32,
+    pub(crate) xt_exit: u32,
 }
 
 impl Default for Vm {
@@ -51,55 +164,389 @@ impl Default for Vm {
 }
 
 impl Vm {
-    /// A machine with `size` bytes of memory. The return stack sits at
-    /// the top of memory and the data stack 64 KiB below it.
+    /// A machine with `size` bytes of memory and no dictionary. The
+    /// return stack sits at the top of memory, the data stack below it.
     pub fn new(size: usize) -> Self {
-        let top = size as u32;
-        Self {
+        let r0 = size as u32;
+        let s0 = r0 - STACK_BYTES;
+        let mut vm = Self {
             mem: vec![0; size],
             ip: 0,
             w: 0,
-            dsp: top - 0x1_0000,
-            rsp: top,
-            tos: 0,
+            dsp: s0,
+            rsp: r0,
+            s0,
+            r0,
             steps: 0,
-            max_steps: 0,
+            prompt: false,
+            input: VecDeque::new(),
+            input_closed: false,
+            output: Vec::new(),
+            eol: false,
+            more: false,
+            quit_body: None,
+            xt_lit: 0,
+            xt_exit: 0,
+        };
+        vm.mem_init();
+        vm
+    }
+
+    fn mem_init(&mut self) {
+        let _ = self.store(VAR_HERE, DICT_START);
+        let _ = self.store(VAR_LATEST, 0);
+        let _ = self.store(VAR_STATE, 0);
+        let _ = self.store(VAR_BASE, 10);
+    }
+
+    // ---- memory -------------------------------------------------------
+
+    fn range(&self, a: u32, n: u32) -> Result<std::ops::Range<usize>, Fault> {
+        let end = a.checked_add(n).ok_or(Fault::BadAddress(a))?;
+        if end as usize > self.mem.len() {
+            return Err(Fault::BadAddress(a));
+        }
+        Ok(a as usize..end as usize)
+    }
+
+    /// The cell at `a`.
+    pub fn fetch(&self, a: u32) -> Result<u32, Fault> {
+        let r = self.range(a, CELL)?;
+        Ok(u32::from_le_bytes(self.mem[r].try_into().unwrap()))
+    }
+
+    /// Store a cell at `a`.
+    pub fn store(&mut self, a: u32, v: u32) -> Result<(), Fault> {
+        let r = self.range(a, CELL)?;
+        self.mem[r].copy_from_slice(&v.to_le_bytes());
+        Ok(())
+    }
+
+    /// The byte at `a`.
+    pub fn cfetch(&self, a: u32) -> Result<u8, Fault> {
+        let r = self.range(a, 1)?;
+        Ok(self.mem[r.start])
+    }
+
+    /// Store a byte at `a`.
+    pub fn cstore(&mut self, a: u32, v: u8) -> Result<(), Fault> {
+        let r = self.range(a, 1)?;
+        self.mem[r.start] = v;
+        Ok(())
+    }
+
+    /// `n` bytes at `a`.
+    pub fn bytes(&self, a: u32, n: u32) -> Result<&[u8], Fault> {
+        let r = self.range(a, n)?;
+        Ok(&self.mem[r])
+    }
+
+    /// The dictionary pointer.
+    pub fn here(&self) -> u32 {
+        self.fetch(VAR_HERE).unwrap_or(0)
+    }
+
+    /// Compile a cell at `HERE` (`,`).
+    pub fn comma(&mut self, v: u32) -> Result<(), Fault> {
+        let h = self.here();
+        self.store(h, v)?;
+        self.store(VAR_HERE, h + CELL)
+    }
+
+    /// Compile a byte at `HERE` (`C,`).
+    pub fn ccomma(&mut self, v: u8) -> Result<(), Fault> {
+        let h = self.here();
+        self.cstore(h, v)?;
+        self.store(VAR_HERE, h + 1)
+    }
+
+    /// `STATE` is compiling.
+    pub fn compiling(&self) -> bool {
+        self.fetch(VAR_STATE).unwrap_or(0) != 0
+    }
+
+    // ---- stacks (reva-fork's Machine names: upsh, upop, nos, rpush, rpop)
+
+    /// Push on the data stack.
+    pub fn upsh(&mut self, v: u32) -> Result<(), Fault> {
+        if self.dsp <= self.s0 - STACK_BYTES {
+            return Err(Fault::StackOverflow);
+        }
+        self.dsp -= CELL;
+        self.store(self.dsp, v)
+    }
+
+    /// Pop the data stack.
+    pub fn upop(&mut self) -> Result<u32, Fault> {
+        if self.dsp >= self.s0 {
+            return Err(Fault::StackUnderflow);
+        }
+        let v = self.fetch(self.dsp)?;
+        self.dsp += CELL;
+        Ok(v)
+    }
+
+    /// Pop as a signed number.
+    pub fn ipop(&mut self) -> Result<i32, Fault> {
+        self.upop().map(|v| v as i32)
+    }
+
+    /// The `n`th item (0 = top) without popping.
+    pub fn pick(&self, n: u32) -> Result<u32, Fault> {
+        let a = self.dsp + n * CELL;
+        if a >= self.s0 {
+            return Err(Fault::StackUnderflow);
+        }
+        self.fetch(a)
+    }
+
+    /// Number of items on the data stack.
+    pub fn depth(&self) -> u32 {
+        self.s0.saturating_sub(self.dsp) / CELL
+    }
+
+    /// The data stack, bottom first.
+    pub fn stack(&self) -> Vec<i32> {
+        (0..self.depth())
+            .rev()
+            .map(|i| self.pick(i).unwrap_or(0) as i32)
+            .collect()
+    }
+
+    /// Push on the return stack.
+    pub fn rpush(&mut self, v: u32) -> Result<(), Fault> {
+        if self.rsp <= self.r0 - STACK_BYTES {
+            return Err(Fault::ReturnStackOverflow);
+        }
+        self.rsp -= CELL;
+        self.store(self.rsp, v)
+    }
+
+    /// Pop the return stack.
+    pub fn rpop(&mut self) -> Result<u32, Fault> {
+        if self.rsp >= self.r0 {
+            return Err(Fault::ReturnStackUnderflow);
+        }
+        let v = self.fetch(self.rsp)?;
+        self.rsp += CELL;
+        Ok(v)
+    }
+
+    // ---- input and output ----------------------------------------------
+
+    /// Append input bytes.
+    pub fn feed(&mut self, bytes: &[u8]) {
+        self.input.extend(bytes);
+    }
+
+    /// No more input will come: at its end, the outer interpreter halts.
+    pub fn close_input(&mut self) {
+        self.input_closed = true;
+    }
+
+    /// Take everything printed so far.
+    pub fn take_output(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.output)
+    }
+
+    pub(crate) fn emit(&mut self, b: u8) {
+        self.output.push(b);
+    }
+
+    pub(crate) fn print(&mut self, s: &str) {
+        self.output.extend_from_slice(s.as_bytes());
+    }
+
+    /// Next input byte, or block / halt at the end.
+    pub(crate) fn key(&mut self) -> R<u8> {
+        match self.input.pop_front() {
+            Some(b) => Ok(b),
+            None if self.input_closed => Err(Trap::Halt),
+            None => Err(Trap::Block),
         }
     }
 
-    /// Run until halted or out of steps. The stub has no code to run.
-    pub fn run(&mut self) -> Status {
-        if self.max_steps != 0 && self.steps >= self.max_steps {
-            return Status::StepLimit;
+    /// Skip the rest of the current line.
+    fn skip_line(&mut self) {
+        while let Some(b) = self.input.pop_front() {
+            if b == b'\n' {
+                break;
+            }
         }
-        Status::Halted
+    }
+
+    /// `WORD`: the next blank-delimited token as a counted string at
+    /// [`WORD_BUFFER`]. An end of line gives an empty token (the newline
+    /// is consumed); one blank after a token is consumed, but a
+    /// terminating newline is left for the next call. Blocks if the token may continue in input not yet fed.
+    pub(crate) fn word(&mut self) -> R<u32> {
+        if std::mem::take(&mut self.eol) {
+            self.cstore(WORD_BUFFER, 0)?;
+            return Ok(WORD_BUFFER);
+        }
+        while matches!(self.input.front(), Some(b' ' | b'\t' | b'\r')) {
+            self.input.pop_front();
+        }
+        match self.input.front() {
+            None if self.input_closed => return Err(Trap::Halt),
+            None => return Err(Trap::Block),
+            Some(b'\n') => {
+                self.input.pop_front();
+                self.cstore(WORD_BUFFER, 0)?;
+                return Ok(WORD_BUFFER);
+            }
+            Some(_) => {}
+        }
+        let len = self
+            .input
+            .iter()
+            .position(|b| matches!(b, b' ' | b'\t' | b'\r' | b'\n'));
+        let len = match len {
+            Some(n) => n,
+            None if self.input_closed => self.input.len(),
+            None => return Err(Trap::Block),
+        };
+        let token: Vec<u8> = self.input.drain(..len).collect();
+        if matches!(self.input.front(), Some(b' ' | b'\t' | b'\r')) {
+            self.input.pop_front();
+        }
+        let n = token.len().min(255);
+        self.cstore(WORD_BUFFER, n as u8)?;
+        for (i, b) in token[..n].iter().enumerate() {
+            self.cstore(WORD_BUFFER + 1 + i as u32, *b)?;
+        }
+        Ok(WORD_BUFFER)
+    }
+
+    // ---- dictionary ----------------------------------------------------
+
+    /// Build a header for `name` at `HERE` and make it `LATEST`. The code
+    /// field is not written. Layout: link cell, length+flags byte, name.
+    pub fn header(&mut self, name: &[u8], flags: u8) -> Result<u32, Fault> {
+        let n = name.len().min(LEN_MASK as usize);
+        let at = self.here();
+        let latest = self.fetch(VAR_LATEST)?;
+        self.comma(latest)?;
+        self.ccomma(n as u8 | flags)?;
+        for b in &name[..n] {
+            self.ccomma(*b)?;
+        }
+        self.store(VAR_LATEST, at)?;
+        Ok(at)
+    }
+
+    /// The execution token (code-field address) of the header at `entry`.
+    pub fn xt_of(&self, entry: u32) -> Result<u32, Fault> {
+        let len = self.cfetch(entry + CELL)? & LEN_MASK;
+        Ok(entry + CELL + 1 + len as u32)
+    }
+
+    /// Look `name` up, newest first, skipping hidden words. Returns the
+    /// execution token and whether it is immediate.
+    pub fn find(&self, name: &[u8]) -> Result<Option<(u32, bool)>, Fault> {
+        let mut entry = self.fetch(VAR_LATEST)?;
+        while entry != 0 {
+            let lb = self.cfetch(entry + CELL)?;
+            let len = (lb & LEN_MASK) as u32;
+            if lb & F_HIDDEN == 0
+                && len as usize == name.len()
+                && self.bytes(entry + CELL + 1, len)? == name
+            {
+                return Ok(Some((self.xt_of(entry)?, lb & F_IMMEDIATE != 0)));
+            }
+            entry = self.fetch(entry)?;
+        }
+        Ok(None)
+    }
+
+    /// The counted string at `a`.
+    pub fn counted(&self, a: u32) -> Result<Vec<u8>, Fault> {
+        let n = self.cfetch(a)? as u32;
+        Ok(self.bytes(a + 1, n)?.to_vec())
+    }
+
+    // ---- execution -----------------------------------------------------
+
+    /// Execute `xt`: run a primitive, or enter a colon definition.
+    pub(crate) fn execute(&mut self, xt: u32) -> R {
+        self.w = xt;
+        let token = self.fetch(xt)?;
+        if token == DOCOL {
+            self.rpush(self.ip)?;
+            self.ip = xt + CELL;
+            return Ok(());
+        }
+        match Prim::from_token(token) {
+            Some(p) => self.prim(p),
+            None => Err(Fault::BadToken { xt, token }.into()),
+        }
+    }
+
+    /// Start executing `xt` from a clean state (for tests and hosts):
+    /// the return stack holds a return to address 0, which halts.
+    pub fn call(&mut self, xt: u32) -> Result<(), Fault> {
+        self.ip = 0;
+        match self.execute(xt) {
+            Ok(()) => Ok(()),
+            Err(Trap::Fault(f)) => Err(f),
+            Err(_) => Ok(()),
+        }
+    }
+
+    /// One step of the inner interpreter.
+    fn step(&mut self) -> R {
+        if self.ip == 0 {
+            return Err(Trap::Halt);
+        }
+        let xt = self.fetch(self.ip)?;
+        self.ip += CELL;
+        self.execute(xt)
+    }
+
+    /// Run until halted, blocked, faulted, or `budget` steps are used
+    /// (0: no limit).
+    pub fn run(&mut self, budget: u64) -> Status {
+        let mut left = budget;
+        loop {
+            if budget != 0 {
+                if left == 0 {
+                    return Status::StepLimit;
+                }
+                left -= 1;
+            }
+            let saved = (self.ip, self.dsp, self.rsp);
+            self.steps += 1;
+            match self.step() {
+                Ok(()) => {}
+                Err(Trap::Block) => {
+                    (self.ip, self.dsp, self.rsp) = saved;
+                    return Status::NeedInput;
+                }
+                Err(Trap::Halt) => return Status::Halted,
+                Err(Trap::Fault(f)) => match self.quit_body {
+                    Some(q) => self.abort(&f.to_string(), q),
+                    None => return Status::Fault(f),
+                },
+            }
+        }
+    }
+
+    /// Report `msg`, reset the stacks and state, drop the rest of the
+    /// line, and restart the outer interpreter at `quit`.
+    fn abort(&mut self, msg: &str, quit: u32) {
+        self.print(msg);
+        self.emit(b'\n');
+        self.dsp = self.s0;
+        self.rsp = self.r0;
+        let _ = self.store(VAR_STATE, 0);
+        if self.more {
+            self.skip_line();
+        }
+        self.more = false;
+        self.eol = false;
+        self.ip = quit;
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn new_vm_has_stacks_inside_memory() {
-        let vm = Vm::new(DEFAULT_MEMORY);
-        assert_eq!(vm.mem.len(), DEFAULT_MEMORY);
-        assert!((vm.dsp as usize) < DEFAULT_MEMORY);
-        assert_eq!(vm.rsp as usize, DEFAULT_MEMORY);
-    }
-
-    #[test]
-    fn stub_run_halts() {
-        assert_eq!(Vm::default().run(), Status::Halted);
-    }
-
-    #[test]
-    fn step_limit_is_reported() {
-        let mut vm = Vm {
-            max_steps: 1,
-            steps: 1,
-            ..Vm::default()
-        };
-        assert_eq!(vm.run(), Status::StepLimit);
-    }
-}
+mod tests;

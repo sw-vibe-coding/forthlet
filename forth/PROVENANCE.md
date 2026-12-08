@@ -55,8 +55,16 @@ a row in the table above.
 
 | Crate | What |
 |---|---|
-| forthlet-vm | the VM (stub at step 2) |
-| forthlet-cli | the `forthlet` command (stub at step 2) |
+| forthlet-vm | the VM: memory, stacks, token-threaded inner interpreter, 61 primitives, and a Rust-built kernel dictionary with hand-assembled `INTERPRET` and `QUIT` (step 3) |
+| forthlet-cli | the `forthlet` command: files, `-e`, then standard input; `--max-steps` |
+
+Code reused from reva-fork in `forthlet-vm`: `NUMBER` and the outer
+interpreter's number conversion call `reva_words_text::number::parse_single`
+(so `$ff`, `-12` and `'c` all work), and `.` calls `format_r`. The stack
+methods keep the names of reva-fork's `Machine` API (`upsh`, `upop`,
+`rpush`, `rpop`) so gate bodies from `port/` can be ported with few
+edits. The remaining primitive bodies are new code: Reva wrote them as x86
+instruction bytes.
 
 ## sw-cor24-forth
 
