@@ -1,0 +1,1 @@
+README section 'Forth inside Forthlet': forth ⟦ ⟧ minted verb, gen block, {slot} substitution, Power with Forth multiply; marked proposed (steps 13-14). Build/status sections refreshed.
