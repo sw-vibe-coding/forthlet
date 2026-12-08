@@ -28,6 +28,62 @@ The mapping `⎛nːℤ eːℤ⎠ ───‣ ⎛pːℤ⎠` is also a Forth stac
 Tuplet's tuples live on the data stack, minted verbs are dictionary
 entries, and Tuplet source can drop into Forth where it needs to.
 
+## Forth inside Forthlet
+
+> **Proposed syntax.** Inline Forth is designed in step 13 of the plan
+> and built in step 14; none of the examples in this section run yet.
+
+A verb can be minted with a **Forth implementation**. Its signature is
+the stack contract: inputs are pushed in signature order, and outputs
+are taken from the stack in signature order. The inline form puts the
+Forth between `⟦ ⟧`:
+
+```
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵  forth ⟦ DUP * ⟧
+```
+
+`Square` lowers to `: Square ( x -- y ) DUP * ;` plus a registry entry
+recording one ℤ in and one ℤ out. A Tuplet call such as `Square(7)`
+gives `49`, and the checker still rejects `Square(7, 8)` as an arity
+error, because the shape comes from the signature, not from the Forth.
+
+Longer Forth goes in a `gen` block, after PL/SW's `GEN DO`. Each quoted
+line is Forth:
+
+```
+     ▪ Clamp ⎛vːℤ  loːℤ  hiːℤ⎠ ───‣ ⎛rːℤ⎠  ⟵
+          gen do
+            "ROT MIN MAX"
+          end
+```
+
+Inside a `gen` block, `{name}` fetches a named tuple slot, so the Forth
+doesn't need to know the stack order:
+
+```
+     ▪ Between ⎛vːℤ  loːℤ  hiːℤ⎠ ───‣ ⎛okː𝔹⎠  ⟵
+          gen do
+            "{v} {lo} < 0=  {v} {hi} > 0=  AND"
+          end
+```
+
+Inline Forth also works in the middle of an ordinary Tuplet body. Here
+is `Power` again, with its multiply step written in Forth instead of
+`n ❪×❫⟶`:
+
+```
+                                        ╭
+                                        ┊ 1 ⟶
+     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵  loop e times     iff e is positive
+                                        ┊    forth ⟦ {n} * ⟧
+                                        ╰
+```
+
+A primitive bridge, as the language reference writes it today
+(`prim/forth "RMUL"`), becomes the one-word case of the same feature.
+Every verb records whether it contains host Forth, so the REPL can show
+which code is trusted host code.
+
 ## Project goals
 
 - **Forth all the way down.** The lexer, parser, registry, checker and
@@ -59,10 +115,10 @@ Early, and mid-rebuild:
   is fixed-string matching or shell parsing, which the current plan
   replaces.
 - **Now.** `forth/` holds Forthlet's own Forth as a Cargo workspace:
-  host crates from reva-fork, plus a stub VM and the `forthlet` command.
-  Next come the primitive set, the Forth-in-Forth layers, and a boot
-  image built by a Forth cross-compiler. Then the Forthlet test suite
-  moves onto it.
+  host crates from reva-fork, a token-threaded VM with 62 primitives,
+  and the `forthlet` command, which boots sw-cor24-forth's
+  Forth-in-Forth layers to a working REPL. Next: a boot image built by a
+  Forth cross-compiler, then the Forthlet test suite moves onto it.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).
@@ -86,9 +142,16 @@ cargo test                     # unit and CLI tests
 ```
 
 The `forthlet` command takes Forth files and `-e TEXT` to evaluate, and
-`--max-steps N` gives deterministic test runs. It runs the 61-primitive
-kernel: `forthlet -e ": SQ DUP * ; 7 SQ ."` prints `49`. The
-Forth-in-Forth layers (`IF`, `DO`, `VARIABLE`, ...) come next.
+`--max-steps N` gives deterministic test runs. It boots a 62-primitive
+kernel, then loads the Forth-in-Forth layers from `forth/lib/` (`IF`,
+`DO ... LOOP`, `VARIABLE`, strings, `.S`, `WORDS`, `SEE`, ...):
+
+```bash
+./target/release/forthlet -e ': SQ DUP * ; 7 SQ . CR SEE SQ' </dev/null
+./target/release/forthlet          # interactive, with ` ok` prompts
+```
+
+`--bare` skips the layers and leaves only the primitives.
 
 The Forthlet test suite (`./scripts/test.sh`) and the editable demos
 (`./scripts/run-flt.sh examples/power.flt "Power(2, 8)"`) are from the
