@@ -1,0 +1,1 @@
+README rewritten with the Forthlet Dragon logo (images/forthlet-dragon.jpg, 400px), intro, goals, status, build, layout, docs, related projects, copyright and license.
