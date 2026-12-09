@@ -7,6 +7,8 @@
 use std::io::{BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
+mod glyphs;
+
 use forthlet_embedded::embedded;
 use forthlet_version::version;
 use forthlet_vm::{Status, Vm};
@@ -18,6 +20,9 @@ const USAGE: &str = "usage: forthlet [options] [file ...]
       --image FILE   boot from a kernel image (default: the embedded lib/kernel.img)
       --stage-a      boot the Rust-built kernel instead of an image
       --max-steps N  stop after N VM steps (0: no limit)
+      --glyphs       list the glyph aliases (:mint is ▪, :Z is ℤ, ...) and exit
+      --expand       copy standard input to standard output with aliases expanded
+      --no-glyphs    do not expand aliases in lines typed at the REPL
   -V, --version      print the version and exit
   -h, --help         print this help and exit";
 
@@ -29,6 +34,7 @@ struct Args {
     bare: bool,
     image: Option<String>,
     stage_a: bool,
+    no_glyphs: bool,
 }
 
 fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
@@ -47,6 +53,18 @@ fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
             }
             "--bare" => a.bare = true,
             "--stage-a" => a.stage_a = true,
+            "--no-glyphs" => a.no_glyphs = true,
+            "--glyphs" => {
+                print!("{}", glyphs::listing());
+                return Ok(None);
+            }
+            "--expand" => {
+                let mut text = String::new();
+                std::io::Read::read_to_string(&mut std::io::stdin(), &mut text)
+                    .map_err(|e| format!("--expand: {e}"))?;
+                print!("{}", glyphs::expand(&text));
+                return Ok(None);
+            }
             "--image" => a.image = Some(it.next().ok_or("--image needs FILE")?),
             "-e" | "--eval" => a.evals.push(it.next().ok_or("-e needs TEXT")?),
             "--max-steps" => {
@@ -146,7 +164,13 @@ fn main() -> ExitCode {
                 let mut line = String::new();
                 match stdin.read_line(&mut line) {
                     Ok(0) | Err(_) => vm.close_input(),
-                    Ok(_) => vm.feed(line.as_bytes()),
+                    Ok(_) => {
+                        // At a terminal, `:mint` and friends become glyphs.
+                        if interactive && !args.no_glyphs {
+                            line = glyphs::expand(&line);
+                        }
+                        vm.feed(line.as_bytes())
+                    }
                 }
             }
         }

@@ -85,6 +85,37 @@ A primitive bridge, as the language reference writes it today
 Every verb records whether it contains host Forth, so the REPL can show
 which code is trusted host code.
 
+## Typing glyphs
+
+Every glyph has a short alias that starts with a colon. Type the alias and
+it becomes the glyph the moment it is complete, as with Espanso:
+
+| Type | Get | Type | Get | Type | Get |
+|---|---|---|---|---|---|
+| `:mint` | ▪ | `:(` `:)` | ⎛ ⎠ | `:maps` | ───‣ |
+| `::` | ː | `:Z` `:R` `:B` | ℤ ℝ 𝔹 | `:<-` `:->` | ⟵ ⟶ |
+| `:top` `:rail` `:bot` | ╭ ┊ ╰ | `:o(` `:o)` | ❪ ❫ | `:[` `:]` | ⟦ ⟧ |
+| `:times` | × | `:approx` `:pm` | ≈ ± | `:ne` `:le` `:ge` | ≠ ≤ ≥ |
+| `:..` | ‥ | `:true` `:false` | ⊤ ⊥ | `:_2` | ₂ |
+
+So `nːℤ` is typed `n:::Z` (`::` then `:Z`). The whole table is
+[`input/glyphs.tsv`](input/glyphs.tsv), and every place you can type
+reads it:
+
+- **Browser:** the live demo's input line expands as you type;
+  Backspace right after an expansion puts the alias back. "Typing glyphs"
+  in the sidebar lists them all; click one to insert it.
+- **CLI:** the `forthlet` REPL expands each line you type (`--no-glyphs`
+  turns that off); `forthlet --glyphs` lists the table, and
+  `forthlet --expand < in.txt > out.flt` expands a file.
+- **Emacs:** load [`input/forthlet-glyphs.el`](input/forthlet-glyphs.el)
+  for `forthlet-glyphs-mode` (expand as you type, C-/ undoes,
+  C-c C-g picks by name) and `forthlet-glyphs-flt-mode` for `.flt`
+  files (no tabs, no re-indenting, so 2D columns stay put).
+- **Espanso, everywhere else:** copy
+  [`input/espanso/forthlet.yml`](input/espanso/forthlet.yml) into
+  Espanso's `match/` folder (`scripts/gen-espanso.sh` regenerates it).
+
 ## Project goals
 
 - **Forth all the way down.** The lexer, parser, registry, checker and

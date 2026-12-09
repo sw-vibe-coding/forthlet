@@ -85,6 +85,22 @@ term.addEventListener("click", () => {
   if (!window.getSelection().toString()) input.focus();
 });
 
+// ---- glyph aliases (glyphs.js, input/glyphs.tsv) ----
+import(`./glyphs.js${V}`).then(async (g) => {
+  const table = g.parseTable(await (await fetch(`glyphs.tsv${V}`)).text());
+  g.attach(input, table);
+  const box = document.getElementById("glyph-list");
+  for (const a of table) {
+    const b = document.createElement("button");
+    b.title = `${a.alias}  ${a.name}`;
+    b.innerHTML = `<span class="g"></span><span class="a"></span>`;
+    b.querySelector(".g").textContent = a.glyph;
+    b.querySelector(".a").textContent = a.alias;
+    b.onclick = () => g.insert(input, a.glyph);
+    box.appendChild(b);
+  }
+});
+
 // ---- examples ----
 fetch(`examples.json${V}`)
   .then((r) => r.json())

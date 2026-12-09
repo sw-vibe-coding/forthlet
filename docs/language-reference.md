@@ -96,13 +96,13 @@ name and code point here; the literal rendered examples live in
 | Role | Canonical glyph | ASCII/editor alias | Legacy/internal spelling |
 |---|---|---|---|
 | Mint | BLACK SMALL SQUARE U+25AA | `:mint` | `*` in old fixtures only |
-| Signature mapping | BOX DRAWINGS LIGHT HORIZONTAL U+2500 repeated plus TRIANGULAR BULLET U+2023 | TBD mnemonic | `->` in internal lowering |
-| Assignment/body input | LONG LEFTWARDS ARROW U+27F5 | TBD mnemonic | `<-` in internal lowering |
-| Data flow right | LONG RIGHTWARDS ARROW U+27F6 | TBD mnemonic | `->` in internal lowering |
-| Tuple grouping | TOP/BOTTOM PARENTHESIS glyph pair | TBD mnemonic | `(` and `)` in internal lowering |
-| Typed colon | MODIFIER LETTER TRIANGULAR COLON U+02D0 | `:` as input alias | `:` in internal lowering |
-| Operator grouping | MEDIUM LEFT/RIGHT PARENTHESIS ORNAMENT glyph pair | TBD mnemonic | `(` and `)` in internal lowering |
-| Branch rail | BOX DRAWING glyphs U+256D, U+250A, U+2570 | TBD mnemonic | none |
+| Signature mapping | BOX DRAWINGS LIGHT HORIZONTAL U+2500 repeated plus TRIANGULAR BULLET U+2023 | `:maps` (or `:hr`, `:tri`) | `->` in internal lowering |
+| Assignment/body input | LONG LEFTWARDS ARROW U+27F5 | `:<-` | `<-` in internal lowering |
+| Data flow right | LONG RIGHTWARDS ARROW U+27F6 | `:->` | `->` in internal lowering |
+| Tuple grouping | TOP/BOTTOM PARENTHESIS glyph pair | `:(` `:)` | `(` and `)` in internal lowering |
+| Typed colon | MODIFIER LETTER TRIANGULAR COLON U+02D0 | `::` | `:` in internal lowering |
+| Operator grouping | MEDIUM LEFT/RIGHT PARENTHESIS ORNAMENT glyph pair | `:o(` `:o)` | `(` and `)` in internal lowering |
+| Branch rail | BOX DRAWING glyphs U+256D, U+250A, U+2570 | `:top` `:rail` `:bot` | none |
 | Separator | `,` | same | same |
 | Slot | `_` | same | same |
 | Comment | `#` | same | same |
@@ -118,7 +118,9 @@ Useful language glyphs are also expected to fold into canonical names:
   equal, membership, and similar math symbols.
 - Logic: glyph spellings for and, or, and not.
 
-The exact mnemonic set is a usability matter, not a semantic one. `:mint`
+The full alias table is `input/glyphs.tsv` (see the README, "Typing
+glyphs"); no alias is the start of another, so each expands the moment
+it is complete. The exact mnemonic set is a usability matter, not a semantic one. `:mint`
 is the motivating example because it can serve both as a Latin/ASCII
 source spelling and as an editor trigger for BLACK SMALL SQUARE.
 

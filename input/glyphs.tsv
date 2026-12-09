@@ -1,0 +1,70 @@
+# glyphs.tsv -- Forthlet's glyph aliases: the one table the CLI REPL, the
+# browser, Emacs (forthlet-glyphs.el) and Espanso (espanso/forthlet.yml,
+# generated) all read. Type the alias; it becomes the glyph as soon as it
+# is complete. No alias may be the start of another (a test checks).
+#
+# alias	glyph	what it is
+:mint	▪	mint a name
+:maps	───‣	signature mapping (whole arrow)
+:hr	─	signature mapping shaft
+:tri	‣	signature mapping head
+:(	⎛	open tuple
+:)	⎠	close tuple
+:o(	❪	open operator
+:o)	❫	close operator
+:[	⟦	open inline Forth (forth ⟦ … ⟧)
+:]	⟧	close inline Forth
+:<-	⟵	arrow left (assign, body input)
+:->	⟶	arrow right (data flow)
+:<|	⊲	pipe left (verb ⊲ data)
+:|>	⊳	pipe right (data ⊳ verb)
+::	ː	typed colon
+:top	╭	branch rail top
+:rail	┊	branch rail
+:bot	╰	branch rail bottom
+:Z	ℤ	integers
+:R	ℝ	reals
+:N	ℕ	naturals
+:C	ℂ	complex
+:B	𝔹	booleans
+:times	×	multiply
+:div	÷	divide
+:minus	−	minus
+:approx	≈	approximately equal
+:pm	±	plus or minus
+:ne	≠	not equal
+:le	≤	less or equal
+:ge	≥	greater or equal
+:in	∈	member of
+:not	¬	not
+:and	∧	and
+:or	∨	or
+:mx	⋏	max
+:mn	⋎	min
+:..	‥	range
+:true	⊤	true
+:false	⊥	false
+:sect	§	section sign (flow operator)
+:bang	❢	heavy exclamation (flow operator)
+:opt	ˀ	raised question mark (optional result)
+:_0	₀	subscript 0
+:_1	₁	subscript 1
+:_2	₂	subscript 2
+:_3	₃	subscript 3
+:_4	₄	subscript 4
+:_5	₅	subscript 5
+:_6	₆	subscript 6
+:_7	₇	subscript 7
+:_8	₈	subscript 8
+:_9	₉	subscript 9
+:alpha	α	alpha
+:beta	β	beta
+:gamma	γ	gamma
+:delta	δ	delta
+:epsilon	ε	epsilon
+:theta	θ	theta
+:lambda	λ	lambda
+:mu	μ	mu
+:pi	π	pi
+:rho	ρ	rho
+:sigma	σ	sigma

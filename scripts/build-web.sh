@@ -15,4 +15,6 @@ cp target/wasm32-unknown-unknown/release/forthlet_web.wasm ../pages/forthlet.was
 # The Tuplet sources the examples show (examples.json "flt").
 mkdir -p ../pages/flt
 cp ../examples/*.flt ../pages/flt/
+# The glyph aliases (pages/glyphs.js; the CLI and Emacs read the same file).
+cp ../input/glyphs.tsv ../pages/glyphs.tsv
 echo "build-web: pages/forthlet.wasm ($(wc -c <../pages/forthlet.wasm | tr -d ' ') bytes)"

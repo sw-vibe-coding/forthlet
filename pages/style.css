@@ -63,3 +63,11 @@ footer {
 footer a { color: var(--dim); } footer a:hover { color: var(--accent); }
 footer .sep { opacity: 0.6; }
 @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+
+/* Glyph aliases (glyphs.js) */
+#glyphs { margin: .8rem 0; }
+#glyphs summary { cursor: pointer; color: var(--dim); font-size: .9rem; }
+#glyph-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .25rem; max-height: 18rem; overflow-y: auto; }
+#glyph-list button { display: flex; gap: .5rem; align-items: baseline; padding: .15rem .35rem; text-align: left; font-family: "JuliaMono", monospace; }
+#glyph-list .g { font-size: 1.1rem; min-width: 1.6rem; }
+#glyph-list .a { color: var(--dim); font-size: .75rem; }

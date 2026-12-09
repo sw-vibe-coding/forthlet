@@ -82,6 +82,26 @@ if ! cmp -s "${ROOT_DIR}/fixtures/spans-power.fth" \
 fi
 echo "PASS: forthlet spans fixture matches examples/power.flt"
 
+# Glyph aliases (input/glyphs.tsv): the Espanso file is generated from the
+# table; the browser and Emacs expanders must type every example back.
+# (The CLI's own checks are in cargo test.)
+scripts/gen-espanso.sh --check >/dev/null || { echo "FAIL: input/espanso/forthlet.yml is stale; run scripts/gen-espanso.sh"; exit 1; }
+echo "PASS: glyph aliases: Espanso match file is current"
+if command -v node >/dev/null; then
+  forth_new_bin >/dev/null
+  node "${ROOT_DIR}/pages/glyphs.test.mjs" >/dev/null || { echo "FAIL: pages/glyphs.js"; exit 1; }
+  echo "PASS: glyph aliases: browser expander types every example"
+else
+  echo "SKIP: glyph aliases: browser expander (no node)"
+fi
+EMACS="${EMACS:-$(command -v emacs || echo /Applications/Emacs.app/Contents/MacOS/Emacs)}"
+if [ -x "$EMACS" ]; then
+  "$EMACS" --batch -l "${ROOT_DIR}/input/forthlet-glyphs-test.el" >/dev/null 2>&1 || { echo "FAIL: input/forthlet-glyphs.el"; exit 1; }
+  echo "PASS: glyph aliases: Emacs mode types every example"
+else
+  echo "SKIP: glyph aliases: Emacs mode (no emacs)"
+fi
+
 check_fixture "forthlet spans power (Forth, from bytes)" \
   "${ROOT_DIR}/fixtures/spans-power.fth" \
   "$("${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/power.flt" | forth_words)"
