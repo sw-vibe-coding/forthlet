@@ -47,7 +47,12 @@ impl Vm {
         match (self.include)(&name) {
             Some(data) => {
                 let writing = fam != FAM_RO;
-                let id = self.add_file(OpenFile { name, data, pos: 0, writing });
+                let id = self.add_file(OpenFile {
+                    name,
+                    data,
+                    pos: 0,
+                    writing,
+                });
                 (id, 0)
             }
             None => (0, IOR_FAIL),
@@ -56,7 +61,12 @@ impl Vm {
 
     /// `CREATE-FILE` ( name -- fileid ior ): an empty file for writing.
     pub(crate) fn create_file(&mut self, name: String) -> (u32, u32) {
-        let id = self.add_file(OpenFile { name, data: Vec::new(), pos: 0, writing: true });
+        let id = self.add_file(OpenFile {
+            name,
+            data: Vec::new(),
+            pos: 0,
+            writing: true,
+        });
         (id, 0)
     }
 
@@ -88,7 +98,10 @@ impl Vm {
 
     /// `CLOSE-FILE`: a file that was written goes to the host.
     pub(crate) fn close_file(&mut self, id: u32) -> u32 {
-        let Some(slot) = id.checked_sub(1).and_then(|i| self.files.get_mut(i as usize)) else {
+        let Some(slot) = id
+            .checked_sub(1)
+            .and_then(|i| self.files.get_mut(i as usize))
+        else {
             return IOR_FAIL;
         };
         match slot.take() {

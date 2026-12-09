@@ -7,9 +7,9 @@
 use std::io::{BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
+use forthlet_embedded::embedded;
+use forthlet_version::version;
 use forthlet_vm::{Status, Vm};
-use reva_embedded::embedded;
-use reva_version::version;
 
 const USAGE: &str = "usage: forthlet [options] [file ...]
 

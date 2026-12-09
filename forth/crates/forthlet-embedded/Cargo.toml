@@ -1,0 +1,16 @@
+[package]
+name = "forthlet-embedded"
+description = "Forth sources compiled into the binary: the lib/ tree"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[features]
+default = ["embed-lib"]
+# Compile lib/ into the core so `needs` works without the files (browser).
+embed-lib = []

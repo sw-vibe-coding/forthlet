@@ -1,0 +1,11 @@
+[package]
+name = "forthlet-macros"
+description = "Boilerplate as macros for the Forthlet crates (machine_trait!)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]

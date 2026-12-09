@@ -18,12 +18,17 @@ This file records where each part came from. Design:
 
 Copied from `components/<component>/crates/<crate>`. Path dependencies
 were flattened to `../<crate>`, and package fields come from
-`forth/Cargo.toml`.
+`forth/Cargo.toml`. In step 6 every `reva-X` crate was renamed
+`forthlet-X` (module paths `reva_X::` became `forthlet_X::`), since
+nothing in them is specific to Reva any more; the table keeps the
+original names. The `REVA_*` environment variables became
+`FORTHLET_*`, the virtual install prefix is `/forthlet/`, and comments
+that described `reva.f` were reworded.
 
-| Crate | Component | Changes |
+| Original crate (now `forthlet-…`) | Component | Changes |
 |---|---|---|
 | reva-vfs, reva-memtree, reva-memfs | vfs | none |
-| reva-version | host-base | `VERSION` read from `forth/VERSION`; name, banner, repository and licence text changed to Forthlet |
+| reva-version | host-base | `VERSION` read from `forth/VERSION`; name, banner, repository and licence text changed to Forthlet; `VER_WORD` (Reva `.ver` patch) removed |
 | reva-embedded | host-base | rewritten: embeds `forth/lib/` at `/forthlet/lib`; reva.f boot patching, help index and its tests removed |
 | reva-hostcall, reva-charset | host-base | none |
 | reva-host-traits, reva-host-buffer, reva-host | host | none |
@@ -36,14 +41,12 @@ were flattened to `../<crate>`, and package fields come from
 
 All copied crates were run through `cargo fmt`.
 
-### Reference copies (`port/`, not built)
+### Reference copies (removed in step 6)
 
-These are copied whole from `components/` so the steps that need them can port them:
-`core`, `core-parts`, `core-run`, `words`, `words-base`, `words-dict`,
-`words-os`, `vm`, `web` (without its built `.wasm` files). Step 3 ports
-gate bodies from these into `crates/forthlet-vm` behind a `Vm` trait
-(design §4). Files from here go into `crates/` only when ported, and get
-a row in the table above.
+Steps 2–5 kept unbuilt copies of `core`, `core-parts`, `core-run`,
+`words`, `words-base`, `words-dict`, `words-os`, `vm` and `web` in
+`forth/port/`. They were deleted in step 6; reva-fork at the commit above
+remains the reference.
 
 ### Not copied
 
@@ -55,14 +58,15 @@ a row in the table above.
 
 | Crate | What |
 |---|---|
-| forthlet-vm | the VM: memory, stacks, token-threaded inner interpreter, 61 primitives, and a Rust-built kernel dictionary with hand-assembled `INTERPRET` and `QUIT` (step 3) |
-| forthlet-cli | the `forthlet` command: files, `-e`, then standard input; `--max-steps` |
+| forthlet-vm | the VM: memory, stacks, token-threaded inner interpreter, 70 primitives, a Rust-built stage-A kernel with hand-assembled `INTERPRET` and `QUIT` (step 3), file words and boot images (step 5) |
+| forthlet-cli | the `forthlet` command: boots `lib/kernel.img` (or `--stage-a`, `--image`), then files, `-e`, standard input; `--max-steps` |
 
 Code reused from reva-fork in `forthlet-vm`: `NUMBER` and the outer
-interpreter's number conversion call `reva_words_text::number::parse_single`
+interpreter's number conversion call `forthlet_words_text::number::parse_single`
+(originally `reva_words_text`)
 (so `$ff`, `-12` and `'c` all work), and `.` calls `format_r`. The stack
 methods keep the names of reva-fork's `Machine` API (`upsh`, `upop`,
-`rpush`, `rpop`) so gate bodies from `port/` can be ported with few
+`rpush`, `rpop`) so gate bodies from reva-fork can be ported with few
 edits. The remaining primitive bodies are new code: Reva wrote them as x86
 instruction bytes.
 
@@ -100,6 +104,6 @@ dictionary, control flow resolved at compile time with offsets relative
 to the offset cell) but the code is rewritten. It writes target cells
 into a buffer and saves a Forthlet boot image instead of emitting COR24
 assembler text, and it drops the COR24 assembler vocabulary.
-`lib/kernel.fth` is new; its `INTERPRET` follows forth-in-forth`s.
+`lib/kernel.fth` is new; its `INTERPRET` follows forth-in-forth's.
 
 `lib/core/files.fth` (COUNT, +!, S=, R/O W/O R/W) is new.

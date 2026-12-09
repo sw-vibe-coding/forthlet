@@ -9,7 +9,7 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 license = "MIT"
-authors = ["Michael A. Wright", "Reva development team"]
+authors = ["Michael A. Wright"]
 rust-version = "1.89"
 
 [profile.release]

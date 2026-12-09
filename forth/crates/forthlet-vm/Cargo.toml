@@ -9,4 +9,4 @@ authors.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-reva-words-text = { path = "../reva-words-text" }
+forthlet-words-text = { path = "../forthlet-words-text" }

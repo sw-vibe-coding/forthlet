@@ -2,8 +2,10 @@ MIT License
 
 Copyright (c) 2026 Michael A. Wright
 
-This license applies to the portable Reva core in this directory (components/) and its scripts (scripts/).
-The original Reva Forth it runs is in the public domain; see ../LICENSE.
+This license applies to the crates in this directory (crates/), including
+those that began as reva-fork's portable core (components/, same license
+and copyright holder); see PROVENANCE.md. Reva Forth itself is public
+domain and none of it is copied here.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -110,11 +110,12 @@ Early, and mid-rebuild:
   `.flt` examples have lexer, parser and checker traces. Much of that
   is fixed-string matching or shell parsing, which the current plan
   replaces.
-- **Now.** `forth/` holds Forthlet's own Forth as a Cargo workspace:
-  host crates from reva-fork, a token-threaded VM with 62 primitives,
-  and the `forthlet` command, which boots sw-cor24-forth's
-  Forth-in-Forth layers to a working REPL. Next: a boot image built by a
-  Forth cross-compiler, then the Forthlet test suite moves onto it.
+- **Now.** `forth/` holds Forthlet's own Forth as a Cargo workspace: a
+  token-threaded VM with 70 primitives, its host crates, and the
+  `forthlet` command. The command boots a kernel image that Forth
+  cross-compiles from Forth source (`forth/lib/kernel.fth`), then loads
+  sw-cor24-forth's Forth-in-Forth layers to a working REPL. Next: the
+  Forthlet test suite moves onto it.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).
@@ -187,6 +188,17 @@ COR24 era. They move onto the new Forth in step 6 of the plan.
 - [sw-cor24-plsw](https://github.com/sw-embed/sw-cor24-plsw): PL/SW, whose
   `GEN DO` inspired inline Forth
 
+## Acknowledgements
+
+Forthlet's Forth began as a copy of parts of
+[reva-fork](https://github.com/softwarewrighter/reva-fork), a Rust host
+for Ron Aaron's Reva Forth: its host crates (file system, terminal, line
+editing, history, version) and its number parsing and formatting. None
+of Reva's x86 emulation or Win32 code came along, so the crates now
+carry Forthlet's name. The Forth layers and the cross-compiler follow
+[sw-cor24-forth](https://github.com/sw-embed/sw-cor24-forth).
+[`forth/PROVENANCE.md`](forth/PROVENANCE.md) records what came from where.
+
 ## Links
 
 - Blog: [Software Wrighter Lab](https://software-wrighter-lab.github.io/)
@@ -200,5 +212,5 @@ Copyright (c) 2026 Michael A Wright
 ## License
 
 MIT. See [`LICENSE`](LICENSE) and [`COPYRIGHT`](COPYRIGHT). The crates
-copied from reva-fork are MIT too ([`forth/LICENSE-MIT`](forth/LICENSE-MIT));
+that began as reva-fork code keep its MIT license ([`forth/LICENSE-MIT`](forth/LICENSE-MIT));
 see [`forth/PROVENANCE.md`](forth/PROVENANCE.md).

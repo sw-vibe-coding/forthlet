@@ -4,13 +4,13 @@
 //! Forth layers can run on top (see `docs/new-forth-design.md` §4).
 //! Number parsing and printing reuse reva-fork's `reva-words-text`
 //! (`parse_single`, `format_r`). Most other bodies are new, because in
-//! Reva they were x86 instruction bytes.
+//! reva-fork they were x86 instruction bytes.
 
 use crate::{
     CELL, DOCOL, F_HIDDEN, F_IMMEDIATE, Fault, R, Trap, VAR_BASE, VAR_HERE, VAR_LATEST, VAR_STATE,
     Vm,
 };
-use reva_words_text::number::{format_r, parse_single};
+use forthlet_words_text::number::{format_r, parse_single};
 
 macro_rules! prims {
     ($($v:ident = $name:literal $(, $flag:ident)?;)*) => {
@@ -129,7 +129,7 @@ impl Vm {
         Ok(())
     }
 
-    /// `n` as text in `BASE`, signed, then a space (reva's `(.r)` digits).
+    /// `n` as text in `BASE`, signed, then a space (as reva-fork's `(.r)` digits).
     fn dot(&mut self, n: i32) -> R {
         let base = self.fetch(VAR_BASE)?.clamp(2, 36);
         if n < 0 {

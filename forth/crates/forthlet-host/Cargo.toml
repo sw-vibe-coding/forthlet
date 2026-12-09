@@ -1,0 +1,25 @@
+[package]
+name = "forthlet-host"
+description = "The host side of Forthlet.s Forth: the Host trait, host calls, the file system, embedded sources, version, encodings"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+forthlet-version = { path = "../forthlet-version" }
+forthlet-embedded = { path = "../forthlet-embedded", default-features = false }
+forthlet-hostcall = { path = "../forthlet-hostcall" }
+forthlet-charset = { path = "../forthlet-charset" }
+forthlet-vfs = { path = "../forthlet-vfs" }
+forthlet-memtree = { path = "../forthlet-memtree" }
+forthlet-memfs = { path = "../forthlet-memfs" }
+forthlet-host-traits = { path = "../forthlet-host-traits" }
+forthlet-host-buffer = { path = "../forthlet-host-buffer" }
+
+[features]
+default = ["embed-lib"]
+# Compile lib/ into the core so `needs` works without the files (browser).
+embed-lib = ["forthlet-embedded/embed-lib"]

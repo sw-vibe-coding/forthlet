@@ -1,0 +1,15 @@
+[package]
+name = "forthlet-host-buffer"
+description = "BufferHost: output in memory, an in-memory file system"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+forthlet-host-traits = { path = "../forthlet-host-traits" }
+forthlet-vfs = { path = "../forthlet-vfs" }
+forthlet-memfs = { path = "../forthlet-memfs" }
+forthlet-hostcall = { path = "../forthlet-hostcall" }

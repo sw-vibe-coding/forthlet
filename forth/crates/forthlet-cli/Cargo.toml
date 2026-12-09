@@ -14,5 +14,5 @@ path = "src/main.rs"
 
 [dependencies]
 forthlet-vm = { path = "../forthlet-vm" }
-reva-version = { path = "../reva-version" }
-reva-embedded = { path = "../reva-embedded" }
+forthlet-version = { path = "../forthlet-version" }
+forthlet-embedded = { path = "../forthlet-embedded" }

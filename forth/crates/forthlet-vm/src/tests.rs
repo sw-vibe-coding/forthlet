@@ -331,7 +331,10 @@ fn written_files_go_to_the_host() {
     assert_eq!(vm.write_file(0x2000, 2, id).unwrap(), 0);
     assert_eq!(vm.close_file(id), 0);
     assert_eq!(vm.close_file(id), IOR_FAIL, "closed twice");
-    assert_eq!(vm.take_written_files(), vec![("a.txt".to_string(), b"hi".to_vec())]);
+    assert_eq!(
+        vm.take_written_files(),
+        vec![("a.txt".to_string(), b"hi".to_vec())]
+    );
 }
 
 #[test]
@@ -375,10 +378,16 @@ fn bad_images_are_refused() {
     let mut src = Vm::new(1 << 18);
     src.boot().expect("boot");
     let image = src.save_image().unwrap();
-    assert_eq!(vm.load_image(&image[..image.len() - 1]), Err(ImageError::Truncated));
+    assert_eq!(
+        vm.load_image(&image[..image.len() - 1]),
+        Err(ImageError::Truncated)
+    );
     let mut moved = image.clone();
     moved[9] = 0x08; // origin 0x400 -> 0x800 (little-endian)
-    assert!(matches!(vm.load_image(&moved), Err(ImageError::WrongOrigin(_))));
+    assert!(matches!(
+        vm.load_image(&moved),
+        Err(ImageError::WrongOrigin(_))
+    ));
 }
 
 #[test]

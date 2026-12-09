@@ -105,5 +105,8 @@ fn checked_in_kernel_image_is_current() {
 fn kernel_image_rebuilds_itself() {
     let from_image = xcomp(&[], "self");
     let from_stage_a = xcomp(&["--stage-a"], "a2");
-    assert!(from_image == from_stage_a, "image and stage-A builds differ");
+    assert!(
+        from_image == from_stage_a,
+        "image and stage-A builds differ"
+    );
 }

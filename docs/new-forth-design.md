@@ -317,3 +317,17 @@ The kernel image is now built by Forth from Forth source.
 Still Rust: the primitives and the stage-A kernel, which the bootstrap
 needs. A later step can retire stage A by building from the checked-in
 image only.
+
+## 16. Renamed (step 6)
+
+Nothing Reva-specific is left (no x86 emulation, no Win32, no `reva.f`),
+so the `reva-*` crates are now `forthlet-*`, the `REVA_*` environment
+variables are `FORTHLET_*`, and the unbuilt `forth/port/` copies are
+gone. reva-fork is credited in `forth/PROVENANCE.md`, `forth/LICENSE-MIT`
+and the README's Acknowledgements; earlier sections of this document
+keep the original crate names because they record what was copied.
+
+Noted, not fixed (behaviour was out of scope): `forthlet_hostpath::
+paths::install_root()` defaults to `CARGO_MANIFEST_DIR/../../../..`,
+which fit reva-fork's `components/X/crates/Y` layout; here the root is
+`../..` (`forth/`). Nothing uses `StdFs` yet; fix it when the CLI does.
