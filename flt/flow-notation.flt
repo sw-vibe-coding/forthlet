@@ -1,0 +1,10 @@
+        a ⟵ b
+        b ⟶ a
+
+        verb ⊲ data
+        data ⊳ verb
+
+        var ⟵❪+❫ 5
+        a ⟵❪§❫ b
+        b ❪§❫⟶ a
+        a ⟵❪❢❫

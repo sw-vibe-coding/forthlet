@@ -10,6 +10,7 @@
 // worker -> page  echo   { text }        a queued line, as it is fed
 //                 output { text }        what Forth printed
 //                 status { status }      "booting" "running" "ready" "halted"
+//                 build  { text }        "host sha timestamp" of this build
 //                 error  { message }
 
 const SLICE = 250000;
@@ -89,6 +90,8 @@ onmessage = async (e) => {
     if (m.type === "init") {
       const { instance } = await WebAssembly.instantiateStreaming(fetch(m.wasm), {});
       x = instance.exports;
+      x.fl_build();
+      postMessage({ type: "build", text: output() });
       boot(true);
     } else if (m.type === "lines") {
       if (halted) return;

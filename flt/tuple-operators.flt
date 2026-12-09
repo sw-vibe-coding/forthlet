@@ -1,0 +1,6 @@
+        largest ⟵ a ⋏ b
+        q , r   ⟵ a ⋏₂ b
+        a , b   ⟵ a ⋎₂ b
+
+        quotient              ⟵ a ÷ b
+        integer , fractional  ⟵ a ÷₂ b

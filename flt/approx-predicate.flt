@@ -1,0 +1,16 @@
+        if α ≈ β ± ρ % then
+          X
+        else
+          Y
+
+        a ≈ b ± p %
+
+        if 100 ≈ 102 ± 5 % then
+          X
+        else
+          Y
+
+        if 100 ≈ 120 ± 5 % then
+          X
+        else
+          Y

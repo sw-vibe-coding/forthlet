@@ -1,0 +1,9 @@
+plot ⎛x y  color  transparency⎠ ───‣ ⎛successˀ⎠
+
+        ▪coord₂ ───‣ ⎛x y⎠
+         coord₂ ⟵ 3 , 9
+         plot⎛coord₂ Red 50%⎠
+
+        ▪point₄ ───‣ ⎛x y color transparency⎠
+         point₄ ⟵ 3 , 9 , Red , 50%
+         plot⎛point₄⎠
