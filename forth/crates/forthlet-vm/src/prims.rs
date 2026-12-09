@@ -97,6 +97,8 @@ prims! {
     Token = "(TOKEN)";
     More = "(MORE?)";
     OkPrompt = "(OK)";
+    LShift = "LSHIFT";
+    RShift = "RSHIFT";
 }
 
 impl Prim {
@@ -240,6 +242,9 @@ impl Vm {
             And => self.binop(|a, b| a & b)?,
             Or => self.binop(|a, b| a | b)?,
             Xor => self.binop(|a, b| a ^ b)?,
+            // Logical shifts; 32 or more places gives 0.
+            LShift => self.binop(|a, n| a.checked_shl(n).unwrap_or(0))?,
+            RShift => self.binop(|a, n| a.checked_shr(n).unwrap_or(0))?,
             Nand => self.binop(|a, b| !(a & b))?,
             Less => {
                 let b = self.ipop()?;

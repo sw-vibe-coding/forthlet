@@ -47,6 +47,9 @@
 : 1-      1 - ;
 : NEGATE  0 SWAP - ;
 : ABS     DUP 0< IF NEGATE THEN ;
+\ Forthlet: 2* and 2/ (standard; 2/ is an arithmetic shift, so -7 2/ is -4).
+: 2*      1 LSHIFT ;
+: 2/      DUP 0< IF -1 XOR 1 RSHIFT -1 XOR ELSE 1 RSHIFT THEN ;
 
 \ ---- Division helpers on top of /MOD ----
 : /     /MOD SWAP DROP ;

@@ -29,6 +29,7 @@ PRIM: INCLUDE
 PRIM: OPEN-FILE PRIM: CREATE-FILE PRIM: READ-FILE PRIM: WRITE-FILE
 PRIM: CLOSE-FILE PRIM: SAVE-IMAGE
 PRIM: (PRIM)    PRIM: (UNDEFINED) PRIM: (OK)
+PRIM: LSHIFT    PRIM: RSHIFT
 
 \ ---- The outer interpreter ----
 \ INTERPRET ( -- ) interpret or compile each token of the line.

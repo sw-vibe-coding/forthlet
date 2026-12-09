@@ -106,6 +106,7 @@ fn arithmetic_and_logic() {
     assert_eq!(stack("-17 5 /MOD"), vec![-2, -3]);
     assert_eq!(stack("12 10 AND 12 10 OR 12 10 XOR"), vec![8, 14, 6]);
     assert_eq!(stack("-1 -1 NAND 0 0 NAND"), vec![0, -1]);
+    assert_eq!(stack("1 3 LSHIFT -8 28 RSHIFT 1 32 LSHIFT"), vec![8, 15, 0]);
     assert_eq!(stack("1 2 < 2 1 < -1 0 <"), vec![-1, 0, -1]);
 }
 
