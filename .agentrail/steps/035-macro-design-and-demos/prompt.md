@@ -1,0 +1,1 @@
+User requests: plan compile-time macros (Rust/Lisp-like, in the 2D language with inline Forth); macro examples and demos for templating, code gen, higher-order functions; a non-trivial demo app (game or puzzle).

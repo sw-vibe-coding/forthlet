@@ -1,0 +1,8 @@
+number = 34
+slug = "sudoku-demo"
+status = "pending"
+description = "A Sudoku solver in Tuplet: the puzzle as a 2D grid in the source, macros gene..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T13:23:41"
+commits = []

@@ -1,0 +1,1 @@
+Procedural macros: compile-time bodies with loops and locals, block arguments (rows on a rail), {xs…} splicing, hygiene renaming. Acceptance: examples/macro-enum.flt and macro-examples.flt run from source.

@@ -1,0 +1,8 @@
+number = 31
+slug = "macro-templates"
+status = "pending"
+description = "Implement template macros per docs/macros.md: Name! calls, ⌜ ⌝ quote rect..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T13:23:41"
+commits = []

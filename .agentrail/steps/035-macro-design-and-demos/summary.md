@@ -1,0 +1,1 @@
+docs/macros.md design (! macros, ⌜⌝ 2D quote rectangles, {holes}, phases, hygiene, Forth lowering, plan, open questions); four macro-*.flt examples; live demo of all four lowered to Forth with expansions shown; EVALUATE/POSTPONE/LITERAL/DEFER/IS/MOVE and meta.fth added; steps 30-34 planned (Life and Sudoku demos).

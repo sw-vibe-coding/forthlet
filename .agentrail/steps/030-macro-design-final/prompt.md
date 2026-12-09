@@ -1,0 +1,1 @@
+Read docs/macros.md. Settle its open questions with the user (macro marker !, quote glyphs, hygiene default, pure-Forth macro bodies, expansion limits) and fold the decisions into docs/language-reference.md. Design only.

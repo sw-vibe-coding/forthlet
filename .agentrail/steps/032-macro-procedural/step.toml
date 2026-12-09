@@ -1,0 +1,8 @@
+number = 32
+slug = "macro-procedural"
+status = "pending"
+description = "Procedural macros: compile-time bodies with loops and locals, block arguments..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T13:23:41"
+commits = []

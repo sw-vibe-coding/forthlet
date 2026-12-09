@@ -1,0 +1,8 @@
+number = 30
+slug = "macro-design-final"
+status = "pending"
+description = "Read docs/macros.md. Settle its open questions with the user (macro marker !,..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T13:23:41"
+commits = []

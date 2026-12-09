@@ -1,0 +1,1 @@
+Life (the cellular automaton) written in Tuplet as the showcase app: patterns drawn in the source as 2D blocks via a Pattern! macro, macro-unrolled neighbour counting, inline Forth for bit work (LSHIFT/RSHIFT), animated in the browser demo.

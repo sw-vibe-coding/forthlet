@@ -1,0 +1,8 @@
+number = 33
+slug = "life-demo"
+status = "pending"
+description = "Life (the cellular automaton) written in Tuplet as the showcase app: patterns..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T13:23:41"
+commits = []

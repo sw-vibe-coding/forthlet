@@ -1,0 +1,1 @@
+A Sudoku solver in Tuplet: the puzzle as a 2D grid in the source, macros generating the 27 unit checks, inline Forth for candidate masks and backtracking; on the live demo.
