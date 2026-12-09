@@ -33,6 +33,10 @@ find "$tmp/site" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 (cd pages && find . -type f ! -name '*.out' ! -name .gitignore -print0 |
   xargs -0 -I{} rsync -R {} "$tmp/site/")
 touch "$tmp/site/.nojekyll"
+# Stamp the version on the page's own files (app.js reads it and adds it
+# to everything it fetches), so browsers do not mix cached and new files.
+sed -i.bak -e "s|href=\"style.css\"|href=\"style.css?v=$src\"|" -e "s|src=\"app.js\"|src=\"app.js?v=$src\"|" "$tmp/site/index.html"
+rm -f "$tmp/site/index.html.bak"
 git -C "$tmp/site" add -A
 if git -C "$tmp/site" diff --cached --quiet; then
   echo "publish-pages: no changes"
