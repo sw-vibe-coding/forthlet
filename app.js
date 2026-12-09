@@ -5,7 +5,10 @@ const term = document.getElementById("term");
 const input = document.getElementById("input");
 const statusEl = document.getElementById("status");
 const list = document.getElementById("examples");
-const worker = new Worker("forthlet-worker.js");
+// The site version (publish-pages.sh stamps ?v=<sha> on app.js): every
+// file is fetched with it, so a new publish never mixes with cached files.
+const V = new URL(import.meta.url).search;
+const worker = new Worker(`forthlet-worker.js${V}`);
 
 function write(text, cls) {
   const span = document.createElement("span");
@@ -39,7 +42,7 @@ worker.onmessage = (e) => {
     document.getElementById("build").textContent = `Build (${m.text})`;
   } else if (m.type === "error") write(`*** ${m.message}\n`, "error");
 };
-worker.postMessage({ type: "init", wasm: "forthlet.wasm" });
+worker.postMessage({ type: "init", wasm: `forthlet.wasm${V}` });
 
 function greet() {
   write("Forthlet Forth: a token-threaded VM booted from a Forth-built kernel image.\n", "banner");
@@ -83,17 +86,17 @@ term.addEventListener("click", () => {
 });
 
 // ---- examples ----
-fetch("examples.json")
+fetch(`examples.json${V}`)
   .then((r) => r.json())
   .then((examples) => {
     for (const ex of examples) {
       const b = document.createElement("button");
       b.textContent = ex.title;
       b.onclick = async () => {
-        const src = await (await fetch(`examples/${ex.file}`)).text();
+        const src = await (await fetch(`examples/${ex.file}${V}`)).text();
         write(`\n── ${ex.title} ──\n`, "banner");
         if (ex.flt) {
-          const flt = await (await fetch(`flt/${ex.flt}`)).text();
+          const flt = await (await fetch(`flt/${ex.flt}${V}`)).text();
           write(`examples/${ex.flt}:\n`, "dim");
           write(flt.endsWith("\n") ? flt : flt + "\n", "flt");
         }
