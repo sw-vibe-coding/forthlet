@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forthlet: live demo</title>
+<link rel="icon" href="forthlet-dragon.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="forthlet-dragon.jpg" alt="The Forthlet Dragon" width="96" height="96">
+  <div>
+    <h1>Forthlet</h1>
+    <p>A 2D glyph language built on its own Forth. This page runs
+    <strong>Forthlet's Forth</strong> in your browser: a token-threaded VM
+    (Rust, compiled to WebAssembly) booting a kernel image that Forth
+    cross-compiled from Forth source.
+    <a href="https://github.com/sw-vibe-coding/forthlet">Source on GitHub</a>.</p>
+  </div>
+</header>
+<main>
+  <nav>
+    <h2>Examples</h2>
+    <ul id="examples"></ul>
+    <p class="hint">Click one to run it, or type Forth below. Words are
+    upper case (<code>DUP</code>, <code>SWAP</code>, <code>.</code>).
+    ↑/↓ recall lines; Ctrl-C or Stop interrupts.</p>
+    <p class="hint">Coming as the project grows: <code>.flt</code> source with
+    Tuplet glyphs, minting verbs, inline Forth, tuples.</p>
+  </nav>
+  <section class="console">
+    <div class="bar">
+      <span id="status" data-status="booting">loading…</span>
+      <span class="buttons">
+        <button id="stop">Stop</button>
+        <button id="clear">Clear</button>
+        <button id="reset">Reset</button>
+      </span>
+    </div>
+    <pre id="term" aria-live="polite"></pre>
+    <div class="prompt"><span>›</span><input id="input" autocomplete="off"
+      autocapitalize="off" spellcheck="false" aria-label="Forth input"></div>
+  </section>
+</main>
+<footer>Copyright (c) 2026 Michael A Wright · MIT License ·
+  <a href="https://github.com/sw-vibe-coding/forthlet/blob/main/forth/PROVENANCE.md">provenance</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

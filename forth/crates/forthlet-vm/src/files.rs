@@ -3,7 +3,9 @@
 //! The VM never touches a file system. `OPEN-FILE` reads a whole file
 //! through the host's `include` resolver; files opened with
 //! `CREATE-FILE` collect what is written, and `CLOSE-FILE` hands them to
-//! the host through [`Vm::take_written_files`]. That keeps the VM the
+//! the host through [`Vm::take_written_files`]. Files written in a session
+//! stay readable by `OPEN-FILE` (before the host's copy), so a program can
+//! read back what it wrote. That keeps the VM the
 //! same in the terminal and in the browser.
 
 use crate::{Fault, Vm};
@@ -44,7 +46,12 @@ impl Vm {
 
     /// `OPEN-FILE` ( name fam -- fileid ior ): 0 and `IOR_FAIL` if absent.
     pub(crate) fn open_file(&mut self, name: String, fam: u32) -> (u32, u32) {
-        match (self.include)(&name) {
+        match self
+            .saved
+            .get(&name)
+            .cloned()
+            .or_else(|| (self.include)(&name))
+        {
             Some(data) => {
                 let writing = fam != FAM_RO;
                 let id = self.add_file(OpenFile {
@@ -107,12 +114,19 @@ impl Vm {
         match slot.take() {
             Some(f) => {
                 if f.writing {
-                    self.written.push((f.name, f.data));
+                    self.keep_written(f.name, f.data);
                 }
                 0
             }
             None => IOR_FAIL,
         }
+    }
+
+    /// A file written in this session: `OPEN-FILE` reads it from now on,
+    /// and the host gets it from [`Vm::take_written_files`].
+    pub(crate) fn keep_written(&mut self, name: String, data: Vec<u8>) {
+        self.saved.insert(name.clone(), data.clone());
+        self.written.push((name, data));
     }
 
     /// Files closed after writing (and saved images) since the last

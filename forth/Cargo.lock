@@ -143,5 +143,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "forthlet-web"
+version = "0.1.0"
+dependencies = [
+ "forthlet-embedded",
+ "forthlet-vm",
+]
+
+[[package]]
 name = "forthlet-words-text"
 version = "0.1.0"

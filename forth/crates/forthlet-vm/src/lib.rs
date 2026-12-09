@@ -165,6 +165,12 @@ pub struct Vm {
     files: Vec<Option<files::OpenFile>>,
     /// Files written and closed, for the host to store.
     written: Vec<(String, Vec<u8>)>,
+    /// How many bytes at the front of `input` came from `INCLUDE`.
+    included: usize,
+    /// The last newline read was an included file's.
+    line_included: bool,
+    /// Every file written this session, by name, for `OPEN-FILE`.
+    saved: std::collections::BTreeMap<String, Vec<u8>>,
     /// Execution tokens the compiler needs.
     pub(crate) xt_lit: u32,
     pub(crate) xt_exit: u32,
@@ -201,6 +207,9 @@ impl Vm {
             include: |_| None,
             files: Vec::new(),
             written: Vec::new(),
+            saved: Default::default(),
+            included: 0,
+            line_included: false,
             xt_lit: 0,
             xt_exit: 0,
         };
@@ -375,15 +384,33 @@ impl Vm {
 
     /// Next input byte, or block / halt at the end.
     pub(crate) fn key(&mut self) -> R<u8> {
-        match self.input.pop_front() {
+        match self.pop_input() {
             Some(b) => Ok(b),
             None if self.input_closed => Err(Trap::Halt),
             None => Err(Trap::Block),
         }
     }
 
+    /// Take one input byte, keeping count of the bytes that came from
+    /// `INCLUDE` (see [`Vm::push_front_input`]).
+    fn pop_input(&mut self) -> Option<u8> {
+        let b = self.input.pop_front()?;
+        if b == b'\n' {
+            self.line_included = self.included > 0;
+        }
+        self.included = self.included.saturating_sub(1);
+        Some(b)
+    }
+
+    /// Whether the line that just ended came from an `INCLUDE`d file (then
+    /// `(OK)` prints no prompt).
+    pub(crate) fn line_was_included(&self) -> bool {
+        self.line_included
+    }
+
     /// Put `text` in front of the remaining input, so it is read next.
     pub fn push_front_input(&mut self, text: &[u8]) {
+        self.included += text.len();
         for b in text.iter().rev() {
             self.input.push_front(*b);
         }
@@ -391,7 +418,7 @@ impl Vm {
 
     /// Skip the rest of the current line.
     fn skip_line(&mut self) {
-        while let Some(b) = self.input.pop_front() {
+        while let Some(b) = self.pop_input() {
             if b == b'\n' {
                 break;
             }
@@ -409,13 +436,13 @@ impl Vm {
             return Ok(WORD_BUFFER);
         }
         while matches!(self.input.front(), Some(b' ' | b'\t' | b'\r')) {
-            self.input.pop_front();
+            self.pop_input();
         }
         match self.input.front() {
             None if self.input_closed => return Err(Trap::Halt),
             None => return Err(Trap::Block),
             Some(b'\n') => {
-                self.input.pop_front();
+                self.pop_input();
                 self.more = false;
                 self.cstore(WORD_BUFFER, 0)?;
                 return Ok(WORD_BUFFER);
@@ -432,9 +459,10 @@ impl Vm {
             None => return Err(Trap::Block),
         };
         let token: Vec<u8> = self.input.drain(..len).collect();
+        self.included = self.included.saturating_sub(len);
         self.more = true;
         if matches!(self.input.front(), Some(b' ' | b'\t' | b'\r')) {
-            self.input.pop_front();
+            self.pop_input();
         }
         let n = token.len().min(255);
         self.cstore(WORD_BUFFER, n as u8)?;
@@ -555,6 +583,19 @@ impl Vm {
                 },
             }
         }
+    }
+
+    /// Stop the running word (a Stop button, Ctrl-C): drop pending input,
+    /// print "interrupted", and go back to `QUIT`. False before boot.
+    pub fn interrupt(&mut self) -> bool {
+        let Some(q) = self.quit_body else {
+            return false;
+        };
+        self.input.clear();
+        self.included = 0;
+        self.more = false;
+        self.abort("interrupted", q);
+        true
     }
 
     /// Report `msg`, reset the stacks and state, drop the rest of the

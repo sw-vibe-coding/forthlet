@@ -466,7 +466,7 @@ impl Vm {
             SaveImage => {
                 let name = self.string_arg()?;
                 let image = self.save_image()?;
-                self.written.push((name, image));
+                self.keep_written(name, image);
             }
             PrimToken => {
                 let name = self.string_arg()?;
@@ -498,7 +498,7 @@ impl Vm {
             Token => return self.interpret_token(),
             More => self.push_flag(self.more)?,
             OkPrompt => {
-                if self.prompt && !self.compiling() {
+                if self.prompt && !self.compiling() && !self.line_was_included() {
                     self.print(" ok\n");
                 }
             }

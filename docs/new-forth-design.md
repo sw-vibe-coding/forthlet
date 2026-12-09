@@ -331,3 +331,27 @@ Noted, not fixed (behaviour was out of scope): `forthlet_hostpath::
 paths::install_root()` defaults to `CARGO_MANIFEST_DIR/../../../..`,
 which fit reva-fork's `components/X/crates/Y` layout; here the root is
 `../..` (`forth/`). Nothing uses `StdFs` yet; fix it when the CLI does.
+
+## 17. As built (step 7): the live demo
+
+- **`crates/forthlet-web`**: a `cdylib` for `wasm32-unknown-unknown`
+  with no imports. Exports `fl_boot`, `fl_input`/`fl_feed`,
+  `fl_run(budget)`, `fl_output`/`fl_output_len`, `fl_interrupt`. It
+  boots the embedded `lib/kernel.img` and then `lib/boot.fth`, the same
+  as the CLI. About 115 KB.
+- **`pages/`**: `index.html`, `app.js` (terminal, input history, examples
+  picker), `forthlet-worker.js` (runs the VM in 250k-step slices, feeds
+  queued lines one at a time and echoes each, handles Stop and Reset),
+  `examples.json` plus `examples/*.fth`. Each example has a `.out`, and
+  `crates/forthlet-web/tests/examples.rs` runs it through the same
+  boot/run path (`BLESS=1` rewrites them).
+- **VM changes**: `Vm::interrupt()` (Stop, Ctrl-C); files written in a
+  session are readable by `OPEN-FILE`, so a program can read back what
+  it wrote; `(OK)` prints no prompt after lines that came from an
+  `INCLUDE`d file (the VM counts included bytes at the front of input).
+- **Scripts**: `scripts/build-web.sh` builds `pages/forthlet.wasm`
+  (not committed); `scripts/publish-pages.sh` copies `pages/` onto the
+  `gh-pages` branch through a temporary worktree and pushes.
+
+Adding a demo: put `NN-name.fth` in `pages/examples/`, list it in
+`pages/examples.json`, bless its `.out`, publish.

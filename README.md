@@ -27,6 +27,11 @@ The mapping `⎛nːℤ eːℤ⎠ ───‣ ⎛pːℤ⎠` is also a Forth stac
 Tuplet's tuples live on the data stack, minted verbs are dictionary
 entries, and Tuplet source can drop into Forth where it needs to.
 
+**Try it live:** <https://sw-vibe-coding.github.io/forthlet/> runs Forthlet's
+Forth in your browser, with examples (Power, loops, and the kernel
+rebuilding itself from Forth source). Forthlet programs (`.flt`) join
+it as the plan moves the language into Forth.
+
 ## Forth inside Forthlet
 
 > **Proposed syntax.** Inline Forth is designed in step 13 of the plan
@@ -139,8 +144,9 @@ cargo test                     # unit and CLI tests
 ```
 
 The `forthlet` command takes Forth files and `-e TEXT` to evaluate, and
-`--max-steps N` gives deterministic test runs. It boots a 62-primitive
-kernel, then loads the Forth-in-Forth layers from `forth/lib/` (`IF`,
+`--max-steps N` gives deterministic test runs. It boots
+`forth/lib/kernel.img`, a kernel image that Forth cross-compiles from
+`forth/lib/kernel.fth` (`scripts/build-kernel.sh` rebuilds it), then loads the Forth-in-Forth layers from `forth/lib/` (`IF`,
 `DO ... LOOP`, `VARIABLE`, strings, `.S`, `WORDS`, `SEE`, ...):
 
 ```bash
@@ -150,9 +156,13 @@ kernel, then loads the Forth-in-Forth layers from `forth/lib/` (`IF`,
 
 `--bare` skips the layers and leaves only the primitives.
 
+The live demo builds with `scripts/build-web.sh` (WebAssembly, into
+`pages/`; serve that directory with any static file server) and is
+published to the `gh-pages` branch by `scripts/publish-pages.sh`.
+
 The Forthlet test suite (`./scripts/test.sh`) and the editable demos
 (`./scripts/run-flt.sh examples/power.flt "Power(2, 8)"`) are from the
-COR24 era. They move onto the new Forth in step 6 of the plan.
+COR24 era. They move onto the new Forth in a later step of the plan.
 
 ## Repository layout
 
@@ -164,6 +174,7 @@ COR24 era. They move onto the new Forth in step 6 of the plan.
 | `scripts/` | test harness and demo runners |
 | `forth/` | Forthlet's Forth: VM, CLI and hosts (Rust), and `lib/` (Forth) |
 | `forth/PROVENANCE.md` | where each copied part came from |
+| `pages/` | the live demo: page, Web Worker, examples (`pages/examples/*.fth` with expected output) |
 | `docs/` | language reference, plans and design |
 | `images/` | the Forthlet Dragon |
 

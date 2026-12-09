@@ -403,3 +403,35 @@ fn prim_token_names_a_primitive() {
 fn undefined_raises_the_name_fault() {
     assert_eq!(out(": T WORD (UNDEFINED) ; T FROB 7 ."), "FROB ?\n");
 }
+
+#[test]
+fn written_files_can_be_read_back() {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    let (id, _) = vm.create_file("w".into());
+    vm.cstore(0x2000, b'z').unwrap();
+    vm.write_file(0x2000, 1, id).unwrap();
+    vm.close_file(id);
+    let (id, ior) = vm.open_file("w".into(), FAM_RO);
+    assert_eq!(
+        ior, 0,
+        "the include resolver does not have it; the session does"
+    );
+    assert_eq!(vm.read_file(0x3000, 9, id).unwrap(), (1, 0));
+    assert_eq!(vm.cfetch(0x3000).unwrap(), b'z');
+}
+
+#[test]
+fn prompt_follows_typed_lines_not_included_ones() {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    vm.include = |n| (n == "f").then(|| b"1 .\n2 .\n3 .\n".to_vec());
+    vm.prompt = true;
+    vm.feed(b"INCLUDE f\n4 .\n");
+    vm.close_input();
+    assert_eq!(vm.run(1_000_000), Status::Halted);
+    assert_eq!(
+        String::from_utf8(vm.take_output()).unwrap(),
+        "1 2 3  ok\n4  ok\n"
+    );
+}

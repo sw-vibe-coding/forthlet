@@ -60,6 +60,7 @@ remains the reference.
 |---|---|
 | forthlet-vm | the VM: memory, stacks, token-threaded inner interpreter, 70 primitives, a Rust-built stage-A kernel with hand-assembled `INTERPRET` and `QUIT` (step 3), file words and boot images (step 5) |
 | forthlet-cli | the `forthlet` command: boots `lib/kernel.img` (or `--stage-a`, `--image`), then files, `-e`, standard input; `--max-steps` |
+| forthlet-web | the VM in the browser: a wasm32 `cdylib` with plain C-ABI exports and no imports, the pattern of reva-fork's `components/web` (new code); `pages/` is the page around it (step 7) |
 
 Code reused from reva-fork in `forthlet-vm`: `NUMBER` and the outer
 interpreter's number conversion call `forthlet_words_text::number::parse_single`

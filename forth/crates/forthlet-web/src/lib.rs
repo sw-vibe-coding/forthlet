@@ -1,0 +1,156 @@
+//! # forthlet-web — Forthlet's Forth in the browser
+//!
+//! A `cdylib` for `wasm32-unknown-unknown` with plain C-ABI exports and no
+//! imports (after reva-fork's `components/web`; see forth/PROVENANCE.md).
+//! `pages/forthlet-worker.js` drives it:
+//!
+//! ```text
+//! fl_boot()            boot lib/kernel.img, then INCLUDE boot.fth   -> 0 ok
+//! fl_input(len) -> p   a buffer for len input bytes; write them, then
+//! fl_feed(len)         hand them to the VM
+//! fl_run(budget)       run up to budget steps -> status (see below)
+//! fl_output() -> p     take what was printed; its length is
+//! fl_output_len()      ...this
+//! fl_interrupt()       stop the running word, back to QUIT
+//! ```
+//!
+//! Status: 0 halted (BYE), 1 needs input, 2 budget used up (call again),
+//! 3 fatal fault (message in the output).
+//!
+//! Files: `OPEN-FILE` sees files written in this session
+//! (`CREATE-FILE` ... `CLOSE-FILE`, `SAVE-IMAGE`) first, then the embedded
+//! `lib/` tree, as `INCLUDE` does. So `INCLUDE xcomp.fth` works, and so does reading back an
+//! image the cross-compiler just wrote.
+
+use std::cell::RefCell;
+
+use forthlet_embedded::embedded;
+use forthlet_vm::{Status, Vm};
+
+/// The checked-in kernel image, embedded with the rest of `forth/lib/`.
+pub const KERNEL_IMAGE: &str = "/forthlet/lib/kernel.img";
+
+#[derive(Default)]
+struct Session {
+    vm: Option<Vm>,
+    input: Vec<u8>,
+    output: Vec<u8>,
+    /// The output handed out by the last `fl_output`.
+    taken: Vec<u8>,
+}
+
+thread_local! {
+    static SESSION: RefCell<Session> = RefCell::new(Session::default());
+}
+
+/// `INCLUDE`'s and `OPEN-FILE`'s files: the embedded `lib/` tree (the VM
+/// itself serves files written in the session).
+fn resolve(name: &str) -> Option<Vec<u8>> {
+    let name = name.trim_start_matches("./").trim_start_matches("lib/");
+    embedded::lib_file(&format!("{}/{name}", embedded::LIB_ROOT)).map(<[u8]>::to_vec)
+}
+
+/// A booted VM with the boot layers queued (they load on the first run).
+pub fn boot() -> Result<Vm, String> {
+    let image = embedded::lib_file(KERNEL_IMAGE).ok_or("no embedded kernel image")?;
+    let mut vm = Vm::default();
+    vm.load_image(image).map_err(|e| e.to_string())?;
+    vm.include = resolve;
+    vm.feed(b"INCLUDE boot.fth\n");
+    Ok(vm)
+}
+
+/// Run `vm` up to `budget` steps; keep what it wrote. Status as above.
+pub fn run(vm: &mut Vm, budget: u32) -> (u32, Vec<u8>) {
+    let status = vm.run(u64::from(budget.max(1)));
+    // The page has no file system: written files live in the VM only.
+    let _ = vm.take_written_files();
+    let mut out = vm.take_output();
+    let code = match status {
+        Status::Halted => 0,
+        Status::NeedInput => 1,
+        Status::StepLimit => 2,
+        Status::Fault(f) => {
+            out.extend_from_slice(format!("*** {f}\n").as_bytes());
+            3
+        }
+    };
+    (code, out)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_boot() -> u32 {
+    SESSION.with(|s| {
+        let mut s = s.borrow_mut();
+        match boot() {
+            Ok(mut vm) => {
+                vm.prompt = true;
+                s.vm = Some(vm);
+                0
+            }
+            Err(e) => {
+                s.output = format!("*** boot failed: {e}\n").into_bytes();
+                1
+            }
+        }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_input(len: u32) -> *mut u8 {
+    SESSION.with(|s| {
+        let mut s = s.borrow_mut();
+        s.input.resize(len as usize, 0);
+        s.input.as_mut_ptr()
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_feed(len: u32) {
+    SESSION.with(|s| {
+        let s = &mut *s.borrow_mut();
+        if let Some(vm) = s.vm.as_mut() {
+            let n = (len as usize).min(s.input.len());
+            vm.feed(&s.input[..n]);
+        }
+    });
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_run(budget: u32) -> u32 {
+    SESSION.with(|s| {
+        let s = &mut *s.borrow_mut();
+        let Some(vm) = s.vm.as_mut() else {
+            return 3;
+        };
+        let (code, out) = run(vm, budget);
+        s.output.extend_from_slice(&out);
+        code
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_interrupt() {
+    SESSION.with(|s| {
+        if let Some(vm) = s.borrow_mut().vm.as_mut() {
+            vm.interrupt();
+        }
+    });
+}
+
+/// The output since the last call, as a pointer valid until the next
+/// export is called; `fl_output_len` gives its length.
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_output() -> *const u8 {
+    SESSION.with(|s| {
+        let mut s = s.borrow_mut();
+        let s = &mut *s;
+        s.taken = std::mem::take(&mut s.output);
+        s.taken.as_ptr()
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_output_len() -> u32 {
+    SESSION.with(|s| s.borrow().taken.len() as u32)
+}
