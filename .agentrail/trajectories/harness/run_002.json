@@ -1,0 +1,11 @@
+{
+  "task_type": "harness",
+  "state": {
+    "number": 6,
+    "step": "rename-reva-crates"
+  },
+  "action": "git mv + perl identifier rewrite, hand-restored PROVENANCE after over-broad replace, targeted comment rewrites, grep audit",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-08T16:10:36"
+}

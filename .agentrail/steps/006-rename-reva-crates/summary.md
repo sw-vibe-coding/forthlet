@@ -1,0 +1,1 @@
+Renamed the 20 reva-* crates to forthlet-* (modules, REVA_* env vars, /forthlet/ prefix, comments), deleted forth/port, credited reva-fork in PROVENANCE, LICENSE-MIT and a README Acknowledgements section; fixed a memfs test that always returned early. 75 tests, clippy and build-kernel --check pass.
