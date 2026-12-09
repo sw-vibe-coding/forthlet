@@ -1,0 +1,1 @@
+Forthlet runs on the new Forth: scripts/forth-host.sh with FORTHLET_HOST=new|cor24 (cor24 via sw-cor24-forth run-kernel.sh), host/*.fth, loud failures; test.sh 106/106 on both hosts. Fixed stale Power span expectations and an awk UTF-8 strcoll bug that let a mutation pass. Saga reordered: 9 read-flt (absorbs token buffer), 10-14, 15 live .flt editor demo.

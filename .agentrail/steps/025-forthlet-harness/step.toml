@@ -1,9 +1,0 @@
-number = 25
-slug = "forthlet-harness"
-status = "pending"
-description = "Read docs/forth-first-plan.md first. Follow docs/new-forth-design.md. Run For..."
-role = "production"
-context_files = []
-created_at = "2026-12-08T12:39:21"
-task_type = "harness"
-commits = []

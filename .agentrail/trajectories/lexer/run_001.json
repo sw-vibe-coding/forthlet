@@ -1,0 +1,11 @@
+{
+  "task_type": "lexer",
+  "state": {
+    "number": 8,
+    "step": "forthlet-harness"
+  },
+  "action": "shell host library, cor24-emu framing check, SIGPIPE/pipefail fix, locale bisection, full-suite runs on both hosts",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-09T09:36:21"
+}

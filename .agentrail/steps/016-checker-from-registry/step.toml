@@ -1,4 +1,4 @@
-number = 15
+number = 16
 slug = "checker-from-registry"
 status = "pending"
 description = "Read docs/forth-first-plan.md first. Move arity and call-site splicing checks..."
