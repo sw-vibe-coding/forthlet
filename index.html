@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin
   href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.63.2/webfonts/JuliaMono-Regular.woff2">
-<link rel="stylesheet" href="style.css?v=d094cbc">
+<link rel="stylesheet" href="style.css?v=d3d03ca">
 </head>
 <body>
 <header>
@@ -29,6 +29,13 @@
     <p class="hint">Click one to run it, or type Forth below. Words are
     upper case (<code>DUP</code>, <code>SWAP</code>, <code>.</code>).
     ↑/↓ recall lines; Ctrl-C or Stop interrupts.</p>
+    <details id="glyphs">
+      <summary>Typing glyphs</summary>
+      <p class="hint">Type an alias and it becomes its glyph: <code>:mint</code> is
+      ▪, <code>:Z</code> is ℤ, <code>:<-</code> is ⟵. Backspace right after puts
+      the alias back. Click a glyph to insert it.</p>
+      <div id="glyph-list"></div>
+    </details>
     <p class="hint">Coming as the project grows: <code>.flt</code> source with
     Tuplet glyphs, minting verbs, inline Forth, tuples.</p>
   </nav>
@@ -53,6 +60,6 @@
   <a href="https://github.com/sw-vibe-coding/forthlet/blob/main/forth/PROVENANCE.md" target="_blank">Provenance</a><span class="sep">·</span>
   <span id="build" title="Built on this host, from this commit, at this time">Build</span>
 </footer>
-<script type="module" src="app.js?v=d094cbc"></script>
+<script type="module" src="app.js?v=d3d03ca"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+# Hybrid, block form: Tuplet owns the loop, the guard and the step count;
+# one Collatz step is a gen block, each quoted line Forth. {n} pushes n,
+# and the block's result is what ⟵ stores back into n.
+                                            ╭
+                                            ┊ 0 ⟶                    iff n > 0
+                                            ┊ loop while n ≠ 1
+     ▪ Collatz ⎛nːℤ⎠ ───‣ ⎛stepsːℤ⎠  ⟵      ┊    n ⟵ gen do
+                                            ┊           "{n} 2 MOD IF {n} 3 * 1+"
+                                            ┊           "ELSE {n} 2/ THEN"
+                                            ┊         end
+                                            ┊    1 ❪+❫⟶
+                                            ╰

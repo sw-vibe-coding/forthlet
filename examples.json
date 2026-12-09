@@ -7,5 +7,7 @@
   { "file": "06-words.fth", "title": "WORDS" },
   { "file": "08-gallery.fth", "title": "More 2D definitions",
     "flt": ["factorial.flt", "triangle.flt", "clamp.flt", "abs.flt", "gcd.flt", "near.flt"] },
+  { "file": "09-inline-forth.fth", "title": "Hybrid: 2D + inline Forth",
+    "flt": ["sum-squares.flt", "collatz.flt"] },
   { "file": "07-kernel-rebuild.fth", "title": "The kernel rebuilds itself" }
 ]
