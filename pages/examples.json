@@ -9,5 +9,7 @@
     "flt": ["factorial.flt", "triangle.flt", "clamp.flt", "abs.flt", "gcd.flt", "near.flt"] },
   { "file": "09-inline-forth.fth", "title": "Hybrid: 2D + inline Forth",
     "flt": ["sum-squares.flt", "collatz.flt"] },
+  { "file": "10-macros.fth", "title": "Macros: templates, codegen, higher-order",
+    "flt": ["macro-fields.flt", "macro-enum.flt", "macro-fold.flt", "macro-examples.flt"] },
   { "file": "07-kernel-rebuild.fth", "title": "The kernel rebuilds itself" }
 ]

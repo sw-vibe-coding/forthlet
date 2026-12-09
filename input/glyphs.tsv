@@ -14,6 +14,9 @@
 :o)	❫	close operator
 :[	⟦	open inline Forth (forth ⟦ … ⟧)
 :]	⟧	close inline Forth
+:q(	⌜	open quote (macro template, top-left corner)
+:q)	⌝	close quote (bottom-right corner)
+:etc	…	and more (variadic slot)
 :<-	⟵	arrow left (assign, body input)
 :->	⟶	arrow right (data flow)
 :<|	⊲	pipe left (verb ⊲ data)
