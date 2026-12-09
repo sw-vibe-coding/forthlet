@@ -1,0 +1,1 @@
+Added factorial, triangle, clamp, abs, gcd and near (approx-equal within p percent) .flt definitions in Power's 2D style, each paired with its Forth in the live demo's 'More 2D definitions'; rails verified aligned in the browser.

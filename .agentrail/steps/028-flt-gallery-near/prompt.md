@@ -1,0 +1,1 @@
+User request: come up with other definitions in the same style/syntax as Power; plus an equality check with a percentage threshold.
