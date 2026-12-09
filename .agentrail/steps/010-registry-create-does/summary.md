@@ -1,0 +1,1 @@
+Real registry: CREATE/DOES>/>BODY in lib/core/defining.fth; src/registry.fth MINTs entries (kind, arity, xt, value cells, strings); .REGISTRY/.PRIMREG from data; verbs callable from Forth (2 10 Power . -> 1024); fixed-text registry words removed; fixed inherited 2SWAP/2OVER. 110/110 new, COR24 107+3 skipped.

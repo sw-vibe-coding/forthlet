@@ -1,0 +1,11 @@
+{
+  "task_type": "registry",
+  "state": {
+    "number": 10,
+    "step": "registry-create-does"
+  },
+  "action": "Forth defining words via patched BRANCH, registry with DOES> dispatch, harness module loading, explicit cor24 skips",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-09T12:21:45"
+}

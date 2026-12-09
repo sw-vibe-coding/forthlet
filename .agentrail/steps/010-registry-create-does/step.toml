@@ -1,9 +1,10 @@
 number = 10
 slug = "registry-create-does"
-status = "pending"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Replace printed registry traces with a r..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:33"
+completed_at = "2026-12-09T12:21:45"
 task_type = "registry"
-commits = []
+commits = ["f80d7601bf3edf7d0f61c2abe60cc0ce66a18a95"]
