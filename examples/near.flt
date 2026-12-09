@@ -1,0 +1,5 @@
+# a ≈ b ± p %  as a verb: is a within p percent of b?
+                                                    ╭
+                                                    ┊ ⊤ ⟶    iff |a − b| ❪×❫ 100 ≤ p ❪×❫ |b|
+     ▪ Near ⎛aːℤ  bːℤ  pːℤ⎠ ───‣ ⎛okː𝔹⎠  ⟵          ┊ ⊥ ⟶    otherwise
+                                                    ╰

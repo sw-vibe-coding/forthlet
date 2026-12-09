@@ -95,9 +95,9 @@ fetch(`examples.json${V}`)
       b.onclick = async () => {
         const src = await (await fetch(`examples/${ex.file}${V}`)).text();
         write(`\n── ${ex.title} ──\n`, "banner");
-        if (ex.flt) {
-          const flt = await (await fetch(`flt/${ex.flt}${V}`)).text();
-          write(`examples/${ex.flt}:\n`, "dim");
+        for (const name of [].concat(ex.flt ?? [])) {
+          const flt = await (await fetch(`flt/${name}${V}`)).text();
+          write(`examples/${name}:\n`, "dim");
           write(flt.endsWith("\n") ? flt : flt + "\n", "flt");
         }
         send(src);

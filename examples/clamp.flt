@@ -1,0 +1,5 @@
+                                                    ╭
+                                                    ┊ lo ⟶      iff x < lo
+     ▪ Clamp ⎛xːℤ  loːℤ  hiːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵        ┊ hi ⟶      iff x > hi
+                                                    ┊ x ⟶       otherwise
+                                                    ╰
