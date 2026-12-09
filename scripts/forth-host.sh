@@ -66,7 +66,10 @@ forth_run() {
         { forth_fail "run-kernel.sh failed: $(printf '%s' "$raw" | tail -3)"; return 1; }
       [[ "$raw" == *"UART output:"* ]] ||
         { forth_fail "no UART output: $(printf '%s' "$raw" | tail -3)"; return 1; }
-      printf '%s\n' "$raw" | sed -n '/^UART output:/,$p' | sed -e '1s/^UART output: *//' -e '/^Executed/,$d'
+      # cor24-emu shows each UART byte as a Latin-1 character; turn them
+      # back into the bytes Forth sent (UTF-8 glyphs come out whole).
+      printf '%s\n' "$raw" | sed -n '/^UART output:/,$p' | sed -e '1s/^UART output: *//' -e '/^Executed/,$d' |
+        iconv -f UTF-8 -t ISO-8859-1
       ;;
     *)
       forth_fail "unknown host (use new or cor24)"

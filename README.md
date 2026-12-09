@@ -119,8 +119,12 @@ Early, and mid-rebuild:
   token-threaded VM with 70 primitives, its host crates, and the
   `forthlet` command. The command boots a kernel image that Forth
   cross-compiles from Forth source (`forth/lib/kernel.fth`), then loads
-  sw-cor24-forth's Forth-in-Forth layers to a working REPL. Next: the
-  Forthlet test suite moves onto it.
+  sw-cor24-forth's Forth-in-Forth layers to a working REPL. The
+  Forthlet test suite runs on it (and still on COR24), and Forth now
+  reads `.flt` source itself: the lexer fills token records with row
+  and column, and `FLT path SPANS` gives the 2D token positions that a
+  shell script used to. Next: a real registry and the mint parser in
+  Forth, so `Power` compiles from its own source.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

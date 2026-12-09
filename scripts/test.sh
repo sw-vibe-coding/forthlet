@@ -63,6 +63,21 @@ check_fixture "forthlet lex unsupported glyph" \
   "${ROOT_DIR}/fixtures/lex-unsupported-glyph.fth" \
   "E 195 E 183"
 
+check_fixture "forthlet lex row and column" \
+  "${ROOT_DIR}/fixtures/lex-rowcol.fth" \
+  "1:1 S 1:3 I var 1:6 : 1:8 I Z 2:3 I x 2:5 LA 2:8 N 3"
+
+if ! cmp -s "${ROOT_DIR}/fixtures/spans-power.fth" \
+  <("${ROOT_DIR}/scripts/flt-fixture.sh" "${ROOT_DIR}/examples/power.flt" 'DUP END~ OVER - SPANS'); then
+  echo "FAIL: fixtures/spans-power.fth is stale; regenerate it with scripts/flt-fixture.sh"
+  exit 1
+fi
+echo "PASS: forthlet spans fixture matches examples/power.flt"
+
+check_fixture "forthlet spans power (Forth, from bytes)" \
+  "${ROOT_DIR}/fixtures/spans-power.fth" \
+  "$("${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/power.flt" | forth_words)"
+
 check_fixture "forthlet parse power" \
   "${ROOT_DIR}/fixtures/parse-power.fth" \
   "REG Power 2 n e 1 p"
