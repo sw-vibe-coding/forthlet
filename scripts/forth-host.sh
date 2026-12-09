@@ -77,6 +77,15 @@ forth_run() {
   esac
 }
 
+# forth_modules -- the src/ modules the host loads after forthlet.fth.
+# src/registry.fth needs CREATE/DOES>, which sw-cor24-forth lacks (the
+# COR24 retrofit adds it), so it is new-Forth only for now.
+forth_modules() {
+  case "$FORTHLET_HOST" in
+    new) echo "$FORTHLET_ROOT/src/registry.fth" ;;
+  esac
+}
+
 forth_words() {
   tr -s ' \t\r\n' '\n' | grep -vx 'ok' | tr '\n' ' ' | sed -e 's/  */ /g' -e 's/^ //' -e 's/ $//'; echo
 }

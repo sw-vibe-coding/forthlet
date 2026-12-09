@@ -89,7 +89,7 @@ for its cross-compiler and come in step 5). Every edit is marked
 | File | Changes |
 |---|---|
 | minimal.fth | none |
-| lowlevel.fth | `PICK`, `RECURSE`, `J`, `VARIABLE` use `CELL`/`CELLS` instead of 3-byte offsets; `0<` is `0 <` instead of testing the 24-bit sign bit |
+| lowlevel.fth | `PICK`, `RECURSE`, `J`, `VARIABLE` use `CELL`/`CELLS` instead of 3-byte offsets; `0<` is `0 <` instead of testing the 24-bit sign bit; `2SWAP` and `2OVER` rewritten (both gave wrong orders upstream) |
 | midlevel.fth | `.` takes digits from the non-positive value, so the most negative number prints |
 | highlevel.fth | `DEPTH` uses `S0` and `CELL`; `.S`, `WORDS`, `>NAME`, `SEE-CFA`, `DUMP-ALL` use `CELL` header offsets; new `COLON?` replaces the COR24 opcode test in `DUMP-ALL`; `VER` moved to strings.fth |
 

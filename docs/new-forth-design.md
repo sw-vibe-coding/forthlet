@@ -355,3 +355,25 @@ which fit reva-fork's `components/X/crates/Y` layout; here the root is
 
 Adding a demo: put `NN-name.fth` in `pages/examples/`, list it in
 `pages/examples.json`, bless its `.out`, publish.
+
+## 18. CREATE, DOES> and the registry (step 10)
+
+`lib/core/defining.fth` gives the new Forth a standard `CREATE` (a word
+that pushes its body address: DOCOL, LIT, body, EXIT, spare cell),
+`DOES>` (the spare cells become BRANCH and an offset into the code after
+`DOES>`), `>BODY` and `LATEST-XT`. The primitive that only lays down a
+header is kept as `(CREATE)`.
+
+Forthlet's registry (`src/registry.fth`, loaded after `forthlet.fth` on
+the new Forth) mints every name as a real word with `MINT ( xt kind in
+out "name" -- )`: the body holds kind, arity in and out, the xt to run,
+a variable's value cells, and counted strings (name, host word, type,
+slot names). Executing a verb runs it, so `2 10 Power .` works from plain
+Forth. `.REGISTRY` and `.PRIMREG` print the old trace lines from this
+data. sw-cor24-forth has no working `CREATE`/`DOES>` (nor `[']`), so the
+registry fixtures are skipped there, with a message, until the COR24
+retrofit.
+
+Fixed on the way: the inherited `2SWAP` and `2OVER` (forth-in-forth's
+lowlevel.fth) gave the wrong orders; both are rewritten and now covered
+by the stack fixture.

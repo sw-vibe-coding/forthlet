@@ -6,7 +6,7 @@ source "$(dirname "$0")/forth-host.sh"
 case "$FORTHLET_HOST" in
   new)
     bin="$(forth_new_bin)"
-    exec "$bin" "$FORTHLET_ROOT/host/new.fth" "$FORTHLET_ROOT/forthlet.fth" -e FS
+    exec "$bin" "$FORTHLET_ROOT/host/new.fth" "$FORTHLET_ROOT/forthlet.fth" $(forth_modules) -e FS
     ;;
   cor24)
     dir="${FORTHLET_COR24_DIR:-$HOME/github/sw-embed/sw-cor24-forth}"

@@ -1,1 +1,1 @@
-RTD
+.REGISTRY

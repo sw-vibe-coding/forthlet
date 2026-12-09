@@ -1,1 +1,1 @@
-RMD
+REG' * .PRIMREG

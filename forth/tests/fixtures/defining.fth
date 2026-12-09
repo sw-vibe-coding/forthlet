@@ -1,0 +1,15 @@
+\ CREATE, DOES> and >BODY (lib/core/defining.fth).
+CREATE FOO 5 ,
+FOO @ .
+: CONST CREATE , DOES> @ ;
+7 CONST SEVEN
+SEVEN .
+' SEVEN >BODY @ .
+: ARRAY CREATE CELLS ALLOT DOES> SWAP CELLS + ;
+3 ARRAY A
+9 1 A !  4 2 A !
+1 A @ . 2 A @ .
+: PAIR CREATE , , DOES> DUP @ SWAP CELL+ @ ;
+1 2 PAIR P
+P . .
+CR

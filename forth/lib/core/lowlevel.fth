@@ -35,8 +35,9 @@
 \ ---- Double-cell stack helpers ----
 : 2DUP  OVER OVER ;
 : 2DROP DROP DROP ;
-: 2SWAP >R >R SWAP R> R> SWAP ;
-: 2OVER >R >R OVER OVER R> SWAP R> SWAP ;
+\ Forthlet: 2SWAP and 2OVER were wrong (2SWAP gave b a d c, 2OVER a b a c d b).
+: 2SWAP ( a b c d -- c d a b ) ROT >R ROT R> ;
+: 2OVER ( a b c d -- a b c d a b ) 3 PICK 3 PICK ;
 
 \ ---- 0< : signed compare with 0 (Forthlet: was the 24-bit sign bit) ----
 : 0<  0 < ;

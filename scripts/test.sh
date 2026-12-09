@@ -12,6 +12,14 @@ run_fixture() {
   printf '%s\n' "$out" | forth_words
 }
 
+# new_only NAME -- true on the new Forth; on another host, say the check
+# is skipped (and why) instead of passing it silently.
+new_only() {
+  if [ "${FORTHLET_HOST:-new}" = new ]; then return 0; fi
+  echo "SKIP ($FORTHLET_HOST): $1: needs src/registry.fth (CREATE/DOES>)"
+  return 1
+}
+
 check_fixture() {
   local name="$1"
   local fixture="$2"
@@ -202,11 +210,15 @@ check_fixture "forthlet approx if false" \
   "${ROOT_DIR}/fixtures/approx-if-false.fth" \
   "BRANCH Y"
 
-check_fixture "forthlet registry multiply primitive" \
+new_only "forthlet registry multiply primitive" && check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"
 
-check_fixture "forthlet registry table core" \
+new_only "forthlet registry calls and variables" && check_fixture "forthlet registry calls and variables" \
+  "${ROOT_DIR}/fixtures/registry-call.fth" \
+  "1024 42 5 3 4 0 2 1 0"
+
+new_only "forthlet registry table core" && check_fixture "forthlet registry table core" \
   "${ROOT_DIR}/fixtures/registry-table.fth" \
   "PREG * PRIM 2 1 HOST * PREG Power VERB 2 1 HOST PWR PREG var VAR 0 1 HOST CELL PREG coord2 TVAR 0 2 HOST TUPLE"
 
