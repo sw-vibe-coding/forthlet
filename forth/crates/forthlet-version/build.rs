@@ -25,7 +25,7 @@ fn build_info() {
         .or_else(|| run("hostname", &[]))
         .or_else(|| std::env::var("COMPUTERNAME").ok());
     let commit = run("git", &["rev-parse", "--short", "HEAD"]);
-    let time = run("date", &["+%Y-%m-%dT%H:%M:%S%z"]);
+    let time = run("date", &["-u", "+%Y-%m-%dT%H:%M:%SZ"]);
     for (name, value) in [
         ("FORTHLET_BUILD_HOST", host),
         ("FORTHLET_BUILD_COMMIT", commit),

@@ -14,3 +14,4 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 forthlet-vm = { path = "../forthlet-vm" }
 forthlet-embedded = { path = "../forthlet-embedded" }
+forthlet-version = { path = "../forthlet-version" }

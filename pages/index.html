@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forthlet: live demo</title>
 <link rel="icon" href="forthlet-dragon.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin
+  href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.63.2/webfonts/JuliaMono-Regular.woff2">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -43,8 +46,13 @@
       autocapitalize="off" spellcheck="false" aria-label="Forth input"></div>
   </section>
 </main>
-<footer>Copyright (c) 2026 Michael A Wright · MIT License ·
-  <a href="https://github.com/sw-vibe-coding/forthlet/blob/main/forth/PROVENANCE.md">provenance</a></footer>
+<footer>
+  <span>Copyright (c) 2026 Michael A Wright</span><span class="sep">·</span>
+  <span>MIT License</span><span class="sep">·</span>
+  <a href="https://github.com/sw-vibe-coding/forthlet" target="_blank">Repository</a><span class="sep">·</span>
+  <a href="https://github.com/sw-vibe-coding/forthlet/blob/main/forth/PROVENANCE.md" target="_blank">Provenance</a><span class="sep">·</span>
+  <span id="build" title="Built on this host, from this commit, at this time">Build</span>
+</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

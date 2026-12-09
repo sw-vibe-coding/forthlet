@@ -12,6 +12,7 @@
 //! fl_output() -> p     take what was printed; its length is
 //! fl_output_len()      ...this
 //! fl_interrupt()       stop the running word, back to QUIT
+//! fl_build()           the build stamp (host sha time) as output
 //! ```
 //!
 //! Status: 0 halted (BYE), 1 needs input, 2 budget used up (call again),
@@ -153,4 +154,22 @@ pub extern "C" fn fl_output() -> *const u8 {
 #[unsafe(no_mangle)]
 pub extern "C" fn fl_output_len() -> u32 {
     SESSION.with(|s| s.borrow().taken.len() as u32)
+}
+
+/// Where and when this build was made, for the page's footer:
+/// `host short-sha timestamp` (the facts `forthlet -V` reports).
+pub fn build_stamp() -> String {
+    use forthlet_version::version;
+    format!(
+        "{} {} {}",
+        version::BUILD_HOST,
+        version::BUILD_COMMIT,
+        version::BUILD_TIMESTAMP
+    )
+}
+
+/// The build stamp as output (read it with `fl_output`/`fl_output_len`).
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_build() {
+    SESSION.with(|s| s.borrow_mut().output = build_stamp().into_bytes());
 }

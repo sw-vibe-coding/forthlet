@@ -35,6 +35,8 @@ worker.onmessage = (e) => {
     }
     statusEl.textContent = labels[m.status] ?? m.status;
     statusEl.dataset.status = m.status;
+  } else if (m.type === "build") {
+    document.getElementById("build").textContent = `Build (${m.text})`;
   } else if (m.type === "error") write(`*** ${m.message}\n`, "error");
 };
 worker.postMessage({ type: "init", wasm: "forthlet.wasm" });
@@ -90,6 +92,11 @@ fetch("examples.json")
       b.onclick = async () => {
         const src = await (await fetch(`examples/${ex.file}`)).text();
         write(`\n── ${ex.title} ──\n`, "banner");
+        if (ex.flt) {
+          const flt = await (await fetch(`flt/${ex.flt}`)).text();
+          write(`examples/${ex.flt}:\n`, "dim");
+          write(flt.endsWith("\n") ? flt : flt + "\n", "flt");
+        }
         send(src);
         input.focus();
       };

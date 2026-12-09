@@ -12,4 +12,7 @@ rustup target list --installed | grep -qx wasm32-unknown-unknown || {
 }
 cargo build -q --release --target wasm32-unknown-unknown -p forthlet-web
 cp target/wasm32-unknown-unknown/release/forthlet_web.wasm ../pages/forthlet.wasm
+# The Tuplet sources the examples show (examples.json "flt").
+mkdir -p ../pages/flt
+cp ../examples/*.flt ../pages/flt/
 echo "build-web: pages/forthlet.wasm ($(wc -c <../pages/forthlet.wasm | tr -d ' ') bytes)"
