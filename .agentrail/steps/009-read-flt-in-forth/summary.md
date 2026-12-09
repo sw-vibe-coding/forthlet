@@ -1,0 +1,1 @@
+Forth reads .flt: lexer writes token records (kind,start,len,row,col in chars), .TOKENS/.TOKPOS, SPANS replaces Perl token-spans (identical on all 7 examples), FLT reads files on the new host; new lex-rowcol and spans-power fixtures; cor24 UTF-8 output decoded. 109/109 on both hosts.

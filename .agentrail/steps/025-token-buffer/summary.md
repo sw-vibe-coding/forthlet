@@ -1,0 +1,1 @@
+Done in step 9: the lexer writes token records with row and column, and .TOKENS prints the trace from them.
