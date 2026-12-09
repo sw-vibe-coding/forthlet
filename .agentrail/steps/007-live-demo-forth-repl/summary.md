@@ -1,0 +1,1 @@
+Live demo published at https://sw-vibe-coding.github.io/forthlet/: forthlet-web (wasm32 cdylib, C-ABI, no imports) in a Web Worker with terminal, history, Stop/Reset and seven checked examples incl. the kernel rebuilding itself; VM gained interrupt, read-back of written files, and no prompts for INCLUDEd lines; build-web.sh and publish-pages.sh.
