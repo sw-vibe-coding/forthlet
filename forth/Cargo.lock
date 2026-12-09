@@ -147,6 +147,7 @@ name = "forthlet-web"
 version = "0.1.0"
 dependencies = [
  "forthlet-embedded",
+ "forthlet-version",
  "forthlet-vm",
 ]
 
