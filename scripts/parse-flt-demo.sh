@@ -20,6 +20,10 @@ if [ -z "${DEMO}" ]; then
 fi
 
 spans="$("${ROOT_DIR}/scripts/token-spans.sh" "${SOURCE}")"
+# Compare tokens as bytes: in a UTF-8 locale macOS awk compares strings
+# with strcoll, which treats different symbols (⟵❪§❫ and ❪§❫⟶) as equal.
+# token-spans.sh above still counts columns in characters.
+export LC_ALL=C
 
 has_span_token() {
   local expected="$1"

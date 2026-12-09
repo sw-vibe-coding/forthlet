@@ -2,19 +2,14 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "${ROOT_DIR}/scripts/forth-host.sh"
 run_fixture() {
-  local fixture="$1"
-  "${ROOT_DIR}/scripts/run-fixture.sh" "${fixture}" 2>&1 \
-    | grep "^UART output:" -A 200 \
-    | tr '\n' ' ' \
-    | sed-rs -e 's/.*UART output: //' \
-             -e 's/Executed.*//' \
-             -e 's/  */ /g' \
-             -e 's/^ //;s/ $//' \
-    | tr ' ' '\n' \
-    | grep -v '^ok$' \
-    | tr '\n' ' ' \
-    | sed-rs -e 's/  */ /g' -e 's/^ //;s/ $//'
+  local out
+  out="$("${ROOT_DIR}/scripts/run-fixture.sh" "$1")" || {
+    echo "FAIL: $1: the Forth run failed (see the message above)" >&2
+    exit 1
+  }
+  printf '%s\n' "$out" | forth_words
 }
 
 check_fixture() {
@@ -522,13 +517,14 @@ check_command "forthlet token spans power" \
 3:25 ───‣
 3:30 ⎛pːℤ⎠
 3:37 ⟵
-3:40 loop
-3:45 e
-3:47 times
-3:57 iff
-3:61 e
-3:63 is
-3:66 positive
+3:41 ┊
+3:43 loop
+3:48 e
+3:50 times
+3:60 iff
+3:64 e
+3:66 is
+3:69 positive
 4:41 ┊
 4:46 n
 4:48 ❪×❫⟶
@@ -832,13 +828,14 @@ power:
 3:25 ───‣
 3:30 ⎛pːℤ⎠
 3:37 ⟵
-3:40 loop
-3:45 e
-3:47 times
-3:57 iff
-3:61 e
-3:63 is
-3:66 positive
+3:41 ┊
+3:43 loop
+3:48 e
+3:50 times
+3:60 iff
+3:64 e
+3:66 is
+3:69 positive
 4:41 ┊
 4:46 n
 4:48 ❪×❫⟶

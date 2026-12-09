@@ -160,9 +160,19 @@ The live demo builds with `scripts/build-web.sh` (WebAssembly, into
 `pages/`; serve that directory with any static file server) and is
 published to the `gh-pages` branch by `scripts/publish-pages.sh`.
 
-The Forthlet test suite (`./scripts/test.sh`) and the editable demos
-(`./scripts/run-flt.sh examples/power.flt "Power(2, 8)"`) are from the
-COR24 era. They move onto the new Forth in a later step of the plan.
+The Forthlet test suite and demos run on the new Forth:
+
+```bash
+./scripts/test.sh                                         # 106 checks
+./scripts/run-flt.sh examples/power.flt "Power(2, 8)"      # 256
+./scripts/demo.sh list                                    # and demo.sh run NAME
+./scripts/repl.sh                                         # forthlet.fth loaded, interactive
+```
+
+`FORTHLET_HOST=cor24` runs the same scripts on sw-cor24-forth in the COR24
+emulator (through that repository's `scripts/run-kernel.sh`). Host
+differences live in `host/new.fth` and `host/cor24.fth`; the runner is
+`scripts/forth-host.sh`. A failed run always says why.
 
 ## Repository layout
 
@@ -172,6 +182,7 @@ COR24 era. They move onto the new Forth in a later step of the plan.
 | `examples/*.flt` | editable Tuplet sources in 2D glyph form |
 | `fixtures/*.fth` | expected-output tests |
 | `scripts/` | test harness and demo runners |
+| `host/` | per-host Forth (new Forth, COR24) loaded before `forthlet.fth` |
 | `forth/` | Forthlet's Forth: VM, CLI and hosts (Rust), and `lib/` (Forth) |
 | `forth/PROVENANCE.md` | where each copied part came from |
 | `pages/` | the live demo: page, Web Worker, examples (`pages/examples/*.fth` with expected output) |

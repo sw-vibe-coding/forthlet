@@ -2,20 +2,15 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "${ROOT_DIR}/scripts/forth-host.sh"
 
 run_fixture() {
-  local fixture="$1"
-  "${ROOT_DIR}/scripts/run-fixture.sh" "${fixture}" 2>&1 \
-    | grep "^UART output:" -A 200 \
-    | tr '\n' ' ' \
-    | sed-rs -e 's/.*UART output: //' \
-             -e 's/Executed.*//' \
-             -e 's/  */ /g' \
-             -e 's/^ //;s/ $//' \
-    | tr ' ' '\n' \
-    | grep -v '^ok$' \
-    | tr '\n' ' ' \
-    | sed-rs -e 's/  */ /g' -e 's/^ //;s/ $//'
+  local out
+  out="$("${ROOT_DIR}/scripts/run-fixture.sh" "$1")" || {
+    echo "FAIL: $1: the Forth run failed (see the message above)" >&2
+    exit 1
+  }
+  printf '%s\n' "$out" | forth_words
 }
 
 run_flt() {

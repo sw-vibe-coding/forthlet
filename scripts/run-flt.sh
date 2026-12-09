@@ -60,16 +60,9 @@ trap 'rm -f "${TMP_FIXTURE}"' EXIT
   echo "${RUN_LINE}"
 } > "${TMP_FIXTURE}"
 
-"${ROOT_DIR}/scripts/run-fixture.sh" "${TMP_FIXTURE}" 2>&1 \
-  | grep "^UART output:" -A 240 \
-  | tr '\n' ' ' \
-  | sed-rs -e 's/.*UART output: //' \
-           -e 's/Executed.*//' \
-           -e 's/  */ /g' \
-           -e 's/^ //;s/ $//' \
-  | tr ' ' '\n' \
-  | grep -v '^ok$' \
-  | tr '\n' ' ' \
-  | sed-rs -e 's/REG Power 2 n e 1 p //' \
-           -e 's/  */ /g' \
-           -e 's/^ //;s/ $//'
+source "${ROOT_DIR}/scripts/forth-host.sh"
+out="$("${ROOT_DIR}/scripts/run-fixture.sh" "${TMP_FIXTURE}")" || {
+  echo "error: the Forth run failed (see the message above)" >&2
+  exit 1
+}
+printf '%s\n' "$out" | forth_words | sed -e 's/REG Power 2 n e 1 p //'

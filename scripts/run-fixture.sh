@@ -1,26 +1,8 @@
 #!/usr/bin/env bash
+# run-fixture.sh FIXTURE -- run forthlet.fth and a fixture on the chosen
+# host (FORTHLET_HOST=new|cor24; see scripts/forth-host.sh) and print the
+# Forth output.
 set -euo pipefail
-
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FORTH_DIR="${FORTHLET_FORTH_DIR:-"${ROOT_DIR}/../sw-cor24-forth"}"
-FIXTURE="${1:-"${ROOT_DIR}/fixtures/smoke.fth"}"
-STEPS="${FORTHLET_STEPS:-90000000}"
-
-if [ ! -f "${FORTH_DIR}/forth.s" ]; then
-  echo "error: missing sw-cor24-forth kernel at ${FORTH_DIR}/forth.s" >&2
-  exit 1
-fi
-
-if [ ! -f "${FIXTURE}" ]; then
-  echo "error: missing fixture: ${FIXTURE}" >&2
-  exit 1
-fi
-
-input="$(
-  {
-    sed 's/$/\\n/' "${ROOT_DIR}/forthlet.fth"
-    sed 's/$/\\n/' "${FIXTURE}"
-  } | tr -d '\n'
-)"
-
-cor24-run --run "${FORTH_DIR}/forth.s" --speed 0 -u "${input}" -n "${STEPS}"
+source "$(dirname "$0")/forth-host.sh"
+fixture="${1:-"$FORTHLET_ROOT/fixtures/smoke.fth"}"
+forth_run "$FORTHLET_ROOT/forthlet.fth" "$fixture"
