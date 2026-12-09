@@ -11,3 +11,4 @@ INCLUDE core/highlevel.fth
 INCLUDE core/strings.fth
 INCLUDE core/files.fth
 INCLUDE core/defining.fth
+INCLUDE core/meta.fth

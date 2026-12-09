@@ -99,6 +99,7 @@ prims! {
     OkPrompt = "(OK)";
     LShift = "LSHIFT";
     RShift = "RSHIFT";
+    EvalPush = "(EVALUATE)";
 }
 
 impl Prim {
@@ -472,6 +473,20 @@ impl Vm {
                 let name = self.string_arg()?;
                 let image = self.save_image()?;
                 self.keep_written(name, image);
+            }
+            // (EVALUATE) ( addr u -- ): put the text in front of the input as
+            // one line (its newlines become blanks); EVALUATE then runs
+            // INTERPRET, which reads exactly that line.
+            EvalPush => {
+                let n = self.upop()?;
+                let a = self.upop()?;
+                let mut text: Vec<u8> = self
+                    .bytes(a, n)?
+                    .iter()
+                    .map(|&b| if b == b'\n' { b' ' } else { b })
+                    .collect();
+                text.push(b'\n');
+                self.push_front_input(&text);
             }
             PrimToken => {
                 let name = self.string_arg()?;
