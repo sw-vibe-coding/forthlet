@@ -1,0 +1,7 @@
+# Hybrid, inline form: Tuplet owns the loop and the accumulator; the
+# square is Forth between ⟦ ⟧. {i} pushes the loop slot i.
+                                            ╭
+                                            ┊ 0 ⟶
+     ▪ SumSquares ⎛nːℤ⎠ ───‣ ⎛sːℤ⎠  ⟵       ┊ loop i over 1‥n    iff n is not negative
+                                            ┊    forth ⟦ {i} DUP * ⟧ ❪+❫⟶
+                                            ╰
