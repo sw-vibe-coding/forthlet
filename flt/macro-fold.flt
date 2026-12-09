@@ -1,0 +1,21 @@
+# Higher-order. Fold takes a verb as a value and calls it for each element.
+# Fold! makes a specialised verb with the operator inlined: the quote is a
+# whole 2D definition, a rectangle from ⌜ to ⌝, rails and all.
+                                                      ╭
+                                                      ┊ init ⟶
+     ▪ Fold ⎛xsːℤ…  initːℤ  opːverb⎠ ───‣ ⎛rːℤ⎠ ⟵     ┊ loop x over xs
+                                                      ┊    x ❪op❫⟶
+                                                      ╰
+
+     ▪ Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠ ⟵
+          ⌜                                        ╭
+                                                   ┊ {init} ⟶
+             ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x over xs
+                                                   ┊    x ❪{op}❫⟶
+                                                   ╰                ⌝
+
+     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⟵ {f} ⊳ {g} ⌝
+
+     Fold! Sum + 0
+     Fold! Product × 1
+     Compose! Fourth Square Square
