@@ -1,0 +1,1 @@
+User requests: how to type the glyphs (a mini-Espanso input method for CLI, browser and Emacs); two hybrid 2D definitions using the two inline Forth forms; add missing Forth words (2/) rather than work around them.

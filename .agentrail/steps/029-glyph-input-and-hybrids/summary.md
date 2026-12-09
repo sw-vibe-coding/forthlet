@@ -1,0 +1,1 @@
+input/glyphs.tsv alias table expanded in the CLI REPL, browser demo, Emacs mode and a generated Espanso file (all tested by typing every example back); sum-squares.flt (forth ⟦ ⟧) and collatz.flt (gen do) hybrids on the demo; LSHIFT/RSHIFT primitives and 2* 2/ added.
