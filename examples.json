@@ -5,5 +5,7 @@
   { "file": "04-loops.fth", "title": "Loops" },
   { "file": "05-long-loop.fth", "title": "A long loop (try Stop)" },
   { "file": "06-words.fth", "title": "WORDS" },
+  { "file": "08-gallery.fth", "title": "More 2D definitions",
+    "flt": ["factorial.flt", "triangle.flt", "clamp.flt", "abs.flt", "gcd.flt", "near.flt"] },
   { "file": "07-kernel-rebuild.fth", "title": "The kernel rebuilds itself" }
 ]

@@ -1,0 +1,5 @@
+                                          ╭
+                                          ┊ 1 ⟶
+     ▪ Factorial ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵      ┊ loop i over 1‥n    iff n is not negative
+                                          ┊    i ❪×❫⟶
+                                          ╰

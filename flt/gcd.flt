@@ -1,0 +1,5 @@
+                                          ╭
+     ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵       ┊ loop while b ≠ 0
+                                          ┊    a , b ⟵ b , a ❪mod❫ b
+                                          ┊ a ⟶
+                                          ╰
