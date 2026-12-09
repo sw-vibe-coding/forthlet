@@ -1,0 +1,9 @@
+number = 7
+slug = "live-demo-forth-repl"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Demo first: put a live browser demo of F..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:28:33"
+task_type = "refactor"
+commits = []
