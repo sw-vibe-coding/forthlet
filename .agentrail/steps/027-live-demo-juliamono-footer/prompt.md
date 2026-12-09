@@ -1,0 +1,1 @@
+User request: use JuliaMono (CDN) on the live demo for consistent glyphs; show the properly formatted 2D Power definition; make the footer match the X_eTaL live demos (copyright, license, repo, build host short-sha timestamp).

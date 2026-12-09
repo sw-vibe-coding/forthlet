@@ -1,0 +1,1 @@
+Live page loads JuliaMono 0.63.2 from jsDelivr; Power example shows examples/power.flt as a verbatim 2D block (rails verified aligned); X_eTaL-style footer with Build (host sha UTC timestamp) from the wasm; asset URLs versioned ?v=<sha> so cached files never mix after a publish.

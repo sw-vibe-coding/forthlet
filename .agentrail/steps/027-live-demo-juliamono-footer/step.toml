@@ -1,0 +1,9 @@
+number = 27
+slug = "live-demo-juliamono-footer"
+status = "completed"
+description = "User request: use JuliaMono (CDN) on the live demo for consistent glyphs; sho..."
+role = "meta"
+context_files = []
+created_at = "2026-12-09T11:04:08"
+completed_at = "2026-12-09T11:04:08"
+commits = ["6601c0085ee727a020e706b8f5c54b530028852b"]
