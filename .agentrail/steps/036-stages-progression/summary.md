@@ -1,0 +1,1 @@
+Defined the four stages (source, expanded, lowered, compiled) in docs/macros.md with a Fold? worked example; live Stages demo (stages 3-4 real via EXPAND and SEE); stage views written into steps 12, 14, 15, 31, 32.

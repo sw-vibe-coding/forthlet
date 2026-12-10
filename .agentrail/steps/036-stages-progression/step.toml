@@ -1,0 +1,9 @@
+number = 36
+slug = "stages-progression"
+status = "completed"
+description = "User request: a clear progression from 2D macro usage (with or without inline..."
+role = "meta"
+context_files = []
+created_at = "2026-12-10T13:23:35"
+completed_at = "2026-12-10T13:23:35"
+commits = ["ae47412b7b36b7c535fbec7776765d30f044cb2c"]

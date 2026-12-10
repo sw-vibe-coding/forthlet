@@ -1,0 +1,1 @@
+User request: a clear progression from 2D macro usage (with or without inline Forth) to the expanded view, to generated 2D Forthlet or Forth, to compiled Forth.
