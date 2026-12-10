@@ -4,7 +4,7 @@
 \ SHOW-GEN prints every generated line (a | line), like `cargo expand`.
 1 SHOW-GEN !
 
-\ ---- 1. Templating: Fields! point x y color --------------------------------
+\ ---- 1. Templating: Fields? point x y color --------------------------------
 \ One accessor per field name: a template with holes {0} (shape), {1} (field).
 : FIELDS ( "shape" "field..." -- )
   WORD COUNT 0 ARG  0
@@ -18,7 +18,7 @@ FIELDS POINT X Y COLOR
 CREATE P1  /POINT ALLOT
 3 P1 POINT.X !  9 P1 POINT.Y !  P1 POINT.X @ . P1 POINT.Y @ . /POINT . CR
 
-\ ---- 2. Code generation: Enum! color red green blue --------------------------
+\ ---- 2. Code generation: Enum? color red green blue --------------------------
 \ Constants, a count, and a printer whose cases are generated.
 : ENUM ( "type" "name..." -- )
   WORD COUNT 0 ARG  0
@@ -45,7 +45,7 @@ CREATE XS 3 , 1 , 4 , 1 , 5 ,
 : MAP ( addr n xt -- ) ROT ROT 0 ?DO DUP I CELLS + DUP @ 3 PICK EXECUTE SWAP ! LOOP DROP DROP ;
 : FOLD ( addr n init xt -- r ) ROT 0 ?DO 2 PICK I CELLS + @ SWAP DUP >R EXECUTE R> LOOP DROP SWAP DROP ;
 XS 5 0 ' + FOLD .  XS 5 1 ' * FOLD .  CR
-\ At compile time: Fold! makes a specialised verb with the operator
+\ At compile time: Fold? makes a specialised verb with the operator
 \ inlined (no EXECUTE per element), as Rust's iterators do.
 : FOLD: ( "name" "op" "init" -- )
   WORD COUNT 0 ARG  WORD COUNT 1 ARG  WORD COUNT 2 ARG
@@ -54,14 +54,14 @@ FOLD: SUM + 0
 FOLD: PRODUCT * 1
 FOLD: BIGGEST MAX -1000000
 XS 5 SUM . XS 5 PRODUCT . XS 5 BIGGEST . CR
-\ Compose! f g: a new verb that runs f then g.
+\ Compose? f g: a new verb that runs f then g.
 : COMPOSE: ( "name" "f" "g" -- )
   WORD COUNT 0 ARG  WORD COUNT 1 ARG  WORD COUNT 2 ARG
   GEN{ S" : {0} {1} {2} ;" +TEMPLATE GEN-EVAL ;
 COMPOSE: FOURTH SQ SQ
 3 FOURTH .  XS 5 ' FOURTH MAP  XS 5 SUM . CR
 
-\ ---- 4. Tests from a table: Examples! sq 3 9 4 16 5 25 ------------------------
+\ ---- 4. Tests from a table: Examples? sq 3 9 4 16 5 25 ------------------------
 : CHECK ( got want -- ) = IF ." ok " ELSE ." FAIL " THEN ;
 : EXAMPLES: ( "verb" "in" "out" ... -- )
   WORD COUNT 0 ARG

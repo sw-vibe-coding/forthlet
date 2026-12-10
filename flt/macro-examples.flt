@@ -1,11 +1,11 @@
 # Tests from a table. A macro argument can be a 2D block: here the rows
-# hanging off the rail. Examples! turns each row into a checked call.
+# hanging off the rail. Examples? turns each row into a checked call.
                                                           ╭
-     ▪ Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵    ┊ for each in , out in rows
+     ▪ Examples? ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵    ┊ for each in , out in rows
                                                           ┊    ⌜ check {verb} {in} = {out} ⌝ ⟶
                                                           ╰
 
-     Examples! Square
+     Examples? Square
         ┊ 3   ⟶ 9
         ┊ 4   ⟶ 16
         ┊ −2  ⟶ 4

@@ -1,12 +1,12 @@
-# Code generation. Enum! mints one constant per name, a count, and a
+# Code generation. Enum? mints one constant per name, a count, and a
 # printer whose cases are generated: the quote on the last row holds a
 # rail, and {cases} splices in the rows the loop built.
                                                      ╭
                                                      ┊ for each n , i in names
-     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊    ⌜ ▪ {n} ⟵ {i} ⌝ ⟶
+     ▪ Enum? ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊    ⌜ ▪ {n} ⟵ {i} ⌝ ⟶
                                                      ┊    ⌜ print "{n}"   iff v = {i} ⌝ ⟶ cases
                                                      ┊ ⌜ ▪ #{t} ⟵ {count of names} ⌝ ⟶
                                                      ┊ ⌜ ▪ .{t} ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵ ┊ {cases…} ⌝ ⟶
                                                      ╰
 
-     Enum! color red green blue
+     Enum? color red green blue
