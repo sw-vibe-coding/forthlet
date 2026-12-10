@@ -1,0 +1,4 @@
+# (1) Source: what you write. Two calls of Fold? (macro-fold.flt): one
+# passes an operator, one passes inline Forth as the operator.
+     Fold? Total + 0
+     Fold? Squares ⟦ DUP * + ⟧ 0

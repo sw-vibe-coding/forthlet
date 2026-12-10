@@ -17,6 +17,7 @@
 :q(	⌜	open quote (macro template, top-left corner)
 :q)	⌝	close quote (bottom-right corner)
 :etc	…	and more (variadic slot)
+:mid	·	middle dot (a hygienic rename: x·1)
 :<-	⟵	arrow left (assign, body input)
 :->	⟶	arrow right (data flow)
 :<|	⊲	pipe left (verb ⊲ data)

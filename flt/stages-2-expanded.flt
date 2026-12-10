@@ -1,0 +1,13 @@
+# (2) Expanded (Expand?): each call replaced by the 2D definition Fold?'s
+# quote makes, holes filled in. The quote's own loop variable x became
+# x·1 and x·2 (hygiene), so it can't clash with a caller's x.
+                                                  ╭
+                                                  ┊ 0 ⟶
+     ▪ Total ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵                 ┊ loop x·1 over xs
+                                                  ┊    x·1 ❪+❫⟶
+                                                  ╰
+                                                  ╭
+                                                  ┊ 0 ⟶
+     ▪ Squares ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵               ┊ loop x·2 over xs
+                                                  ┊    x·2 ❪⟦ DUP * + ⟧❫⟶
+                                                  ╰
