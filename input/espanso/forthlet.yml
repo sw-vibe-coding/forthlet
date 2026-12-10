@@ -27,6 +27,8 @@ matches:
     replace: "⌝"
   - trigger: ":etc"
     replace: "…"
+  - trigger: ":mid"
+    replace: "·"
   - trigger: ":<-"
     replace: "⟵"
   - trigger: ":->"

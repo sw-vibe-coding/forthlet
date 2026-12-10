@@ -114,6 +114,50 @@ didn't pass.
   carries the position of the quote it came from and the call that used
   it.
 
+## Stages: from what you write to what runs
+
+Every definition, with or without macros and inline Forth, goes through
+the same four stages, and each one can be shown:
+
+| Stage | What it is | Shown by |
+|---|---|---|
+| 1. Source | the 2D code you write: macro calls, verbs, inline Forth | the `.flt` file |
+| 2. Expanded | every macro call replaced by the code it generates: 2D Forthlet (a filled-in quote, positioned at the call), or Forth for a pure-Forth macro body | `Expand?` (Tuplet), `EXPAND` (Forth), `--stages` |
+| 3. Lowered | the Forth source each 2D definition becomes; inline Forth (`forth ⟦ ⟧`, `gen`) is copied in as it is, with `{slots}` filled | `Lower?`, `--stages` |
+| 4. Compiled | the threaded code in the dictionary | `SEE name`, `--stages` |
+
+A definition with no macro calls has the same stage 1 and stage 2; a
+pure-Forth macro skips from stage 2 straight to stage 4's input (its
+output is already Forth). Generated code keeps the position of the call
+and of the quote it came from, so an error in stage 3 or 4 names the
+source row in stage 1.
+
+Worked example (the live demo's "Stages" example):
+
+1. Source (`examples/stages-1-source.flt`): `Fold? Total + 0` and
+   `Fold? Squares ⟦ DUP * + ⟧ 0`, one with an operator and one with
+   inline Forth as the operator.
+2. Expanded (`examples/stages-2-expanded.flt`): two 2D verbs on rails,
+   `▪ Total ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠`, whose loop variable became `x·1` and
+   `x·2` (hygiene), and whose operator rows read `x·1 ❪+❫⟶` and
+   `x·2 ❪⟦ DUP * + ⟧❫⟶`.
+3. Lowered: `: TOTAL ( a n -- r ) 0 SWAP 0 ?DO OVER I CELLS + @ + LOOP
+   SWAP DROP ;`, and for `SQUARES` the same with `DUP * +` copied in.
+4. Compiled: `SEE TOTAL` gives `: TOTAL LIT 0 SWAP LIT 0 (?DO) 36 OVER
+   I CELLS + @ + (LOOP) -28 SWAP DROP ;`.
+
+Today stages 3 and 4 are produced by Forth (`EXPAND`, `SEE`); stages 1
+and 2 are hand-written until the macro steps make stage 2. Each
+implementation step adds its own stage view, with a fixture:
+
+| Step | Adds |
+|---|---|
+| 12 power-compiled | stages 3 and 4 for 2D verbs: `Lower?` and `SEE Power`; `forthlet --stages file.flt` |
+| 14 inline-forth-impl | inline Forth in stage 3, copied in with `{slots}` filled |
+| 15 browser-demo-and-docs | a Stages view on the live page: the four stages side by side, rows linked across them |
+| 31 macro-templates | stage 2: `Expand?`, with call and quote positions; `stages-2-expanded.flt` parses and equals the expander's output |
+| 32 macro-procedural | stage 2 for procedural macros and hygiene renames |
+
 ## How it lowers to Forth
 
 Forth already has compile-time execution, so the lowering is direct:

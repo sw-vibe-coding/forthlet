@@ -1,0 +1,10 @@
+(3) Lowered: the Forth each expanded definition becomes
+| : TOTAL ( a n -- r ) 0 SWAP 0 ?DO OVER I CELLS + @ + LOOP SWAP DROP ;
+| : SQUARES ( a n -- r ) 0 SWAP 0 ?DO OVER I CELLS + @ DUP * + LOOP SWAP DROP ;
+
+(4) Compiled: the threaded code in the dictionary
+: TOTAL LIT 0 SWAP LIT 0 (?DO) 36 OVER I CELLS + @ + (LOOP) -28 SWAP DROP ;
+: SQUARES LIT 0 SWAP LIT 0 (?DO) 44 OVER I CELLS + @ DUP * + (LOOP) -36 SWAP DROP ;
+
+Run:
+14 52 

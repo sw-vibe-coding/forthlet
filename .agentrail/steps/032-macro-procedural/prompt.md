@@ -1,1 +1,1 @@
-Procedural macros: compile-time bodies with loops and locals, block arguments (rows on a rail), {xs…} splicing, hygiene renaming. Acceptance: examples/macro-enum.flt and macro-examples.flt run from source.
+Procedural macros: compile-time bodies with loops and locals, block arguments (rows on a rail), {xs…} splicing, hygiene renaming. Acceptance: examples/macro-enum.flt and macro-examples.flt run from source. Stages: stage 2 for procedural macros, showing hygiene renames (x·1) and spliced rows.
