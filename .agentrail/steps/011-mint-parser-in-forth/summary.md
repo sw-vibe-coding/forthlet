@@ -1,0 +1,1 @@
+2D parser in Forth (src/parser.fth): variables, tuple variables with SET/GET rows, verbs with rail validation from .flt files; lexer knows the full signature/rail glyph set; fixed-text PARSE/PVAR/PTS/PTAS removed; awk power/typed/tuple/mint-anchor cases retired for scripts/parse-flt.sh; mutation checks with positions; SEE/EXPAND views. 115/115 new, COR24 79+27 skipped.
