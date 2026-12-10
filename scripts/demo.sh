@@ -39,7 +39,7 @@ run_demo() {
     power)
       line "power|runtime"
       line "parse:"
-      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" power
+      "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/power.flt"
       line "runtime:"
       line "Power(2, 8) => $(run_flt "${ROOT_DIR}/examples/power.flt" "Power(2, 8)")"
       line "Power(3, 4) => $(run_flt "${ROOT_DIR}/examples/power.flt" "Power(3, 4)")"
@@ -47,11 +47,11 @@ run_demo() {
       ;;
     typed-var)
       line "typed-var|trace"
-      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" typed-var
+      "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/typed-var.flt"
       ;;
     tuple-var)
       line "tuple-var|trace"
-      "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" tuple-var
+      "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/tuple-var.flt"
       ;;
     tuple-arity)
       line "tuple-arity|trace"

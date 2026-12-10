@@ -43,8 +43,15 @@ VARIABLE #GEN
 
 \ SHOW-GEN on: GEN-EVAL prints what it generates first (an expansion view).
 VARIABLE SHOW-GEN  0 SHOW-GEN !
+\ DRY on: GEN-EVAL only prints (EXPAND turns it on for one generator).
+VARIABLE DRY  0 DRY !
 : GEN-EVAL ( -- )
-  }GEN SHOW-GEN @ IF ." | " OVER OVER TYPE CR THEN EVALUATE ;
+  }GEN DRY @ IF ." | " TYPE CR EXIT THEN
+  SHOW-GEN @ IF ." | " OVER OVER TYPE CR THEN EVALUATE ;
+\ EXPAND ( "generator" "args..." -- ) show what a code generator (a
+\ macro, lowered) would generate, without defining anything: the
+\ Forth form of Tuplet's Expand?, like cargo expand or macroexpand-1.
+: EXPAND  -1 DRY !  ' EXECUTE  0 DRY ! ;
 
 \ ---- Templates: text with {0}..{9} holes --------------------------------------
 \ ARG ( addr u i -- ) set hole i; +TEMPLATE ( addr u -- ) append the text

@@ -82,6 +82,14 @@ if ! cmp -s "${ROOT_DIR}/fixtures/spans-power.fth" \
 fi
 echo "PASS: forthlet spans fixture matches examples/power.flt"
 
+# forthlet.fth is shared with sw-cor24-forth, whose \ comment ends at any
+# byte whose low 7 bits are a newline (as in the rail glyph): keep it ASCII.
+if perl -ne 'exit 1 if /[^\x00-\x7f]/' "${ROOT_DIR}/forthlet.fth"; then
+  echo "PASS: forthlet.fth is ASCII (sw-cor24-forth reads it)"
+else
+  echo "FAIL: forthlet.fth has non-ASCII bytes; COR24 would misread them"; exit 1
+fi
+
 # Glyph aliases (input/glyphs.tsv): the Espanso file is generated from the
 # table; the browser and Emacs expanders must type every example back.
 # (The CLI's own checks are in cargo test.)
@@ -106,45 +114,45 @@ check_fixture "forthlet spans power (Forth, from bytes)" \
   "${ROOT_DIR}/fixtures/spans-power.fth" \
   "$("${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/power.flt" | forth_words)"
 
-check_fixture "forthlet parse power" \
+new_only "forthlet parse power" && check_fixture "forthlet parse power" \
   "${ROOT_DIR}/fixtures/parse-power.fth" \
   "REG Power 2 n e 1 p"
 
-check_fixture "forthlet parse bad signature" \
+new_only "forthlet parse bad signature" && check_fixture "forthlet parse bad signature" \
   "${ROOT_DIR}/fixtures/parse-bad-signature.fth" \
-  "PERR SIG"
+  "PERR SIG 1:24"
 
-check_fixture "forthlet parse typed var Z" \
+new_only "forthlet parse typed var Z" && check_fixture "forthlet parse typed var Z" \
   "${ROOT_DIR}/fixtures/parse-typed-var-z.fth" \
   "REG var VAR 0 1 TYPE Z HOST CELL"
 
-check_fixture "forthlet parse typed var Int" \
+new_only "forthlet parse typed var Int" && check_fixture "forthlet parse typed var Int" \
   "${ROOT_DIR}/fixtures/parse-typed-var-int.fth" \
   "REG var VAR 0 1 TYPE Z HOST CELL"
 
-check_fixture "forthlet parse typed var glyph" \
+new_only "forthlet parse typed var glyph" && check_fixture "forthlet parse typed var glyph" \
   "${ROOT_DIR}/fixtures/parse-typed-var-glyph.fth" \
   "REG var VAR 0 1 TYPE Z HOST CELL"
 
-check_fixture "forthlet parse typed var bad" \
+new_only "forthlet parse typed var bad" && check_fixture "forthlet parse typed var bad" \
   "${ROOT_DIR}/fixtures/parse-typed-var-bad.fth" \
-  "PERR VAR"
+  "PERR VAR 1:7"
 
-check_fixture "forthlet parse tuple var declaration" \
+new_only "forthlet parse tuple var declaration" && check_fixture "forthlet parse tuple var declaration" \
   "${ROOT_DIR}/fixtures/parse-tuple-var-decl.fth" \
   "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE"
 
-check_fixture "forthlet parse tuple var assignment" \
+new_only "forthlet parse tuple var assignment" && check_fixture "forthlet parse tuple var assignment" \
   "${ROOT_DIR}/fixtures/parse-tuple-var-assign.fth" \
-  "SET coord2 2 3 9"
+  "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE SET coord2 2 3 9"
 
-check_fixture "forthlet parse tuple var initialized" \
+new_only "forthlet parse tuple var initialized" && check_fixture "forthlet parse tuple var initialized" \
   "${ROOT_DIR}/fixtures/parse-tuple-var-init.fth" \
   "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE SET coord2 2 3 9"
 
-check_fixture "forthlet parse tuple var bad" \
+new_only "forthlet parse tuple var bad" && check_fixture "forthlet parse tuple var bad" \
   "${ROOT_DIR}/fixtures/parse-tuple-var-bad.fth" \
-  "PERR TVAR"
+  "PERR TVAR 1:end"
 
 check_fixture "forthlet tuple arity ok" \
   "${ROOT_DIR}/fixtures/check-tuple-arity-ok.fth" \
@@ -262,7 +270,7 @@ check_fixture "forthlet power unknown word" \
   "${ROOT_DIR}/fixtures/run-power-unknown-word.fth" \
   "error: unknown word: Powr 0"
 
-check_fixture "forthlet repl power session" \
+new_only "forthlet repl power session" && check_fixture "forthlet repl power session" \
   "${ROOT_DIR}/fixtures/repl-power-session.fth" \
   "Forthlet REPL ready tuplet> REG Power 2 n e 1 p 256 0 81 0 error: precondition failed: e > 0 0 256 0"
 
@@ -318,52 +326,6 @@ check_parse_missing_token() {
   if ! check_command_failure "${name}" \
     "${expected}" \
     "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" "${demo}"; then
-    rm -f "${temp}"
-    exit 1
-  fi
-  rm -f "${temp}"
-}
-
-check_tuple_var_moved_assignment_row() {
-  local temp
-  temp="$(mktemp)"
-  sed -n '1p' "${ROOT_DIR}/examples/tuple-var.flt" > "${temp}"
-  sed -n '3p' "${ROOT_DIR}/examples/tuple-var.flt" >> "${temp}"
-  sed -n '2p' "${ROOT_DIR}/examples/tuple-var.flt" >> "${temp}"
-  if ! check_command_failure "forthlet flt parse tuple var moved assignment row" \
-    "PERR TVAR" \
-    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" tuple-var; then
-    rm -f "${temp}"
-    exit 1
-  fi
-  rm -f "${temp}"
-}
-
-check_power_moved_branch_rows() {
-  local temp
-  temp="$(mktemp)"
-  sed -n '1p' "${ROOT_DIR}/examples/power.flt" > "${temp}"
-  sed -n '4p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
-  sed -n '3p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
-  sed -n '2p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
-  sed -n '5p' "${ROOT_DIR}/examples/power.flt" >> "${temp}"
-  if ! check_command_failure "forthlet flt parse power moved branch rows" \
-    "PERR POWER" \
-    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" power; then
-    rm -f "${temp}"
-    exit 1
-  fi
-  rm -f "${temp}"
-}
-
-check_power_shifted_init_branch_column() {
-  local temp
-  temp="$(mktemp)"
-  awk 'NR == 2 { print " " $0; next } { print }' \
-    "${ROOT_DIR}/examples/power.flt" > "${temp}"
-  if ! check_command_failure "forthlet flt parse power shifted init branch column" \
-    "PERR POWER" \
-    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" power; then
     rm -f "${temp}"
     exit 1
   fi
@@ -465,56 +427,41 @@ check_approx_moved_branch_row() {
   rm -f "${temp}"
 }
 
-check_typed_var_moved_int_alias_row() {
-  local temp
-  temp="$(mktemp)"
-  sed -n '1p' "${ROOT_DIR}/examples/typed-var.flt" > "${temp}"
-  sed -n '3p' "${ROOT_DIR}/examples/typed-var.flt" >> "${temp}"
-  sed -n '2p' "${ROOT_DIR}/examples/typed-var.flt" >> "${temp}"
-  if ! check_command_failure "forthlet flt parse typed var moved Int alias row" \
-    "PERR VAR" \
-    "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" typed-var; then
-    rm -f "${temp}"
-    exit 1
-  fi
-  rm -f "${temp}"
-}
-
-check_command "forthlet recognize mint-anchor power split row 3" \
+new_only "forthlet recognize mint-anchor power split row 3" && check_command "forthlet recognize mint-anchor power split row 3" \
   "MINT-ANCHOR row 3" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" mint-anchor-row 3
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/power.flt" "3 MINT-ANCHOR"
 
-check_command "forthlet recognize mint-anchor typed-var split row 2" \
+new_only "forthlet recognize mint-anchor typed-var split row 2" && check_command "forthlet recognize mint-anchor typed-var split row 2" \
   "MINT-ANCHOR row 2" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" mint-anchor-row 2
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/typed-var.flt" "2 MINT-ANCHOR"
 
-check_command "forthlet recognize mint-anchor typed-var split row 3" \
+new_only "forthlet recognize mint-anchor typed-var split row 3" && check_command "forthlet recognize mint-anchor typed-var split row 3" \
   "MINT-ANCHOR row 3" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" mint-anchor-row 3
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/typed-var.flt" "3 MINT-ANCHOR"
 
-check_command "forthlet recognize mint-anchor tuple-var fused row 1" \
+new_only "forthlet recognize mint-anchor tuple-var fused row 1" && check_command "forthlet recognize mint-anchor tuple-var fused row 1" \
   "MINT-ANCHOR row 1" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" mint-anchor-row 1
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/tuple-var.flt" "1 MINT-ANCHOR"
 
-check_command "forthlet recognize mint-anchor plot-splicing fused row 3" \
+new_only "forthlet recognize mint-anchor plot-splicing fused row 3" && check_command "forthlet recognize mint-anchor plot-splicing fused row 3" \
   "MINT-ANCHOR row 3" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" mint-anchor-row 3
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/plot-splicing.flt" "3 MINT-ANCHOR"
 
-check_command "forthlet recognize mint-anchor plot-splicing fused row 7" \
+new_only "forthlet recognize mint-anchor plot-splicing fused row 7" && check_command "forthlet recognize mint-anchor plot-splicing fused row 7" \
   "MINT-ANCHOR row 7" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" mint-anchor-row 7
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/plot-splicing.flt" "7 MINT-ANCHOR"
 
-check_command_failure "forthlet recognize mint-anchor power row 1 negative" \
+new_only "forthlet recognize mint-anchor power row 1 negative" && check_command_failure "forthlet recognize mint-anchor power row 1 negative" \
   "PERR MINT-ANCHOR" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" mint-anchor-row 1
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/power.flt" "1 MINT-ANCHOR"
 
-check_command_failure "forthlet recognize mint-anchor tuple-var row 2 negative" \
+new_only "forthlet recognize mint-anchor tuple-var row 2 negative" && check_command_failure "forthlet recognize mint-anchor tuple-var row 2 negative" \
   "PERR MINT-ANCHOR" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" mint-anchor-row 2
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/tuple-var.flt" "2 MINT-ANCHOR"
 
-check_command_failure "forthlet recognize mint-anchor plot-splicing row 1 negative" \
+new_only "forthlet recognize mint-anchor plot-splicing row 1 negative" && check_command_failure "forthlet recognize mint-anchor plot-splicing row 1 negative" \
   "PERR MINT-ANCHOR" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/plot-splicing.flt" mint-anchor-row 1
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/plot-splicing.flt" "1 MINT-ANCHOR"
 
 check_command "forthlet flt power 2 8" \
   "256" \
@@ -663,23 +610,21 @@ check_command "forthlet token spans approx predicate" \
 16:11 Y" \
   "${ROOT_DIR}/scripts/token-spans.sh" "${ROOT_DIR}/examples/approx-predicate.flt"
 
-check_command "forthlet flt parse power" \
-  "DEF Power VERB 2 1 INPUTS n e OUTPUTS p
-BRANCH init 1
-LOOP e times
-GUARD e is positive
-BRANCH multiply n *" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/power.flt" power
+new_only "forthlet flt parse power" && check_command "forthlet flt parse power" \
+  "REG Power 2 n e 1 p
+RAIL 41 1 5" \
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/power.flt"
 
-check_command "forthlet flt parse typed var" \
+new_only "forthlet flt parse typed var" && check_command "forthlet flt parse typed var" \
   "REG var VAR 0 1 TYPE Z HOST CELL
 REG var VAR 0 1 TYPE Z HOST CELL" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/typed-var.flt" typed-var
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/typed-var.flt"
 
-check_command "forthlet flt parse tuple var" \
+new_only "forthlet flt parse tuple var" && check_command "forthlet flt parse tuple var" \
   "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
-SET coord2 2 3 9" \
-  "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/tuple-var.flt" tuple-var
+SET coord2 2 3 9
+GET coord2 2 a b" \
+  "${ROOT_DIR}/scripts/parse-flt.sh" "${ROOT_DIR}/examples/tuple-var.flt"
 
 check_command "forthlet flt parse tuple operators" \
   "OP max 2 1 largest a b
@@ -713,25 +658,55 @@ APPROX branch true 100 102 5 X
 APPROX branch false 100 120 5 Y" \
   "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate
 
-check_parse_missing_token "forthlet flt parse power missing token" \
-  "${ROOT_DIR}/examples/power.flt" power "Power" "PERR POWER"
-
-check_power_moved_branch_rows
-
-check_power_shifted_init_branch_column
-
-check_parse_missing_token "forthlet flt parse typed var missing token" \
-  "${ROOT_DIR}/examples/typed-var.flt" typed-var "varːInt" "PERR VAR"
-
-check_typed_var_moved_int_alias_row
-
-check_parse_missing_token "forthlet flt parse tuple var missing token" \
-  "${ROOT_DIR}/examples/tuple-var.flt" tuple-var "▪coord₂" "PERR TVAR"
-
-check_parse_missing_token "forthlet flt parse tuple var missing assignment row" \
-  "${ROOT_DIR}/examples/tuple-var.flt" tuple-var "coord₂ ⟵" "PERR TVAR"
-
-check_tuple_var_moved_assignment_row
+# Parse errors from damaged examples: each mutation must give its PERR.
+# (perl -Mutf8 -CSD: the edits match glyphs as characters.)
+check_parse_mutation() {
+  local name="$1" source="$2" edit="$3" expected="$4" temp
+  temp="$(mktemp)"
+  perl -Mutf8 -CSD -ne "$edit" "${source}" > "${temp}"
+  if ! check_command_failure "${name}" "${expected}" \
+    "${ROOT_DIR}/scripts/parse-flt.sh" "${temp}"; then
+    rm -f "${temp}"; exit 1
+  fi
+  rm -f "${temp}"
+}
+if new_only "forthlet flt parse mutations"; then
+  check_parse_mutation "forthlet flt parse power without its anchor row" \
+    "${ROOT_DIR}/examples/power.flt" 'print unless /Power/' "PERR RAIL 1:41"
+  check_parse_mutation "forthlet flt parse power shifted init branch column" \
+    "${ROOT_DIR}/examples/power.flt" '$. == 2 and $_ = " $_"; print' \
+    "REG Power 2 n e 1 p
+PERR RAIL 2:41
+PERR RAIL 1:41"
+  check_parse_mutation "forthlet flt parse power rail without its end" \
+    "${ROOT_DIR}/examples/power.flt" 'print unless /╰/' "REG Power 2 n e 1 p
+PERR RAIL 5:41
+PERR RAIL 1:41"
+  check_parse_mutation "forthlet flt parse power unclosed output tuple" \
+    "${ROOT_DIR}/examples/power.flt" 's/pːℤ⎠/pːℤ/; print' "PERR SIG 3:36
+PERR RAIL 1:41"
+  check_parse_mutation "forthlet flt parse typed var unknown type" \
+    "${ROOT_DIR}/examples/typed-var.flt" 's/varːInt/varːStr/; print' \
+    "REG var VAR 0 1 TYPE Z HOST CELL
+PERR VAR 3:15"
+  check_parse_mutation "forthlet flt parse tuple var of one field" \
+    "${ROOT_DIR}/examples/tuple-var.flt" 's/⎛x y⎠/⎛x⎠/; print' "PERR TVAR 1:end
+PERR TVAR 2:10
+PERR TVAR 3:17"
+  check_parse_mutation "forthlet flt parse tuple var never minted" \
+    "${ROOT_DIR}/examples/tuple-var.flt" 'print unless /▪coord/' "PERR TVAR 1:10
+PERR TVAR 2:17"
+  check_parse_mutation "forthlet flt parse tuple var too many values" \
+    "${ROOT_DIR}/examples/tuple-var.flt" 's/3 , 9/3 , 9 , 4/; print' \
+    "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
+PERR TVAR 2:end
+GET coord2 2 a b"
+  check_parse_mutation "forthlet flt parse tuple var taken apart into three" \
+    "${ROOT_DIR}/examples/tuple-var.flt" 's/a , b ⟵/a , b , c ⟵/; print' \
+    "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
+SET coord2 2 3 9
+PERR TVAR 3:21"
+fi
 
 check_parse_missing_token "forthlet flt parse tuple operators missing token" \
   "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators "quotient" "PERR OP"
@@ -773,11 +748,8 @@ source-shapes|shape|editable 2D .flt source preservation checks" \
 check_command "forthlet demo power" \
   "power|runtime
 parse:
-DEF Power VERB 2 1 INPUTS n e OUTPUTS p
-BRANCH init 1
-LOOP e times
-GUARD e is positive
-BRANCH multiply n *
+REG Power 2 n e 1 p
+RAIL 41 1 5
 runtime:
 Power(2, 8) => 256
 Power(3, 4) => 81
@@ -793,7 +765,8 @@ REG var VAR 0 1 TYPE Z HOST CELL" \
 check_command "forthlet demo tuple var" \
   "tuple-var|trace
 REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE
-SET coord2 2 3 9" \
+SET coord2 2 3 9
+GET coord2 2 a b" \
   "${ROOT_DIR}/scripts/demo.sh" run tuple-var
 
 check_command "forthlet demo tuple arity" \

@@ -1,0 +1,220 @@
+\ parser.fth -- Forthlet's 2D parser: mint definitions read from the token
+\ buffer that forthlet.fth's lexer fills (TOKENIZE). New Forth only, like
+\ src/registry.fth; sw-cor24-forth gets it with the COR24 retrofit.
+\
+\ Recognised, row by row:
+\   ▪ name ː type                      a variable          REG name VAR ...
+\   ▪ name ───‣ ⎛f g …⎠  [⟵ v , w …]    a tuple variable    REG name TVAR ...
+\   ▪ name ⎛ins⎠ ───‣ ⎛outs⎠ ⟵ body     a verb              REG name in … out …
+\   name ⟵ v , w …                     set a tuple         SET name n v …
+\   a , b … ⟵ name                     take a tuple apart  GET name n a …
+\ A verb's body may hang on a rail: ┊ in the anchor row, in one column
+\ from ╭ above to ╰ below (RAIL col top bottom). Any other rail is an
+\ error, as is a rail glyph out of its column.
+\ Errors print PERR kind row:col and parsing goes on at the next row.
+
+\ ---- The token cursor ---------------------------------------------------
+VARIABLE P        \ index of the current token
+VARIABLE PROW     \ the row being parsed
+VARIABLE PERRS    \ errors so far
+: CUR ( -- rec )  P @ TOK ;
+: END? ( -- f )  P @ #TOK @ < 0= ;
+: ADV  1 P +! ;
+: HERE-ROW? ( -- f )  END? IF 0 ELSE CUR T.ROW PROW @ = THEN ;
+: KIND ( -- k )  HERE-ROW? IF CUR T.KIND ELSE 0 THEN ;
+: K? ( k -- f )  KIND = ;
+: PUNCT? ( c -- f )  K-PUNCT K? IF CUR T.START C@ = ELSE DROP 0 THEN ;
+: OPEN? ( -- f )  K-OPEN K? 40 PUNCT? OR ;
+: CLOSE? ( -- f )  K-CLOSE K? 41 PUNCT? OR ;
+: COLON? ( -- f )  K-COLON K? 58 PUNCT? OR ;
+: COMMA? ( -- f )  44 PUNCT? ;
+\ MAP? ( -- f ) the mapping: ───‣, or -> (its ASCII spelling) in a signature.
+: MAP? ( -- f )  K-MAP K? K-RA K? OR ;
+: TEXT ( rec -- addr u )  DUP T.START SWAP T.LEN ;
+: TEXT= ( rec addr u -- f )  ROT TEXT S= ;
+
+\ PERR ( addr u -- ) report an error at the current token (or the row's end).
+: PERR
+  ." PERR " TYPE SPACE
+  HERE-ROW? IF CUR T.ROW N. ." :" CUR T.COL N. ELSE PROW @ N. ." :end" THEN
+  CR 1 PERRS +! ;
+\ NEXT-ROW ( -- ) skip to the first token of a later row.
+: NEXT-ROW  BEGIN HERE-ROW? WHILE ADV REPEAT ;
+
+\ .NAME ( rec -- ) an identifier, with subscript digits (₂) as digits.
+: .NAME
+  TEXT OVER + SWAP                     ( end a )
+  BEGIN OVER OVER > WHILE
+    DUP C@ 226 = IF DUP G3 33408 - 48 + EMIT 3 + ELSE DUP C@ EMIT 1+ THEN
+  REPEAT DROP DROP ;
+
+\ ---- Types --------------------------------------------------------------
+\ Z? ( rec -- f ) an integer type: ℤ, Z, Int or int.
+: Z? ( rec -- f )
+  DUP T.KIND K-INT = IF DROP -1 EXIT THEN
+  DUP T.KIND K-ID = 0= IF DROP 0 EXIT THEN
+  DUP S" Z" TEXT= OVER S" Int" TEXT= OR SWAP S" int" TEXT= OR ;
+
+\ ---- Slot lists: ⎛a b⎠, ⎛nːℤ  eːℤ⎠, (x, y) ---------------------------------
+\ Slot names are kept as token indices.
+CREATE INS 16 CELLS ALLOT   VARIABLE #INS
+CREATE OUTS 16 CELLS ALLOT  VARIABLE #OUTS
+\ SLOTS ( arr -- n ok ) after ⎛: names (each with an optional ːtype),
+\ separated by blanks or commas, up to ⎠.
+: SLOTS
+  0                                    ( arr n )
+  BEGIN
+    CLOSE? IF ADV NIP -1 EXIT THEN
+    K-ID K? IF
+      DUP 16 < 0= IF NIP 0 EXIT THEN   \ more than 16: an error
+      OVER OVER CELLS + P @ SWAP !  1+  ADV
+      COLON? IF ADV K-INT K? K-ID K? OR IF ADV ELSE NIP 0 EXIT THEN THEN
+      COMMA? IF ADV THEN
+      0
+    ELSE NIP 0 EXIT THEN
+  UNTIL ;
+: .SLOTS ( arr n -- )  0 ?DO SPACE DUP I CELLS + @ TOK .NAME LOOP DROP ;
+
+\ ---- Tuple variables minted so far (for SET and GET) ----------------------
+CREATE TVARS 32 CELLS ALLOT   VARIABLE #TVARS  \ (token index, fields) pairs
+: TVAR+ ( i n -- )  #TVARS @ 2* CELLS TVARS + >R  R@ CELL+ !  R> !  1 #TVARS +! ;
+\ TVAR? ( rec -- n -1 | 0 ) is this name a tuple variable? n: its fields.
+: TVAR?
+  TEXT #TVARS @ 0 ?DO
+    I 2* CELLS TVARS + @ TOK TEXT 2OVER S= IF
+      2DROP I 2* CELLS TVARS + CELL+ @ -1 UNLOOP EXIT THEN
+  LOOP 2DROP 0 ;
+
+\ ---- Rails -------------------------------------------------------------
+\ RAIL-AT ( row col -- kind | 0 ) the rail glyph at row:col, if any.
+: RAIL-AT
+  #TOK @ 0 ?DO
+    I TOK T.ROW 2 PICK = IF I TOK T.COL OVER = IF
+      I TOK T.KIND DUP K-RTOP = OVER K-RAIL = OR OVER K-RBOT = OR IF
+        NIP NIP UNLOOP EXIT THEN DROP
+    THEN THEN
+  LOOP DROP DROP 0 ;
+\ Rails that start with ╭ (row col pairs): each must be claimed by a verb.
+CREATE TOPS 64 CELLS ALLOT   VARIABLE #TOPS   VARIABLE CLAIMED  \ bit i: claimed
+: TOP+ ( row col -- )  #TOPS @ 2* CELLS TOPS + >R  R@ CELL+ !  R> !  1 #TOPS +! ;
+: CLAIM ( row col -- )
+  #TOPS @ 0 ?DO
+    I 2* CELLS TOPS + DUP @ 3 PICK = SWAP CELL+ @ 2 PICK = AND IF
+      1 I LSHIFT CLAIMED @ OR CLAIMED ! THEN
+  LOOP 2DROP ;
+
+\ PERR-AT ( addr u row col -- ) report an error at row:col.
+: PERR-AT  2SWAP ." PERR " TYPE SPACE SWAP N. ." :" N. CR 1 PERRS +! ;
+
+VARIABLE RCOL  VARIABLE RTOP  VARIABLE RBOT  VARIABLE RBAD
+\ UP ( -- ok ) walk the rail up from the anchor row to ╭ (row in RTOP).
+: UP
+  PROW @ BEGIN 1- DUP RBAD !
+    DUP 1 < IF DROP 0 EXIT THEN
+    DUP RCOL @ RAIL-AT
+    DUP K-RTOP = IF DROP RTOP ! -1 EXIT THEN
+    K-RAIL = 0= IF DROP 0 EXIT THEN
+  AGAIN ;
+\ DOWN ( -- ok ) walk it down to ╰ (row in RBOT).
+: DOWN
+  #TOK @ 1- TOK T.ROW >R
+  PROW @ BEGIN 1+ DUP RBAD !
+    DUP R@ > IF DROP R> DROP 0 EXIT THEN
+    DUP RCOL @ RAIL-AT
+    DUP K-RBOT = IF DROP RBOT ! R> DROP -1 EXIT THEN
+    K-RAIL = 0= IF DROP R> DROP 0 EXIT THEN
+  AGAIN ;
+\ RAIL ( -- ) the current token is ┊ in the anchor row.
+: RAIL
+  CUR T.COL RCOL !
+  UP 0= IF S" RAIL" RBAD @ RCOL @ PERR-AT EXIT THEN
+  DOWN 0= IF S" RAIL" RBAD @ RCOL @ PERR-AT EXIT THEN
+  RTOP @ RCOL @ CLAIM
+  ." RAIL " RCOL @ N. SPACE RTOP @ N. SPACE RBOT @ N. CR ;
+
+\ ---- Definitions -----------------------------------------------------------
+\ VERB ( name -- ) after ▪ name ⎛: the signature, then the body.
+: VERB  ( name -- )
+  ADV INS SLOTS 0= IF DROP DROP S" SIG" PERR EXIT THEN  #INS !
+  MAP? 0= IF DROP S" SIG" PERR EXIT THEN ADV
+  OPEN? 0= IF DROP S" SIG" PERR EXIT THEN ADV
+  OUTS SLOTS 0= IF DROP DROP S" SIG" PERR EXIT THEN  #OUTS !
+  K-LA K? 0= IF DROP S" SIG" PERR EXIT THEN ADV
+  ." REG " TOK .NAME SPACE
+  #INS @ N. INS #INS @ .SLOTS SPACE #OUTS @ N. OUTS #OUTS @ .SLOTS CR
+  K-RAIL K? IF RAIL THEN ;
+
+\ VAR ( name -- ) after ▪ name ː: the type.
+: VAR
+  ADV HERE-ROW? 0= IF DROP S" VAR" PERR EXIT THEN
+  CUR Z? 0= IF DROP S" VAR" PERR EXIT THEN ADV
+  ." REG " TOK .NAME ."  VAR 0 1 TYPE Z HOST CELL" CR ;
+
+\ VALUES ( name n -- ) after ⟵: n numbers separated by commas, to SET name.
+: VALUES
+  P @ >R 0                                     \ count them first
+  BEGIN K-NUM K? WHILE 1+ ADV COMMA? IF ADV THEN REPEAT   ( name n count )
+  TUCK = HERE-ROW? 0= AND 0= IF DROP DROP R> DROP S" TVAR" PERR EXIT THEN
+  ." SET " SWAP TOK .NAME SPACE DUP N.  R> P !  ( count )
+  0 ?DO SPACE CUR .TEXT ADV COMMA? IF ADV THEN LOOP CR ;
+
+\ TVAR ( name -- ) after ▪ name ───‣: the fields, then maybe values.
+: TVAR
+  ADV OPEN? 0= IF DROP S" TVAR" PERR EXIT THEN ADV
+  OUTS SLOTS 0= IF DROP DROP S" TVAR" PERR EXIT THEN
+  DUP 2 < IF DROP DROP S" TVAR" PERR EXIT THEN     \ a tuple has two or more fields
+  OVER OVER TVAR+
+  ." REG " OVER TOK .NAME ."  TVAR 0 " DUP N. ."  FIELDS" OUTS SWAP .SLOTS ."  HOST TUPLE" CR
+  K-LA K? IF ADV DUP TOK TVAR? DROP VALUES ELSE DROP THEN ;
+
+\ MINT ( -- ) at ▪.
+: MINT-ROW
+  ADV K-ID K? 0= IF S" MINT" PERR EXIT THEN
+  P @ ADV                                   ( name )
+  COLON? IF VAR EXIT THEN
+  MAP? IF TVAR EXIT THEN
+  OPEN? IF VERB EXIT THEN
+  DROP S" SIG" PERR ;
+
+\ ---- Rows that use a tuple variable --------------------------------------
+\ SET-ROW ( -- ) name ⟵ v , w …
+: SET-ROW
+  CUR TVAR? 0= IF S" TVAR" PERR EXIT THEN    ( n )
+  P @ ADV ADV SWAP VALUES ;
+\ GET-ROW ( -- ) a , b … ⟵ name
+: GET-ROW
+  OUTS 0                                    ( arr n )
+  BEGIN K-ID K? WHILE
+    OVER OVER CELLS + P @ SWAP ! 1+ ADV  COMMA? IF ADV THEN
+  REPEAT NIP                                ( n )
+  K-LA K? 0= IF DROP EXIT THEN ADV          \ not a GET row: leave it
+  K-ID K? 0= IF DROP S" TVAR" PERR EXIT THEN
+  CUR TVAR? 0= IF DROP S" TVAR" PERR EXIT THEN
+  OVER = 0= IF DROP S" TVAR" PERR EXIT THEN
+  ." GET " CUR .NAME SPACE DUP N. OUTS SWAP .SLOTS CR ADV ;
+\ A row's first token: what kind of row is it?
+: NEXT-IS-LA? ( -- f )  P @ 1+ DUP #TOK @ < IF TOK DUP T.ROW PROW @ = SWAP T.KIND K-LA = AND ELSE DROP 0 THEN ;
+
+\ ---- The whole buffer ------------------------------------------------------
+: ROW  ( -- )
+  CUR T.ROW PROW !
+  K-MINT K? IF MINT-ROW NEXT-ROW EXIT THEN
+  K-RTOP K? IF CUR T.ROW CUR T.COL TOP+ NEXT-ROW EXIT THEN
+  K-ID K? IF NEXT-IS-LA? IF SET-ROW ELSE GET-ROW THEN THEN
+  NEXT-ROW ;
+\ PARSE-TOKENS ( -- ) parse the token buffer; then every ╭ must be claimed.
+: PARSE-TOKENS
+  0 P !  0 PERRS !  0 #TVARS !  0 #TOPS !  0 CLAIMED !
+  BEGIN END? 0= WHILE ROW REPEAT
+  #TOPS @ 0 ?DO
+    1 I LSHIFT CLAIMED @ AND 0= IF
+      S" RAIL" I 2* CELLS TOPS + DUP @ SWAP CELL+ @ PERR-AT THEN
+  LOOP ;
+\ PARSE-FLT ( addr len -- ) lex and parse a .flt source.
+: PARSE-FLT  OVER + TOKENIZE PARSE-TOKENS ;
+\ PARSE-SRC ( addr end -- ) the same, for fixtures (addr DUP END~ PARSE-SRC).
+: PARSE-SRC  TOKENIZE PARSE-TOKENS ;
+\ MINT-ANCHOR ( row -- ) after TOKENIZE: is there a ▪ in this row?
+: MINT-ANCHOR
+  0 #TOK @ 0 ?DO I TOK DUP T.KIND K-MINT = SWAP T.ROW 3 PICK = AND OR LOOP
+  IF ." MINT-ANCHOR row " N. CR ELSE DROP ." PERR MINT-ANCHOR" CR THEN ;

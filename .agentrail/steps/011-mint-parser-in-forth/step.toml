@@ -1,6 +1,6 @@
 number = 11
 slug = "mint-parser-in-forth"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Parse mint signatures (scalar var, tuple..."
 role = "production"
 context_files = []

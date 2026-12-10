@@ -82,7 +82,7 @@ forth_run() {
 # COR24 retrofit adds it), so it is new-Forth only for now.
 forth_modules() {
   case "$FORTHLET_HOST" in
-    new) echo "$FORTHLET_ROOT/src/registry.fth" ;;
+    new) echo "$FORTHLET_ROOT/src/registry.fth $FORTHLET_ROOT/src/parser.fth" ;;
   esac
 }
 

@@ -39,14 +39,6 @@ require_demo_token() {
   }
 }
 
-require_demo_tokens() {
-  local error="$1"
-  shift
-  local expected
-  for expected in "$@"; do
-    require_demo_token "${expected}" "${error}"
-  done
-}
 
 has_row_token() {
   local row="$1"
@@ -129,6 +121,7 @@ require_mint_anchor_row() {
   }
 }
 
+
 has_token_at() {
   local row="$1"
   local column="$2"
@@ -150,16 +143,6 @@ has_token_at() {
   '
 }
 
-require_token_at() {
-  local row="$1"
-  local column="$2"
-  local expected="$3"
-  local error="$4"
-  has_token_at "${row}" "${column}" "${expected}" || {
-    echo "${error}"
-    exit 1
-  }
-}
 
 emit_trace() {
   local line
@@ -169,57 +152,6 @@ emit_trace() {
 }
 
 case "${DEMO}" in
-  power)
-    require_token_at 1 41 "╭" "PERR POWER"
-    require_token_at 2 41 "┊" "PERR POWER"
-    require_token_at 2 43 "1" "PERR POWER"
-    require_token_at 2 45 "⟶" "PERR POWER"
-    require_mint_anchor_row 3 "PERR POWER"
-    require_token_at 3 8 "Power" "PERR POWER"
-    require_token_at 3 14 "⎛nːℤ" "PERR POWER"
-    require_token_at 3 20 "eːℤ⎠" "PERR POWER"
-    require_token_at 3 25 "───‣" "PERR POWER"
-    require_token_at 3 30 "⎛pːℤ⎠" "PERR POWER"
-    require_token_at 3 37 "⟵" "PERR POWER"
-    require_token_at 3 41 "┊" "PERR POWER"
-    require_token_at 3 43 "loop" "PERR POWER"
-    require_token_at 3 48 "e" "PERR POWER"
-    require_token_at 3 50 "times" "PERR POWER"
-    require_token_at 3 60 "iff" "PERR POWER"
-    require_token_at 3 64 "e" "PERR POWER"
-    require_token_at 3 66 "is" "PERR POWER"
-    require_token_at 3 69 "positive" "PERR POWER"
-    require_token_at 4 41 "┊" "PERR POWER"
-    require_token_at 4 46 "n" "PERR POWER"
-    require_token_at 4 48 "❪×❫⟶" "PERR POWER"
-    require_token_at 5 41 "╰" "PERR POWER"
-    emit_trace \
-      "DEF Power VERB 2 1 INPUTS n e OUTPUTS p" \
-      "BRANCH init 1" \
-      "LOOP e times" \
-      "GUARD e is positive" \
-      "BRANCH multiply n *"
-    ;;
-  typed-var)
-    require_mint_anchor_row 2 "PERR VAR"
-    require_mint_anchor_row 3 "PERR VAR"
-    require_row_specs "PERR VAR" \
-      "2|varːℤ" \
-      "3|varːInt"
-    emit_trace \
-      "REG var VAR 0 1 TYPE Z HOST CELL" \
-      "REG var VAR 0 1 TYPE Z HOST CELL"
-    ;;
-  tuple-var)
-    require_mint_anchor_row 1 "PERR TVAR"
-    require_row_specs "PERR TVAR" \
-      "1|───‣|⎛x|y⎠" \
-      "2|coord₂|⟵|3|,|9" \
-      "3|a|,|b|⟵|coord₂"
-    emit_trace \
-      "REG coord2 TVAR 0 2 FIELDS x y HOST TUPLE" \
-      "SET coord2 2 3 9"
-    ;;
   tuple-operators)
     require_row_specs "PERR OP" \
       "1|largest|⟵|a|⋏|b" \
@@ -290,15 +222,6 @@ case "${DEMO}" in
       "APPROX pred a b p" \
       "APPROX branch true 100 102 5 X" \
       "APPROX branch false 100 120 5 Y"
-    ;;
-  mint-anchor-row)
-    ROW="${3:-}"
-    if [ -z "${ROW}" ]; then
-      echo "error: missing row argument for mint-anchor-row" >&2
-      exit 1
-    fi
-    require_mint_anchor_row "${ROW}" "PERR MINT-ANCHOR"
-    emit_trace "MINT-ANCHOR row ${ROW}"
     ;;
   *)
     echo "error: unsupported .flt parse demo: ${DEMO}" >&2

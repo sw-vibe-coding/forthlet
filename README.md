@@ -151,15 +151,16 @@ Early, and mid-rebuild:
   is fixed-string matching or shell parsing, which the current plan
   replaces.
 - **Now.** `forth/` holds Forthlet's own Forth as a Cargo workspace: a
-  token-threaded VM with 70 primitives, its host crates, and the
+  token-threaded VM with 73 primitives, its host crates, and the
   `forthlet` command. The command boots a kernel image that Forth
   cross-compiles from Forth source (`forth/lib/kernel.fth`), then loads
   sw-cor24-forth's Forth-in-Forth layers to a working REPL. The
   Forthlet test suite runs on it (and still on COR24), and Forth now
   reads `.flt` source itself: the lexer fills token records with row
-  and column, and `FLT path SPANS` gives the 2D token positions that a
-  shell script used to. Next: a real registry and the mint parser in
-  Forth, so `Power` compiles from its own source.
+  and column, the registry mints real Forth words (`2 10 Power .`), and
+  the 2D parser in Forth reads mint definitions, tuple rows and rails
+  from `.flt` files (`scripts/parse-flt.sh examples/power.flt`). Next:
+  `Power` compiles from its own 2D source.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

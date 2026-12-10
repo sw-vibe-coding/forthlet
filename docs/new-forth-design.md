@@ -377,3 +377,32 @@ retrofit.
 Fixed on the way: the inherited `2SWAP` and `2OVER` (forth-in-forth's
 lowlevel.fth) gave the wrong orders; both are rewritten and now covered
 by the stack fixture.
+
+## 19. The 2D parser in Forth (step 11)
+
+`src/parser.fth` (new Forth; loaded after `src/registry.fth`) parses the
+token buffer: `▪ name ː type` (variable), `▪ name ───‣ ⎛f g⎠ [⟵ v , w]`
+(tuple variable), `▪ name ⎛ins⎠ ───‣ ⎛outs⎠ ⟵` (verb), and the rows that
+set (`name ⟵ v , w`) and take apart (`a , b ⟵ name`) tuple variables. A
+verb's rail must run in one column from `╭` through the anchor row to
+`╰`; a rail no verb claims is an error. Errors are `PERR kind row:col`
+and parsing continues at the next row. `->` is accepted for `───‣` in a
+signature, so the ASCII fixtures still parse.
+
+The lexer (shared, in `forthlet.fth`) now knows the tuple brackets, the
+mapping arrow, the typed colon, the rail, operator brackets, `×`, `⟵`
+and `⟶`, and subscript digits in names (`coord₂`, printed `coord2`).
+`forthlet.fth` must stay ASCII: sw-cor24-forth ends a `\` comment at any
+byte whose low 7 bits are a newline, such as the rail glyph's last byte
+(a test checks).
+
+The fixed-text matchers (`PARSE`, `PVAR`, `PTS`, `PTAS`, …) are gone; the
+awk demo's power, typed-var, tuple-var and mint-anchor cases are retired
+in favour of `scripts/parse-flt.sh FILE [WORDS]`. Checks the awk script
+made that are not parse errors were dropped: rows moved within a valid
+rail (body order is step 12's semantics), and a missing or moved
+optional row. On COR24 the parser checks report SKIP until the retrofit.
+
+Also: `SEE` prints `: NAME …` and refuses unknown names; `EXPAND`
+(lib/core/meta.fth) runs a code generator dry and prints what it would
+generate.

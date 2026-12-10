@@ -109,9 +109,9 @@
   UNTIL ;
 
 \ ---- SEE: decompile a named word. ----
-: SEE ( "name" -- )
-  ' DUP 0= IF DROP EXIT THEN
-  SEE-CFA ;
+: SEE ( "name" -- ) \ Forthlet: prints ": NAME" first, as a definition reads
+  WORD FIND 0= IF (UNDEFINED) THEN    \ an unknown name is an error
+  58 EMIT SPACE DUP SEE-CELL SEE-CFA ;
 
 \ ---- PRIM-MARKER: emit "[primitive] ;" then a newline. ----
 : PRIM-MARKER

@@ -126,6 +126,7 @@ Forth already has compile-time execution, so the lowering is direct:
 | computed text | `+GEN`, `+GEN-N`, `+GEN-C`, `+GEN-Q` |
 | the expansion replaces the call | `GEN-EVAL`: `EVALUATE` the generated text |
 | `Expand?` | `SHOW-GEN` on: print each `| generated line` first |
+| `Expand? Fold? Sum + 0` | `EXPAND FOLD: SUM + 0`: run the generator dry, print only |
 
 This turn added the standard words these need: `EVALUATE` (a new
 `(EVALUATE)` primitive), `POSTPONE`, `COMPILE,`, `LITERAL`, `CHAR`,

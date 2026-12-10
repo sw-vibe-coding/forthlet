@@ -56,7 +56,9 @@ trap 'rm -f "${TMP_FIXTURE}"' EXIT
           printf "126 C,\n"
         }
       '
-  echo "PARSE"
+  # Parse it with the Forth parser (new Forth; on COR24, which has no
+  # parser yet, only the runtime runs).
+  if [ "${FORTHLET_HOST:-new}" = new ]; then echo "DUP END~ PARSE-SRC"; else echo "DROP"; fi
   echo "${RUN_LINE}"
 } > "${TMP_FIXTURE}"
 
