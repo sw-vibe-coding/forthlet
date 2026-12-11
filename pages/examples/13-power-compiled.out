@@ -1,0 +1,27 @@
+== 1. Source
+                                        ╭
+                                        ┊ 1 ⟶
+     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵   ┊ loop e times     iff e is positive
+                                        ┊    n ❪×❫⟶
+                                        ╰
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: Power ( n e -- p )   ( 3:6 ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ )
+  2 FRAME
+  1 SLOT 0 > 0= IF ." error: precondition failed: e > 0" CR PRECONDITION UNFRAME 0 EXIT THEN   ( 3:60 iff e is positive )
+  1   ( 2:43 1 ⟶ )
+  1 SLOT 0 ?DO   ( 3:43 loop e times )
+    0 SLOT *   ( 4:46 n ❪×❫⟶ )
+  LOOP
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+: Power LIT 2 FRAME LIT 1 SLOT LIT 0 > 0= 0BRANCH 73 S" error: precondition failed: e > 0" TYPE CR PRECONDITION UNFRAME LIT 0 EXIT LIT 1 LIT 1 SLOT LIT 0 (?DO) 28 LIT 0 SLOT * (LOOP) -20 UNFRAME ;
+1024 
+81 
+error: precondition failed: e > 0
+error: arity mismatch: Power expects 2 inputs, got 1
+error: unknown word: Powr
+65536 

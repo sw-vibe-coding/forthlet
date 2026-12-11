@@ -17,6 +17,9 @@
 VARIABLE P        \ index of the current token
 VARIABLE PROW     \ the row being parsed
 VARIABLE PERRS    \ errors so far
+VARIABLE PMODE    \ 0 trace (REG, RAIL, SET, GET lines), 1 compile, 2 lower
+0 PMODE !
+: TRACE? ( -- f )  PMODE @ 0= ;
 : CUR ( -- rec )  P @ TOK ;
 : END? ( -- f )  P @ #TOK @ < 0= ;
 : ADV  1 P +! ;
@@ -124,15 +127,18 @@ VARIABLE RCOL  VARIABLE RTOP  VARIABLE RBOT  VARIABLE RBAD
     DUP K-RBOT = IF DROP RBOT ! R> DROP -1 EXIT THEN
     K-RAIL = 0= IF DROP R> DROP 0 EXIT THEN
   AGAIN ;
-\ RAIL ( -- ) the current token is ┊ in the anchor row.
+\ RAIL ( -- ok ) the current token is ┊ in the anchor row.
 : RAIL
   CUR T.COL RCOL !
-  UP 0= IF S" RAIL" RBAD @ RCOL @ PERR-AT EXIT THEN
-  DOWN 0= IF S" RAIL" RBAD @ RCOL @ PERR-AT EXIT THEN
+  UP 0= IF S" RAIL" RBAD @ RCOL @ PERR-AT 0 EXIT THEN
+  DOWN 0= IF S" RAIL" RBAD @ RCOL @ PERR-AT 0 EXIT THEN
   RTOP @ RCOL @ CLAIM
-  ." RAIL " RCOL @ N. SPACE RTOP @ N. SPACE RBOT @ N. CR ;
+  TRACE? IF ." RAIL " RCOL @ N. SPACE RTOP @ N. SPACE RBOT @ N. CR THEN -1 ;
 
 \ ---- Definitions -----------------------------------------------------------
+\ VERB-BODY ( name -- ) compile or lower a verb whose signature is in INS
+\ and OUTS and whose rail is RCOL RTOP RBOT: src/compiler.fth sets it.
+DEFER VERB-BODY
 \ VERB ( name -- ) after ▪ name ⎛: the signature, then the body.
 : VERB  ( name -- )
   ADV INS SLOTS 0= IF DROP DROP S" SIG" PERR EXIT THEN  #INS !
@@ -140,23 +146,28 @@ VARIABLE RCOL  VARIABLE RTOP  VARIABLE RBOT  VARIABLE RBAD
   OPEN? 0= IF DROP S" SIG" PERR EXIT THEN ADV
   OUTS SLOTS 0= IF DROP DROP S" SIG" PERR EXIT THEN  #OUTS !
   K-LA K? 0= IF DROP S" SIG" PERR EXIT THEN ADV
-  ." REG " TOK .NAME SPACE
-  #INS @ N. INS #INS @ .SLOTS SPACE #OUTS @ N. OUTS #OUTS @ .SLOTS CR
-  K-RAIL K? IF RAIL THEN ;
+  TRACE? IF
+    ." REG " DUP TOK .NAME SPACE
+    #INS @ N. INS #INS @ .SLOTS SPACE #OUTS @ N. OUTS #OUTS @ .SLOTS CR
+  THEN
+  K-RAIL K? IF RAIL ELSE 0 THEN         ( name ok )
+  TRACE? 0= AND IF VERB-BODY ELSE DROP THEN ;
 
 \ VAR ( name -- ) after ▪ name ː: the type.
 : VAR
   ADV HERE-ROW? 0= IF DROP S" VAR" PERR EXIT THEN
   CUR Z? 0= IF DROP S" VAR" PERR EXIT THEN ADV
-  ." REG " TOK .NAME ."  VAR 0 1 TYPE Z HOST CELL" CR ;
+  TRACE? IF ." REG " TOK .NAME ."  VAR 0 1 TYPE Z HOST CELL" CR ELSE DROP THEN ;
 
 \ VALUES ( name n -- ) after ⟵: n numbers separated by commas, to SET name.
 : VALUES
   P @ >R 0                                     \ count them first
   BEGIN K-NUM K? WHILE 1+ ADV COMMA? IF ADV THEN REPEAT   ( name n count )
   TUCK = HERE-ROW? 0= AND 0= IF DROP DROP R> DROP S" TVAR" PERR EXIT THEN
-  ." SET " SWAP TOK .NAME SPACE DUP N.  R> P !  ( count )
-  0 ?DO SPACE CUR .TEXT ADV COMMA? IF ADV THEN LOOP CR ;
+  SWAP TRACE? IF ." SET " TOK .NAME SPACE DUP N. ELSE DROP THEN
+  R> P !  ( count )
+  0 ?DO TRACE? IF SPACE CUR .TEXT THEN ADV COMMA? IF ADV THEN LOOP
+  TRACE? IF CR THEN ;
 
 \ TVAR ( name -- ) after ▪ name ───‣: the fields, then maybe values.
 : TVAR
@@ -164,7 +175,7 @@ VARIABLE RCOL  VARIABLE RTOP  VARIABLE RBOT  VARIABLE RBAD
   OUTS SLOTS 0= IF DROP DROP S" TVAR" PERR EXIT THEN
   DUP 2 < IF DROP DROP S" TVAR" PERR EXIT THEN     \ a tuple has two or more fields
   OVER OVER TVAR+
-  ." REG " OVER TOK .NAME ."  TVAR 0 " DUP N. ."  FIELDS" OUTS SWAP .SLOTS ."  HOST TUPLE" CR
+  TRACE? IF ." REG " OVER TOK .NAME ."  TVAR 0 " DUP N. ."  FIELDS" OUTS OVER .SLOTS ."  HOST TUPLE" CR THEN DROP
   K-LA K? IF ADV DUP TOK TVAR? DROP VALUES ELSE DROP THEN ;
 
 \ MINT ( -- ) at ▪.
@@ -191,16 +202,22 @@ VARIABLE RCOL  VARIABLE RTOP  VARIABLE RBOT  VARIABLE RBAD
   K-ID K? 0= IF DROP S" TVAR" PERR EXIT THEN
   CUR TVAR? 0= IF DROP S" TVAR" PERR EXIT THEN
   OVER = 0= IF DROP S" TVAR" PERR EXIT THEN
-  ." GET " CUR .NAME SPACE DUP N. OUTS SWAP .SLOTS CR ADV ;
+  TRACE? IF ." GET " CUR .NAME SPACE DUP N. OUTS SWAP .SLOTS CR ELSE DROP THEN ADV ;
 \ A row's first token: what kind of row is it?
 : NEXT-IS-LA? ( -- f )  P @ 1+ DUP #TOK @ < IF TOK DUP T.ROW PROW @ = SWAP T.KIND K-LA = AND ELSE DROP 0 THEN ;
+: NEXT-IS-OPEN? ( -- f )  P @ 1+ DUP #TOK @ < IF TOK DUP T.ROW PROW @ = OVER T.KIND K-PUNCT = AND SWAP T.START C@ 40 = AND ELSE DROP 0 THEN ;
+\ CALL-ROW ( -- ) name(a, b): run a call (src/compiler.fth sets it; compile mode).
+DEFER CALL-ROW
 
 \ ---- The whole buffer ------------------------------------------------------
 : ROW  ( -- )
   CUR T.ROW PROW !
   K-MINT K? IF MINT-ROW NEXT-ROW EXIT THEN
   K-RTOP K? IF CUR T.ROW CUR T.COL TOP+ NEXT-ROW EXIT THEN
-  K-ID K? IF NEXT-IS-LA? IF SET-ROW ELSE GET-ROW THEN THEN
+  K-ID K? IF
+    NEXT-IS-OPEN? IF PMODE @ 1 = IF CALL-ROW THEN
+    ELSE NEXT-IS-LA? IF SET-ROW ELSE GET-ROW THEN THEN
+  THEN
   NEXT-ROW ;
 \ PARSE-TOKENS ( -- ) parse the token buffer; then every ╭ must be claimed.
 : PARSE-TOKENS

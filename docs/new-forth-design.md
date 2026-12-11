@@ -406,3 +406,57 @@ optional row. On COR24 the parser checks report SKIP until the retrofit.
 Also: `SEE` prints `: NAME …` and refuses unknown names; `EXPAND`
 (lib/core/meta.fth) runs a code generator dry and prints what it would
 generate.
+
+## 20. Compiling 2D verbs in Forth (step 12)
+
+`src/compiler.fth` turns a verb's rail into Forth, inside Forth. The
+parser has three modes (`PMODE`): 0 traces what it finds (the `REG`,
+`RAIL`, `SET`, `GET` lines the fixtures check), 1 compiles, 2 lowers.
+In modes 1 and 2 a verb with a valid rail goes to `VERB-BODY` (a
+`DEFER` that the compiler fills in), and a row `name(a, b)` goes to
+`CALL-ROW`.
+
+Lowering builds Forth text in `GEN-BUF`, one line per source row, each
+ending with a `( row:col source )` comment:
+
+```
+: Power ( n e -- p )   ( 3:6 ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ )
+  2 FRAME
+  1 SLOT 0 > 0= IF ." error: precondition failed: e > 0" CR PRECONDITION UNFRAME 0 EXIT THEN   ( 3:60 iff e is positive )
+  1   ( 2:43 1 ⟶ )
+  1 SLOT 0 ?DO   ( 3:43 loop e times )
+    0 SLOT *   ( 4:46 n ❪×❫⟶ )
+  LOOP
+  UNFRAME ;
+```
+
+- Rows: seed (`value ⟶`), `loop count times` (the rows indented under it
+  are its body), flow (`value ❪op❫⟶`: × is `*`, other operators are
+  Forth words), and guards (`iff x is positive | negative | zero | not
+  negative`, `iff x > y`), which are checked on entry.
+- Inputs live in a frame (`FRAME SLOT UNFRAME`), so verbs can call
+  verbs. A failed guard prints the error, sets `FAILED` and returns
+  zeros; a call row then prints no outputs.
+- Compiling: the registry entry is minted first if the name has none
+  (`0 2 in out MINT name` plus its strings), then the text is
+  `EVALUATE`d, so the colon definition is the newer word (`SEE Power`
+  shows it) and the entry's xt points at it. Recompiling repoints the
+  entry: calls through the registry run the new code
+  (`fixtures/compile-recompile.fth`: 8, then 64).
+- Calls: `Power(2, 10)` finds the entry by name (`REG-NAMED`), checks
+  the argument count against its `in`, runs the xt and prints the
+  outputs.
+
+Entry points: `TUPLET ( addr len -- )` (compile and run calls),
+`LOWER-FLT ( addr len -- )` (print stage 3), `STAGES ( addr len -- )`
+(source, lowered, compiled). `forthlet --stages file.flt` runs
+`INCLUDE tuplet.fth FLT file STAGES`. `lib/tuplet.fth` loads the front
+end, which `crates/forthlet-embedded/build.rs` embeds as `lib/tuplet/`
+together with `examples/*.flt`, so the browser compiles
+`tuplet/power.flt` too (live demo: "Power, compiled from 2D by Forth").
+`scripts/run-flt.sh` compiles the file it is given on the new Forth;
+COR24, which has no compiler yet, keeps the hand-lowered `PWR`.
+
+`SEE` gained two things on the way: inline strings (`(S")`, shown as
+`S" text"`), and early exits (an `EXIT` before the furthest forward
+branch target is inside the word, not its end).

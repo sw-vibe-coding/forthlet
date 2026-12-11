@@ -152,7 +152,7 @@ implementation step adds its own stage view, with a fixture:
 
 | Step | Adds |
 |---|---|
-| 12 power-compiled | stages 3 and 4 for 2D verbs: `Lower?` and `SEE Power`; `forthlet --stages file.flt` |
+| 12 power-compiled | stages 3 and 4 for 2D verbs: `LOWER-FLT` and `SEE Power`; `forthlet --stages file.flt` (done; the Tuplet-level `Lower?` comes with the macro steps) |
 | 14 inline-forth-impl | inline Forth in stage 3, copied in with `{slots}` filled |
 | 15 browser-demo-and-docs | a Stages view on the live page: the four stages side by side, rows linked across them |
 | 31 macro-templates | stage 2: `Expand?`, with call and quote positions; `stages-2-expanded.flt` parses and equals the expander's output |

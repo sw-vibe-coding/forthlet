@@ -25,7 +25,7 @@ forth_fail() {
 # The new Forth's binary, built on demand (quietly) the first time.
 forth_new_bin() {
   local bin="$FORTHLET_ROOT/forth/target/debug/forthlet"
-  if [ ! -x "$bin" ] || [ -n "$(find "$FORTHLET_ROOT/forth/crates" "$FORTHLET_ROOT/forth/lib" -newer "$bin" -print -quit)" ]; then
+  if [ ! -x "$bin" ] || [ -n "$(find "$FORTHLET_ROOT/forth/crates" "$FORTHLET_ROOT/forth/lib" "$FORTHLET_ROOT/src" "$FORTHLET_ROOT/forthlet.fth" "$FORTHLET_ROOT/host" -newer "$bin" -print -quit)" ]; then
     (cd "$FORTHLET_ROOT/forth" && cargo build -q -p forthlet-cli) >&2 ||
       { forth_fail "cargo build failed"; return 1; }
   fi
@@ -82,7 +82,7 @@ forth_run() {
 # COR24 retrofit adds it), so it is new-Forth only for now.
 forth_modules() {
   case "$FORTHLET_HOST" in
-    new) echo "$FORTHLET_ROOT/src/registry.fth $FORTHLET_ROOT/src/parser.fth" ;;
+    new) echo "$FORTHLET_ROOT/src/registry.fth $FORTHLET_ROOT/src/parser.fth $FORTHLET_ROOT/src/compiler.fth" ;;
   esac
 }
 

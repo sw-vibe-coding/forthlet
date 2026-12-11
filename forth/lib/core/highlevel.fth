@@ -87,22 +87,40 @@
     PRINT-NAME
   THEN ;
 
+\ SEE-STR: the xt of (S"), which strings.fth defines later and stores here.
+\ An inline string is (S"), a length cell, then the bytes.
+VARIABLE SEE-STR  0 SEE-STR !
+\ SEE-STRING ( p -- p' ) at (S"): print S" text" and step over the bytes.
+: SEE-STRING
+  83 EMIT 34 EMIT SPACE
+  CELL + DUP @ SWAP CELL + SWAP
+  OVER OVER TYPE 34 EMIT SPACE
+  + CELL - ;
+
+\ SEE-FAR: the furthest forward branch target seen. An EXIT before it is
+\ an early exit inside the word (IF ... EXIT THEN), not its end.
+VARIABLE SEE-FAR
 : SEE-CFA ( cfa -- )
-  CELL +
+  0 SEE-FAR !  CELL +
   BEGIN
     DUP @
-    DUP ['] EXIT = IF DROP DROP 59 EMIT 10 EMIT EXIT THEN
+    DUP ['] EXIT = IF OVER SEE-FAR @ < 0= IF DROP DROP 59 EMIT 10 EMIT EXIT THEN THEN
+    DUP SEE-STR @ = IF DROP SEE-STRING ELSE
     DUP ['] LIT =
     OVER ['] BRANCH = OR
     OVER ['] 0BRANCH = OR
+    OVER ['] (?DO) = OR
+    OVER ['] (LOOP) = OR
     IF
       \ Data-following opcode. Print the opcode itself, advance,
       \ print the operand cell as data (no EXIT check on it).
+      DUP ['] LIT = 0= IF OVER CELL + DUP @ + SEE-FAR @ MAX SEE-FAR ! THEN
       SEE-CELL
       CELL +
       DUP @ SEE-CELL
     ELSE
       SEE-CELL
+    THEN
     THEN
     CELL +
     0

@@ -3,6 +3,7 @@
 \ pushes the address and length and returns past the bytes.
 
 : (S")  ( -- addr len )  R> DUP CELL+ SWAP @ 2DUP + >R ;
+' (S") SEE-STR !   \ so SEE shows inline strings (core/highlevel.fth)
 
 \ S," ( "text<quote>" -- ) compile a length cell and the bytes up to ".
 : S,"

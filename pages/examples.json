@@ -2,6 +2,7 @@
   { "file": "01-arithmetic.fth", "title": "Arithmetic and the stack" },
   { "file": "02-definitions.fth", "title": "Defining words" },
   { "file": "03-power.fth", "title": "Power (from power.flt)", "flt": "power.flt" },
+  { "file": "13-power-compiled.fth", "title": "Power, compiled from 2D by Forth", "flt": "power.flt" },
   { "file": "04-loops.fth", "title": "Loops" },
   { "file": "05-long-loop.fth", "title": "A long loop (try Stop)" },
   { "file": "06-words.fth", "title": "WORDS" },

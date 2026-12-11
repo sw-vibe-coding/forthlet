@@ -31,6 +31,29 @@ fn main() {
     let mut files = Vec::new();
     if std::env::var_os("CARGO_FEATURE_EMBED_LIB").is_some() {
         walk(&lib, "", &mut files);
+        // The Tuplet front end, from the repository root, as lib/tuplet/:
+        // lib/tuplet.fth loads it (forthlet --stages, the browser).
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        for (rel, path) in [
+            ("tuplet/forthlet.fth", root.join("forthlet.fth")),
+            ("tuplet/host.fth", root.join("host/new.fth")),
+        ] {
+            println!("cargo:rerun-if-changed={}", path.display());
+            if path.is_file() {
+                files.push((rel.to_string(), path));
+            }
+        }
+        // The example sources, so the browser can compile them (FLT tuplet/power.flt).
+        walk(&root.join("examples"), "tuplet", &mut files);
+        files.retain(|(r, _)| !r.starts_with("tuplet/") || r.ends_with(".fth") || r.ends_with(".flt"));
+        let src = root.join("src");
+        println!("cargo:rerun-if-changed={}", src.display());
+        walk(&src, "tuplet", &mut files);
+    }
+    // Every embedded file, so an edit to one (not only adding or removing
+    // one, which is all a directory's change tracks) rebuilds.
+    for (_, path) in &files {
+        println!("cargo:rerun-if-changed={}", path.display());
     }
     files.sort();
     let mut src = String::from("pub static LIB_FILES: &[(&str, &[u8])] = &[\n");

@@ -22,6 +22,7 @@ const USAGE: &str = "usage: forthlet [options] [file ...]
       --max-steps N  stop after N VM steps (0: no limit)
       --glyphs       list the glyph aliases (:mint is ▪, :Z is ℤ, ...) and exit
       --expand       copy standard input to standard output with aliases expanded
+      --stages FILE  show a .flt file's stages (source, lowered Forth, compiled) and exit
       --no-glyphs    do not expand aliases in lines typed at the REPL
   -V, --version      print the version and exit
   -h, --help         print this help and exit";
@@ -64,6 +65,15 @@ fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
                     .map_err(|e| format!("--expand: {e}"))?;
                 print!("{}", glyphs::expand(&text));
                 return Ok(None);
+            }
+            "--stages" => {
+                let f = it.next().ok_or("--stages needs FILE")?;
+                if f.contains(char::is_whitespace) {
+                    return Err(format!("--stages: the path cannot contain a blank: {f}"));
+                }
+                a.evals.push("INCLUDE tuplet.fth".into());
+                a.evals.push(format!("FLT {f} STAGES"));
+                a.evals.push("BYE".into());
             }
             "--image" => a.image = Some(it.next().ok_or("--image needs FILE")?),
             "-e" | "--eval" => a.evals.push(it.next().ok_or("-e needs TEXT")?),

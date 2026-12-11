@@ -159,8 +159,11 @@ Early, and mid-rebuild:
   reads `.flt` source itself: the lexer fills token records with row
   and column, the registry mints real Forth words (`2 10 Power .`), and
   the 2D parser in Forth reads mint definitions, tuple rows and rails
-  from `.flt` files (`scripts/parse-flt.sh examples/power.flt`). Next:
-  `Power` compiles from its own 2D source.
+  from `.flt` files (`scripts/parse-flt.sh examples/power.flt`). `Power`
+  now compiles from its own 2D source, in Forth: `forthlet --stages
+  examples/power.flt` shows the source, the Forth it lowers to and the
+  compiled code, and `scripts/run-flt.sh examples/power.flt "Power(2, 10)"`
+  prints 1024. Next: inline Forth, then a 2D editor in the browser.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

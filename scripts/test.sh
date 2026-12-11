@@ -471,6 +471,29 @@ check_command "forthlet flt power 5 0" \
   "error: precondition failed: e > 0" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(5, 0)"
 
+new_only "forthlet compile power 2 10" && check_command "forthlet compile power 2 10" \
+  "1024" \
+  "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(2, 10)"
+
+new_only "forthlet compile power arity" && check_command "forthlet compile power arity" \
+  "error: arity mismatch: Power expects 2 inputs, got 1" \
+  "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Power(3)"
+
+new_only "forthlet compile unknown verb" && check_command "forthlet compile unknown verb" \
+  "error: unknown word: Powr" \
+  "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Powr(2, 8)"
+
+if new_only "forthlet stages power"; then
+  if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/power.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-power.out"; then
+    echo "FAIL: forthlet stages power (fixtures/stages-power.out)"; exit 1
+  fi
+  echo "PASS: forthlet stages power"
+fi
+
+new_only "forthlet recompile repoints the registry" && check_command "forthlet recompile repoints the registry" \
+  "8 64 0" \
+  bash -c "cd '${ROOT_DIR}' && scripts/run-fixture.sh fixtures/compile-recompile.fth | (source scripts/forth-host.sh; forth_words)"
+
 check_command "forthlet flt shape power" \
   "SHAPE power OK" \
   "${ROOT_DIR}/scripts/check-flt-shape.sh" "${ROOT_DIR}/examples/power.flt" power

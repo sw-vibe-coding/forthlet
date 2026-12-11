@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# run-flt.sh -- compile a .flt source and run one call.
+#
+#   scripts/run-flt.sh [FILE] [CALL]     default: examples/power.flt "Power(2, 8)"
+#
+# New Forth: the Forth front end (src/compiler.fth) compiles the file's
+# 2D verbs and runs CALL through the registry (arity checked). COR24 has
+# no compiler yet: it runs the hand-lowered Power (PWR in forthlet.fth)
+# for the three Power calls it knows.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,62 +17,28 @@ if [ ! -f "${SOURCE}" ]; then
   echo "error: missing source file: ${SOURCE}" >&2
   exit 1
 fi
+case "${CALL}" in *'"'*) echo "error: a call cannot contain a double quote" >&2; exit 1 ;; esac
 
-"${ROOT_DIR}/scripts/check-flt-shape.sh" "${SOURCE}" power >/dev/null
-
-case "${CALL}" in
-  "Power(2, 8)"|"Power(2,8)")
-    RUN_LINE="2 8 PWR"
-    ;;
-  "Power(3, 4)"|"Power(3,4)")
-    RUN_LINE="3 4 PWR"
-    ;;
-  "Power(5, 0)"|"Power(5,0)")
-    RUN_LINE="5 0 PWR"
-    ;;
-  *)
-    echo "error: unsupported call: ${CALL}" >&2
-    echo "supported calls: Power(2, 8), Power(3, 4), Power(5, 0)" >&2
-    exit 1
-    ;;
-esac
-
+source "${ROOT_DIR}/scripts/forth-host.sh"
 TMP_FIXTURE="$(mktemp "${TMPDIR:-/tmp}/forthlet-flt.XXXXXX")"
 trap 'rm -f "${TMP_FIXTURE}"' EXIT
 
-{
-  echo "HERE @"
-  printf '%s\n' '*Power (n: Z, e: Z) -> (p: Z) <-' \
-    '  1 ->' \
-    '  iff e > 0' \
-    '  loop e times' \
-    '    n (*) ->' \
-    '  end' \
-    | od -An -tu1 -v \
-    | awk '
-        {
-          for (i = 1; i <= NF; i++) {
-            printf "%s C, ", $i
-            col++
-            if (col == 12) {
-              printf "\n"
-              col = 0
-            }
-          }
-        }
-        END {
-          printf "126 C,\n"
-        }
-      '
-  # Parse it with the Forth parser (new Forth; on COR24, which has no
-  # parser yet, only the runtime runs).
-  if [ "${FORTHLET_HOST:-new}" = new ]; then echo "DUP END~ PARSE-SRC"; else echo "DROP"; fi
-  echo "${RUN_LINE}"
-} > "${TMP_FIXTURE}"
+if [ "${FORTHLET_HOST}" = new ]; then
+  abs="$(cd "$(dirname "${SOURCE}")" && pwd)/$(basename "${SOURCE}")"
+  case "${abs}" in *' '*) echo "error: the path cannot contain a blank: ${abs}" >&2; exit 1 ;; esac
+  printf 'FLT %s TUPLET\nS" %s" TUPLET\n' "${abs}" "${CALL}" > "${TMP_FIXTURE}"
+else
+  "${ROOT_DIR}/scripts/check-flt-shape.sh" "${SOURCE}" power >/dev/null
+  case "${CALL}" in
+    "Power(2, 8)"|"Power(2,8)") echo "2 8 PWR" ;;
+    "Power(3, 4)"|"Power(3,4)") echo "3 4 PWR" ;;
+    "Power(5, 0)"|"Power(5,0)") echo "5 0 PWR" ;;
+    *) echo "error: COR24 runs only Power(2, 8), Power(3, 4), Power(5, 0)" >&2; exit 1 ;;
+  esac > "${TMP_FIXTURE}"
+fi
 
-source "${ROOT_DIR}/scripts/forth-host.sh"
 out="$("${ROOT_DIR}/scripts/run-fixture.sh" "${TMP_FIXTURE}")" || {
   echo "error: the Forth run failed (see the message above)" >&2
   exit 1
 }
-printf '%s\n' "$out" | forth_words | sed -e 's/REG Power 2 n e 1 p //'
+printf '%s\n' "$out" | forth_words
