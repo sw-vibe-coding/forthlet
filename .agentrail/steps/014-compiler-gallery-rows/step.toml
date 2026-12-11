@@ -1,0 +1,9 @@
+number = 14
+slug = "compiler-gallery-rows"
+status = "pending"
+description = "Read docs/new-forth-design.md section 20 first. Extend src/compiler.fth so th..."
+role = "production"
+context_files = []
+created_at = "2026-12-08T08:33:02"
+task_type = "research"
+commits = []
