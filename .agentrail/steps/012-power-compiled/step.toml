@@ -1,6 +1,6 @@
 number = 12
 slug = "power-compiled"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Compile the Power body from the rail row..."
 role = "production"
 context_files = []

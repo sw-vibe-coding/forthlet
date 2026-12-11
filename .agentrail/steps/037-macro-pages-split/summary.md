@@ -1,0 +1,1 @@
+Replaced the Macros demo with two pages: Enum? (traffic light, days, rock paper scissors) and Fold? (run vs compile time, fold family with inline Forth, class report, Compose?/Examples?); enum-app.flt and fold-app.flt.

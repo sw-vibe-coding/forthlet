@@ -1,0 +1,1 @@
+User request: split the Macros page into two focused pages with sidebar links: Enum? with more examples of an app using it, and Fold? with more examples of using it.
