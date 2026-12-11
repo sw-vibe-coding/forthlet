@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # build-web.sh -- build the live demo: forthlet-web for wasm32 into
 # pages/forthlet.wasm. Serve it locally with, for example,
-#   python -m http.server -d pages 8000     (from a uv venv)
-# or any static file server; open http://localhost:8000/.
+#   basic-http-server pages                 (http://localhost:4000)
+# then open http://localhost:4000/.
 set -euo pipefail
 cd "$(dirname "$0")/../forth"
 rustup target list --installed | grep -qx wasm32-unknown-unknown || {

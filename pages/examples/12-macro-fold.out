@@ -1,0 +1,27 @@
+Run time:     14 
+Compile time: 14 
+: FOLD ROT LIT 0 (?DO) 60 LIT 2 PICK I CELLS + @ SWAP DUP >R EXECUTE R> (LOOP) -52 DROP SWAP DROP ;
+: SUM LIT 0 SWAP LIT 0 (?DO) 36 OVER I CELLS + @ + (LOOP) -28 SWAP DROP ;
+
+What each Fold? call becomes:
+| : PRODUCT ( a n -- r ) 1 SWAP 0 ?DO OVER I CELLS + @ * LOOP SWAP DROP ;
+| : BIGGEST ( a n -- r ) -1000000 SWAP 0 ?DO OVER I CELLS + @ MAX LOOP SWAP DROP ;
+| : SMALLEST ( a n -- r ) 1000000 SWAP 0 ?DO OVER I CELLS + @ MIN LOOP SWAP DROP ;
+| : SQUARES ( a n -- r ) 0 SWAP 0 ?DO OVER I CELLS + @ DUP * + LOOP SWAP DROP ;
+| : EVENS ( a n -- r ) 0 SWAP 0 ?DO OVER I CELLS + @ 1 AND 0= - LOOP SWAP DROP ;
+| : DIGITS ( a n -- r ) 0 SWAP 0 ?DO OVER I CELLS + @ SWAP 10 * + LOOP SWAP DROP ;
+XS = 3 1 4 1 5
+product 60 biggest 5 smallest 1 
+sum of squares 52 evens 1 as digits 31415 
+
+Class report:
+Scores:  72 95 58 81 66 90 47 88 
+Mean:    74 
+Best:    95 
+Worst:   47 
+Passed:  6 of 8 
+Honours: 2 
+
+| : FOURTH SQ SQ ;
+| : TEST-FOURTH 2 FOURTH 16 CHECK 3 FOURTH 81 CHECK -1 FOURTH 1 CHECK ;
+ok ok ok 

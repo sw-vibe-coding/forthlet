@@ -1,0 +1,15 @@
+# Apps that use Enum? (proposed syntax). One call mints the names and
+# the words that go with them; the rest is ordinary 2D code.
+     Enum? light red green yellow
+     Enum? move rock paper scissors
+
+# A traffic light: print each light, then move on to the next.
+                                                    ╭
+                                                    ┊ red ⟶ l
+     ▪ Cycle ⎛stepsːℤ⎠ ───‣ ⎛⎠ ⟵                    ┊ loop steps times
+                                                    ┊    print l
+                                                    ┊    light.next(l) ⟶ l
+                                                    ╰
+
+# Rock, paper, scissors: each move beats the one before it.
+     ▪ Beats ⎛aːmove  bːmove⎠ ───‣ ⎛fːbool⎠ ⟵ a = move.next(b)

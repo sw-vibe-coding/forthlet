@@ -188,6 +188,8 @@ other source, so it goes through the same 2D rules.
 | `examples/macro-fields.flt` | templating: one accessor per field |
 | `examples/macro-enum.flt` | code generation: constants, count, and a printer with generated cases |
 | `examples/macro-fold.flt` | higher-order: `Fold` takes a verb; `Fold?` inlines it; `Compose?` |
+| `examples/enum-app.flt` | apps using `Enum?`: a traffic light, rock paper scissors (live demo: "Macros: Enum?") |
+| `examples/fold-app.flt` | an app using `Fold?`: a class report, with inline-Forth operators (live demo: "Macros: Fold?") |
 | `examples/macro-examples.flt` | a 2D block argument: a table of examples becomes tests |
 
 ## Demo app

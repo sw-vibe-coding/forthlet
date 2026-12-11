@@ -1,0 +1,33 @@
+What Enum? light red green yellow expands to:
+| 0 CONSTANT RED
+| 1 CONSTANT GREEN
+| 2 CONSTANT YELLOW
+| : .LIGHT ( n -- ) DUP 0 = IF DROP ." RED" EXIT THEN DUP 1 = IF DROP ." GREEN" EXIT THEN DUP 2 = IF DROP ." YELLOW" EXIT THEN DROP ." ?" ;
+| 3 CONSTANT #LIGHT
+| : LIGHT.NEXT ( n -- n' ) 1+ DUP 3 = IF DROP 0 THEN ;
+
+Traffic light:
+RED for 30 s, then GREEN for 25 s, then YELLOW for 5 s, then RED for 30 s, then GREEN
+
+Days:
+MON TUE WED THU FRI SAT(weekend) SUN(weekend) 
+The day after SUN is MON
+
+| 0 CONSTANT ROCK
+| 1 CONSTANT PAPER
+| 2 CONSTANT SCISSORS
+| : .MOVE ( n -- ) DUP 0 = IF DROP ." ROCK" EXIT THEN DUP 1 = IF DROP ." PAPER" EXIT THEN DUP 2 = IF DROP ." SCISSORS" EXIT THEN DROP ." ?" ;
+| 3 CONSTANT #MOVE
+| : MOVE.NEXT ( n -- n' ) 1+ DUP 3 = IF DROP 0 THEN ;
+| : PLAYER.LAST ( p -- addr ) 0 + ;
+| : PLAYER.WINS ( p -- addr ) 4 + ;
+| : /PLAYER ( -- bytes ) 8 ;
+Rock, paper, scissors:
+SCISSORS vs PAPER : Ann wins
+SCISSORS vs ROCK : Bob wins
+PAPER vs ROCK : Ann wins
+PAPER vs SCISSORS : Bob wins
+ROCK vs SCISSORS : Ann wins
+ROCK vs PAPER : Bob wins
+SCISSORS vs PAPER : Ann wins
+Ann 4 Bob 3 
