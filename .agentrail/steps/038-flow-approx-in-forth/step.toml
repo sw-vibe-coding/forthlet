@@ -1,9 +1,8 @@
-number = 17
+number = 38
 slug = "flow-approx-in-forth"
 status = "pending"
 description = "Read docs/forth-first-plan.md first. Bring flow-notation and approx-predicate..."
 role = "production"
 context_files = []
-created_at = "2026-12-08T08:28:34"
-task_type = "parser"
+created_at = "2026-12-11T09:01:10"
 commits = []

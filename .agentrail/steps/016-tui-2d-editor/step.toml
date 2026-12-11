@@ -1,7 +1,7 @@
 number = 16
-slug = "checker-from-registry"
+slug = "tui-2d-editor"
 status = "pending"
-description = "Read docs/forth-first-plan.md first. Move arity and call-site splicing checks..."
+description = "Read docs/forth-first-plan.md (Interactive 2D definitions). forthlet --tui (R..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:34"

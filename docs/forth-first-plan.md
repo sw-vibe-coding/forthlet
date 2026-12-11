@@ -139,6 +139,6 @@ so recompiling repoints the entry and existing callers use the new code
 (live editing, which classic Forth redefinition does not give).
 
 Delivered after step 12 (the Forth front end compiles a .flt source):
-step 15 (browser editor and demo script), 38 repl-multiline-rails
-(paste at the CLI prompt), 39 emacs-inferior-forthlet (C-c C-c), and
-40 tui-2d-editor (forthlet --tui, ratatui).
+step 15 (browser editor and demo script), 16 tui-2d-editor (forthlet
+--tui, ratatui), 17 repl-multiline-rails (paste at the CLI prompt), and
+18 emacs-inferior-forthlet (C-c C-c).

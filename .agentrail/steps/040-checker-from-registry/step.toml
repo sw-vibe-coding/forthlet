@@ -1,0 +1,8 @@
+number = 40
+slug = "checker-from-registry"
+status = "pending"
+description = "Read docs/forth-first-plan.md first. Move arity and call-site splicing checks..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T09:01:10"
+commits = []
