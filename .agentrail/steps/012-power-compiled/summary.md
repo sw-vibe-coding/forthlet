@@ -1,0 +1,1 @@
+Power compiles from its 2D source in Forth: src/compiler.fth lowers rails to Forth (LOWER-FLT), compiles and binds the registry entry (recompile repoints it), runs Power(a, b) calls with arity checks; STAGES and forthlet --stages; live demo page compiles power.flt in the browser; SEE handles strings and early EXITs.

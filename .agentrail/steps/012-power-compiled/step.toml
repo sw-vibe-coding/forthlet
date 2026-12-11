@@ -1,9 +1,10 @@
 number = 12
 slug = "power-compiled"
-status = "in-progress"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Compile the Power body from the rail row..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:33"
+completed_at = "2026-12-11T12:57:10"
 task_type = "runtime"
-commits = []
+commits = ["71e7f9e61195a1caad221de3ec521fce41ef0417"]
