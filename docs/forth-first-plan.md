@@ -125,3 +125,20 @@ Semantics to settle in the design step:
   matching sw-cor24-forth commit).
 - Full Tuplet; the parity table in `tuplet-implementation-parity-plan.md`
   still sets the demo targets.
+
+## Interactive 2D definitions (user request, 2026-12-11)
+
+Classic Forth compiles a line as you type it (`: SQ DUP * ;`), and also
+had a 2D unit: the block (a 16x64 screen, edited, then `LOAD`ed).
+Forthlet keeps both: the one-line prompt for calls, Forth and one-row
+definitions, and a 2D editor whose definition (or whole buffer) is
+compiled with one key by the Forth front end in the same VM, so the word
+is callable at the prompt at once. Errors (`PERR row:col`) move the
+cursor to the cell. Calls to 2D verbs go through their registry entry,
+so recompiling repoints the entry and existing callers use the new code
+(live editing, which classic Forth redefinition does not give).
+
+Delivered after step 12 (the Forth front end compiles a .flt source):
+step 15 (browser editor and demo script), 38 repl-multiline-rails
+(paste at the CLI prompt), 39 emacs-inferior-forthlet (C-c C-c), and
+40 tui-2d-editor (forthlet --tui, ratatui).
