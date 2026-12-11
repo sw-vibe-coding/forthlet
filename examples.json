@@ -9,8 +9,10 @@
     "flt": ["factorial.flt", "triangle.flt", "clamp.flt", "abs.flt", "gcd.flt", "near.flt"] },
   { "file": "09-inline-forth.fth", "title": "Hybrid: 2D + inline Forth",
     "flt": ["sum-squares.flt", "collatz.flt"] },
-  { "file": "10-macros.fth", "title": "Macros: templates, codegen, higher-order",
-    "flt": ["macro-fields.flt", "macro-enum.flt", "macro-fold.flt", "macro-examples.flt"] },
+  { "file": "10-macro-enum.fth", "title": "Macros: Enum? (code generation)",
+    "flt": ["macro-enum.flt", "macro-fields.flt", "enum-app.flt"] },
+  { "file": "12-macro-fold.fth", "title": "Macros: Fold? (higher-order)",
+    "flt": ["macro-fold.flt", "macro-examples.flt", "fold-app.flt"] },
   { "file": "11-stages.fth", "title": "Stages: macro call to compiled code",
     "flt": ["stages-1-source.flt", "stages-2-expanded.flt"] },
   { "file": "07-kernel-rebuild.fth", "title": "The kernel rebuilds itself" }

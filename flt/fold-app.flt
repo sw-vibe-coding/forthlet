@@ -1,0 +1,15 @@
+# An app that uses Fold? (proposed syntax): a class report. Every
+# statistic is one Fold? call. An operator inside ⟦ ⟧ is inline Forth
+# that sees ( acc x ) and leaves the new acc.
+     Fold? Total + 0
+     Fold? Best max −1000000
+     Fold? Worst min 1000000
+     Fold? Passed ⟦ 60 < 0= - ⟧ 0
+     Fold? Honours ⟦ 90 < 0= - ⟧ 0
+
+     ▪ Mean ⎛xsːℤ…⎠ ───‣ ⎛mːℤ⎠ ⟵ Total(xs) ❪/❫ count(xs)
+
+# More folds: the operator is the only thing that changes.
+     Fold? Squares ⟦ DUP * + ⟧ 0
+     Fold? Evens ⟦ 1 AND 0= - ⟧ 0
+     Fold? Digits ⟦ SWAP 10 * + ⟧ 0
