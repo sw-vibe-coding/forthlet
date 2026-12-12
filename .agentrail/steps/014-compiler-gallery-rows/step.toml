@@ -1,6 +1,6 @@
 number = 14
 slug = "compiler-gallery-rows"
-status = "pending"
+status = "in-progress"
 description = "Read docs/new-forth-design.md section 20 first. Extend src/compiler.fth so th..."
 role = "production"
 context_files = []

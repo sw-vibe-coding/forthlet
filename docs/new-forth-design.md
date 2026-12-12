@@ -488,3 +488,34 @@ a rail (`╭` or `┊`) starts the next row on the same rail column. The
 picker loads any `examples/*.flt`; the "Demo script" panel walks through
 compile, call, break a rail, fix it and recompile.
 `fixtures/editor-compile.fth` tests the path without a browser.
+
+## 22. The gallery's rows (step 14)
+
+The compiler now reads a row as expressions, so the gallery
+(`factorial`, `triangle`, `clamp`, `abs`, `gcd`, `near`) compiles from
+its 2D sources, in the CLI and in the live demo's editor.
+
+- **Expressions:** a term is a number, a name (an input or a local), `⊤`
+  (-1), `⊥` (0) or `|expr|` (`ABS`); terms combine left to right with
+  `❪op❫` or a bare `−` `×` `÷` (`×` is `*`, `−` is `-`, `÷` is `/`,
+  `mod` is `MOD`; any other operator is a Forth word).
+- **Conditions:** `expr is positive | negative | zero | not negative`, or
+  `expr cmp expr` with `< > = ≤ ≥ ≠`.
+- **Loops:** `loop E times`, `loop i over A‥B` (inclusive; `i` is a
+  local), `loop while C` (`BEGIN … WHILE … REPEAT`). The rows indented
+  under a loop are its body.
+- **Assignment:** `E ⟶ name` stores into a local; `a , b ⟵ e , f`
+  evaluates every value, then stores them all, so it swaps safely.
+- **Locals:** the names a rail assigns (loop counters, `⟶ name`, the
+  left of `⟵`) get frame slots after the inputs.
+- **iff and otherwise:** on a rail with an `otherwise` row, the rows
+  `E ⟶ iff C` are a choice, tried top to bottom, and `E ⟶ otherwise` is
+  the default (`IF … ELSE … THEN`). On a rail without one, `iff C` is a
+  precondition checked on entry (Power, Factorial).
+
+The lexer (`forthlet.fth`) gained `− ≤ ≥ ≠ ‥ ⊤ ⊥` as operators, a bare
+`<` and `|` as punctuation, and four-byte glyphs (`𝔹`) as names. Call
+rows take signed arguments (`Abs(-9)`). The live demo's gallery page now
+compiles its examples in the browser; its results are the ones the
+hand-lowered Forth gave. The editor's picker labels each example: the
+ones that compile, and the design sketches with the step they wait for.

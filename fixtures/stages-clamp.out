@@ -1,0 +1,20 @@
+== 1. Source
+                                                    ╭
+                                                    ┊ lo ⟶      iff x < lo
+     ▪ Clamp ⎛xːℤ  loːℤ  hiːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵        ┊ hi ⟶      iff x > hi
+                                                    ┊ x ⟶       otherwise
+                                                    ╰
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: Clamp ( x lo hi -- y )   ( 3:6 ▪ Clamp ⎛xːℤ  loːℤ  hiːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵ )
+  3 FRAME
+  0 SLOT 1 SLOT < IF 1 SLOT   ( 2:55 lo ⟶      iff x < lo )
+  ELSE 0 SLOT 2 SLOT > IF 2 SLOT   ( 3:55 hi ⟶      iff x > hi )
+  ELSE 0 SLOT   ( 4:55 x ⟶       otherwise )
+  THEN THEN
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+: Clamp LIT 3 FRAME LIT 0 SLOT LIT 1 SLOT < 0BRANCH 24 LIT 1 SLOT BRANCH 72 LIT 0 SLOT LIT 2 SLOT > 0BRANCH 24 LIT 2 SLOT BRANCH 16 LIT 0 SLOT UNFRAME ;

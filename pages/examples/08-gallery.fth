@@ -1,14 +1,26 @@
-\ More definitions in Power's 2D style (shown above), each with the Forth it
-\ stands for. Each signature is the stack effect.
-: FACTORIAL ( n -- f )  1 SWAP 1+ 1 ?DO I * LOOP ;
-: TRIANGLE ( n -- t )  0 SWAP 1+ 1 ?DO I + LOOP ;
-: CLAMP ( x lo hi -- y )  ROT MIN MAX ;
-: ABS' ( x -- y )  DUP 0< IF 0 SWAP - THEN ;
-: GCD ( a b -- g )  BEGIN DUP WHILE SWAP OVER MOD REPEAT DROP ;
-: NEAR ( a b p -- ok )  >R OVER OVER - ABS 100 * SWAP ABS R> * <= SWAP DROP ;
-5 FACTORIAL .   0 FACTORIAL .
-10 TRIANGLE .
-15 0 10 CLAMP .   -3 0 10 CLAMP .   7 0 10 CLAMP .
--9 ABS' .   9 ABS' .
-48 36 GCD .   17 5 GCD .
-100 102 5 NEAR .   100 120 5 NEAR .
+\ More definitions in Power's 2D style (shown above), compiled from their
+\ 2D sources by the Forth front end, in this page: loop counters
+\ (loop i over 1‥n), choices (iff … otherwise), loop while, parallel
+\ assignment (a , b ⟵ b , a ❪mod❫ b), absolute value |…| and ⊤ ⊥.
+INCLUDE tuplet.fth
+FLT tuplet/factorial.flt TUPLET
+FLT tuplet/triangle.flt TUPLET
+FLT tuplet/clamp.flt TUPLET
+FLT tuplet/abs.flt TUPLET
+FLT tuplet/gcd.flt TUPLET
+FLT tuplet/near.flt TUPLET
+S" Factorial(5)" TUPLET
+S" Factorial(0)" TUPLET
+S" Triangle(10)" TUPLET
+S" Clamp(15, 0, 10)" TUPLET
+S" Clamp(-3, 0, 10)" TUPLET
+S" Clamp(7, 0, 10)" TUPLET
+S" Abs(-9)" TUPLET
+S" Abs(9)" TUPLET
+S" Gcd(48, 36)" TUPLET
+S" Gcd(17, 5)" TUPLET
+S" Near(100, 102, 5)" TUPLET
+S" Near(100, 120, 5)" TUPLET
+S" Factorial(-1)" TUPLET
+\ The Forth that Gcd's rail lowers to: a while loop and a parallel assignment.
+FLT tuplet/gcd.flt LOWER-FLT

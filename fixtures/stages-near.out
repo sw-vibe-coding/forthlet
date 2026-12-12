@@ -1,0 +1,19 @@
+== 1. Source
+# a ≈ b ± p %  as a verb: is a within p percent of b?
+                                                    ╭
+                                                    ┊ ⊤ ⟶    iff |a − b| ❪×❫ 100 ≤ p ❪×❫ |b|
+     ▪ Near ⎛aːℤ  bːℤ  pːℤ⎠ ───‣ ⎛okː𝔹⎠  ⟵          ┊ ⊥ ⟶    otherwise
+                                                    ╰
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: Near ( a b p -- ok )   ( 4:6 ▪ Near ⎛aːℤ  bːℤ  pːℤ⎠ ───‣ ⎛okː𝔹⎠  ⟵ )
+  3 FRAME
+  0 SLOT 1 SLOT - ABS 100 * 2 SLOT 1 SLOT ABS * > 0= IF -1   ( 3:55 ⊤ ⟶    iff |a − b| ❪×❫ 100 ≤ p ❪×❫ |b| )
+  ELSE 0   ( 4:55 ⊥ ⟶    otherwise )
+  THEN
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+: Near LIT 3 FRAME LIT 0 SLOT LIT 1 SLOT - ABS LIT 100 * LIT 2 SLOT LIT 1 SLOT ABS * > 0= 0BRANCH 20 LIT -1 BRANCH 12 LIT 0 UNFRAME ;

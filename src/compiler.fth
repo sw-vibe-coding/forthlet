@@ -30,6 +30,7 @@ VARIABLE FP  0 FP !
   BEGIN DUP WHILE 1- SWAP OVER CELLS FP @ + ! REPEAT DROP ;
 : UNFRAME ( -- )  FP @ CELL - DUP FTOP ! @ FP ! ;
 : SLOT ( i -- x )  CELLS FP @ + @ ;
+: SLOT! ( x i -- )  CELLS FP @ + ! ;
 \ FAILED is set when a precondition fails: a call then shows no outputs.
 VARIABLE FAILED  0 FAILED !
 : PRECONDITION ( -- )  -1 FAILED ! ;
@@ -70,77 +71,197 @@ VARIABLE BAD                           \ an error was reported for this verb
 VARIABLE VNAME
 : ANCHOR-END  VNAME @ BEGIN DUP TKIND K-LA = 0= WHILE 1+ REPEAT 1+ ;
 
-\ ---- Values and operators ---------------------------------------------------
-\ SLOT# ( rec -- i -1 | 0 ) is this name one of the verb's inputs?
+\ ---- Slots: the inputs, then locals --------------------------------------------
+\ A local is a name the rail assigns: a loop counter (loop i over …), the
+\ target of ⟶ name, or of name , … ⟵ …; it lives in the frame after the inputs.
+CREATE LOCALS 16 CELLS ALLOT  VARIABLE #LOCALS
+\ SLOT# ( rec -- i -1 | 0 ) is this name an input or a local? i: its slot.
 : SLOT#
   #INS @ 0 ?DO
     I CELLS INS + @ TOK TEXT  2 PICK TEXT S= IF DROP I -1 UNLOOP EXIT THEN
+  LOOP
+  #LOCALS @ 0 ?DO
+    I CELLS LOCALS + @ TOK TEXT  2 PICK TEXT S= IF DROP I #INS @ + -1 UNLOOP EXIT THEN
   LOOP DROP 0 ;
-\ +VALUE ( i -- ) token i as a value: a number, or an input's SLOT.
-: +VALUE
-  DUP TKIND K-NUM = IF TOK TEXT +GEN EXIT THEN
-  DUP TKIND K-ID = IF DUP TOK SLOT# IF +GEN-N S"  SLOT" +GEN DROP EXIT THEN THEN
-  BODY-ERR ;
+\ LOCAL+ ( i -- ) token i, if it is a name that is not a slot yet, is a local.
+: LOCAL+
+  DUP TKIND K-ID = 0= IF DROP EXIT THEN
+  DUP S" iff" TOK= OVER S" otherwise" TOK= OR IF DROP EXIT THEN
+  DUP TOK SLOT# IF 2DROP EXIT THEN
+  #LOCALS @ 16 < IF #LOCALS @ CELLS LOCALS + !  1 #LOCALS +! ELSE DROP THEN ;
+\ FIND-KIND ( first end kind -- at ) the first token of that kind (or end).
+VARIABLE FK
+: FIND-KIND  FK !  SWAP OVER SWAP ?DO I TKIND FK @ = IF DROP I UNLOOP EXIT THEN LOOP ;
+\ SCAN-ROW ( first end -- ) the locals a row assigns.
+: SCAN-ROW
+  OVER S" loop" TOK= IF OVER 2 + S" over" TOK= IF OVER 1+ LOCAL+ THEN THEN
+  2DUP K-LA FIND-KIND                          ( first end la )
+  DUP 2 PICK < IF 2 PICK ?DO I LOCAL+ LOOP ELSE DROP THEN
+  SWAP ?DO
+    I TKIND K-RA = IF I 1+ #TOK @ < IF
+      I 1+ TOK T.ROW I TOK T.ROW = IF I 1+ LOCAL+ THEN THEN THEN
+  LOOP ;
+
+\ ---- Expressions ---------------------------------------------------------------
+\ A cursor X over tokens up to XE. term: number, name, ⊤ ⊥, |expr|.
+\ expr: term (op term)*, left to right, where op is ❪op❫ or − × ÷ (×
+\ is *, − is -, ÷ is /, mod is MOD; other operators are Forth words).
+\ cond: expr is positive | negative | zero | not negative, or
+\ expr cmp expr with cmp one of < > = ≤ ≥ ≠.
+VARIABLE X  VARIABLE XE
+: XK ( -- k )  X @ XE @ < IF X @ TKIND ELSE 0 THEN ;
+: X= ( addr u -- f )  X @ XE @ < IF X @ -ROT TOK= ELSE 2DROP 0 THEN ;
+: XNEXT  1 X +! ;
+: XERR ( -- )  X @ XE @ < IF X @ ELSE XE @ 1- THEN BODY-ERR  XE @ X ! ;
+: XEND ( -- )  X @ XE @ < IF XERR THEN ;     \ the span must be used up
 \ OPR ( i -- j ) the ❫ that closes the ❪ at token i (or #TOK).
 : OPR  BEGIN 1+ DUP #TOK @ < IF DUP TKIND K-OPR = 0= ELSE 0 THEN WHILE REPEAT ;
-\ +OP ( i -- ) the operator between ❪ (token i) and its ❫: × is *, the
-\ rest (+, -, max …) is Forth already.
-: +OP
-  DUP OPR DUP #TOK @ < 0= IF DROP BODY-ERR EXIT THEN
-  TOK T.START SWAP TOK T.START 3 + TUCK -      ( a u )
-  2DUP S" ×" S= IF 2DROP S" *" THEN  +GEN ;
+: OPTEXT ( addr u -- addr' u' )
+  2DUP S" ×" S= IF 2DROP S" *" EXIT THEN
+  2DUP S" −" S= IF 2DROP S" -" EXIT THEN
+  2DUP S" ÷" S= IF 2DROP S" /" EXIT THEN
+  2DUP S" mod" S= IF 2DROP S" MOD" EXIT THEN ;
+\ BRACKET ( -- addr u ) at ❪: the operator inside, as Forth; X past ❫.
+: BRACKET
+  X @ OPR DUP XE @ < 0= IF DROP XERR S" " EXIT THEN
+  X @ TOK T.START 3 +  OVER TOK T.START OVER -     ( j addr u )
+  ROT 1+ X !  OPTEXT ;
+\ FLOW-OP? ( -- f ) at ❪op❫ just before ⟶: the flow's operator.
+: FLOW-OP?
+  XK K-OPL = IF X @ OPR 1+ DUP XE @ < IF TKIND K-RA = ELSE DROP 0 THEN ELSE 0 THEN ;
+\ BINOP ( -- addr u -1 | 0 ) an operator between terms.
+: BINOP
+  FLOW-OP? IF 0 EXIT THEN
+  XK K-OPL = IF BRACKET -1 EXIT THEN
+  S" −" X= S" ×" X= OR S" ÷" X= OR IF X @ TOK TEXT OPTEXT XNEXT -1 EXIT THEN
+  0 ;
+DEFER +EXPR
+: +TERM
+  XK K-NUM = IF X @ TOK TEXT +GEN XNEXT EXIT THEN
+  S" ⊤" X= IF S" -1" +GEN XNEXT EXIT THEN
+  S" ⊥" X= IF S" 0" +GEN XNEXT EXIT THEN
+  S" |" X= IF XNEXT +EXPR S" |" X= IF XNEXT S"  ABS" +GEN ELSE XERR THEN EXIT THEN
+  XK K-ID = IF X @ TOK SLOT# IF +GEN-N S"  SLOT" +GEN XNEXT EXIT THEN THEN
+  XERR ;
+: (+EXPR)
+  +TERM BEGIN BAD @ 0= IF BINOP ELSE 0 THEN WHILE
+    >R >R +GEN-BL +TERM +GEN-BL R> R> +GEN
+  REPEAT ;
+' (+EXPR) IS +EXPR
+\ CMP ( -- addr u -1 | 0 ) a comparison, as Forth.
+: CMP
+  S" <" X= IF S" <" ELSE  S" >" X= IF S" >" ELSE  S" =" X= IF S" =" ELSE
+  S" ≤" X= IF S" > 0=" ELSE  S" ≥" X= IF S" < 0=" ELSE  S" ≠" X= IF S" = 0=" ELSE
+  0 EXIT THEN THEN THEN THEN THEN THEN  XNEXT -1 ;
+: +COND
+  +EXPR
+  S" is" X= IF XNEXT
+    S" positive" X= IF S"  0 >" +GEN XNEXT EXIT THEN
+    S" negative" X= IF S"  0<" +GEN XNEXT EXIT THEN
+    S" zero" X= IF S"  0=" +GEN XNEXT EXIT THEN
+    S" not" X= IF XNEXT S" negative" X= IF S"  0< 0=" +GEN XNEXT EXIT THEN THEN
+    XERR EXIT THEN
+  CMP IF >R >R +GEN-BL +EXPR +GEN-BL R> R> +GEN EXIT THEN
+  XERR ;
+\ +SPAN-EXPR ( first end -- ) +SPAN-COND ( first end -- ) a whole span.
+: +SPAN-EXPR  XE ! X ! +EXPR XEND ;
+: +SPAN-COND  XE ! X ! +COND XEND ;
 
-\ ---- Guards ----------------------------------------------------------------
+\ ---- Guards: iff … on a rail without otherwise, checked on entry -----------------
 CREATE MSG 80 ALLOT  VARIABLE #MSG
-: MSG+ ( addr u -- )  >R MSG #MSG @ + R@ CMOVE R> #MSG +! ;
-VARIABLE GI
-: G ( k -- i )  GI @ + ;
+: MSG+ ( addr u -- )  80 #MSG @ - MIN 0 MAX >R MSG #MSG @ + R@ CMOVE R> #MSG +! ;
 \ +FAIL ( -- ) if the test failed: report MSG, leave zeros as the outputs.
 : +FAIL
   S"  0= IF ." +GEN +GEN-Q S"  error: precondition failed: " +GEN MSG #MSG @ +GEN +GEN-Q
   S"  CR PRECONDITION UNFRAME" +GEN  #OUTS @ 0 ?DO S"  0" +GEN LOOP  S"  EXIT THEN" +GEN ;
-\ +IS ( -- ) after "x is": positive, negative, zero, not negative.
-: +IS
-  3 G S" positive" TOK= IF S"  0 >" +GEN S"  > 0" MSG+ EXIT THEN
-  3 G S" negative" TOK= IF S"  0<" +GEN S"  < 0" MSG+ EXIT THEN
-  3 G S" zero" TOK= IF S"  0=" +GEN S"  = 0" MSG+ EXIT THEN
-  3 G S" not" TOK= 4 G S" negative" TOK= AND IF S"  0< 0=" +GEN S"  >= 0" MSG+ EXIT THEN
-  3 G BODY-ERR ;
+\ MSG-OF ( first end -- ) the condition as the error says it: "x is
+\ positive" as x > 0 (likewise negative, zero, not negative), else as written.
+: MSG-OF
+  0 #MSG !
+  OVER 1+ S" is" TOK= IF
+    OVER TOK TEXT MSG+  OVER 2 +
+    DUP S" positive" TOK= IF S"  > 0" MSG+ ELSE
+    DUP S" negative" TOK= IF S"  < 0" MSG+ ELSE
+    DUP S" zero" TOK= IF S"  = 0" MSG+ ELSE S"  >= 0" MSG+ THEN THEN THEN
+    DROP 2DROP EXIT THEN
+  1- TOK DUP T.START SWAP T.LEN +  SWAP TOK T.START TUCK - MSG+ ;
 \ +GUARD ( iff end -- ) the check for "iff …", made on entry.
 : +GUARD
-  SWAP GI !  0 #MSG !  S"   " +GEN  1 G TOK TEXT MSG+
-  2 G S" is" TOK= IF 1 G +VALUE +IS ELSE
-  2 G S" >" TOK= IF 1 G +VALUE +GEN-BL 3 G +VALUE S"  >" +GEN
-    S"  > " MSG+ 3 G TOK TEXT MSG+ ELSE
-  2 G BODY-ERR THEN THEN
-  +FAIL  GI @ SWAP +NOTE +NL ;
+  OVER 1+ OVER MSG-OF
+  S"   " +GEN  OVER 1+ OVER +SPAN-COND  +FAIL  +NOTE +NL ;
 
 \ ---- Statements --------------------------------------------------------------
-CREATE LOOPS 16 CELLS ALLOT  VARIABLE #LOOPS   \ the column of each open loop
+\ Open loops: the column of each, and how it ends (0 LOOP, 1 REPEAT).
+CREATE LOOPS 16 CELLS ALLOT  CREATE LKIND 16 CELLS ALLOT  VARIABLE #LOOPS
 : INDENT ( -- )  #LOOPS @ 2* 2 + +SP ;
+: OPEN-LOOP ( col kind -- )
+  #LOOPS @ CELLS LKIND + !  #LOOPS @ CELLS LOOPS + !  1 #LOOPS +! ;
 \ CLOSE-LOOPS ( col -- ) end the open loops a row at col is not inside.
 : CLOSE-LOOPS
   BEGIN #LOOPS @ IF DUP #LOOPS @ 1- CELLS LOOPS + @ > 0= ELSE 0 THEN WHILE
-    -1 #LOOPS +! INDENT S" LOOP" +GEN +NL
+    -1 #LOOPS +! INDENT
+    #LOOPS @ CELLS LKIND + @ IF S" REPEAT" ELSE S" LOOP" THEN +GEN +NL
   REPEAT DROP ;
-: +LOOP-ROW ( first end -- first end )   \ loop count times
-  OVER 3 + OVER = 0= IF OVER BODY-ERR EXIT THEN
-  OVER 2 + S" times" TOK= 0= IF OVER 2 + BODY-ERR EXIT THEN
-  OVER 1+ +VALUE S"  0 ?DO" +GEN
-  OVER TOK T.COL #LOOPS @ CELLS LOOPS + !  1 #LOOPS +! ;
-: +FLOW-ROW ( first end -- first end )   \ value ❪op❫⟶
-  OVER +VALUE +GEN-BL OVER 1+ +OP
-  OVER 1+ OPR 1+ OVER 1- = 0= IF DUP 1- BODY-ERR EXIT THEN
-  DUP 1- TKIND K-RA = 0= IF DUP 1- BODY-ERR THEN ;
+\ +LOOP-ROW ( first end -- )  loop E times | loop i over A ‥ B | loop while C
+: +LOOP-ROW
+  XE !  DUP 1+ X !                             ( first )
+  S" while" X= IF
+    XNEXT S" BEGIN " +GEN +COND XEND S"  WHILE" +GEN  TOK T.COL 1 OPEN-LOOP EXIT THEN
+  XK K-ID = IF X @ 1+ S" over" TOK= IF
+    X @ >R  2 X +!  +EXPR
+    S" ‥" X= 0= IF XERR R> DROP DROP EXIT THEN XNEXT
+    +GEN-BL +EXPR XEND  S"  1+ SWAP ?DO I " +GEN
+    R> TOK SLOT# DROP +GEN-N S"  SLOT!" +GEN  TOK T.COL 0 OPEN-LOOP EXIT THEN THEN
+  +EXPR S" times" X= 0= IF XERR DROP EXIT THEN XNEXT XEND
+  S"  0 ?DO" +GEN  TOK T.COL 0 OPEN-LOOP ;
+\ +ASSIGN ( first end la -- )  a , b ⟵ e , f: all values first, then stores.
+: +ASSIGN
+  >R XE !  R@ 1+ X !  0                        ( first n )
+  BEGIN +EXPR 1+ S" ," X= WHILE XNEXT +GEN-BL REPEAT  XEND
+  OVER R@ SWAP 0 -ROT ?DO I TKIND K-ID = IF 1+ THEN LOOP   ( first n m )
+  = 0= IF R> DROP BODY-ERR EXIT THEN
+  R> 1-                                        ( first i )
+  BEGIN 2DUP > 0= WHILE
+    DUP TKIND K-ID = IF +GEN-BL DUP TOK SLOT# DROP +GEN-N S"  SLOT!" +GEN THEN 1-
+  REPEAT 2DROP ;
+\ +VALUE-ROW ( first end -- )  E ⟶ (the output) | E ❪op❫⟶ (flow) | E ⟶ name
+: +VALUE-ROW
+  XE ! X !  +EXPR
+  FLOW-OP? IF BRACKET +GEN-BL +GEN THEN
+  XK K-RA = 0= IF XERR EXIT THEN XNEXT
+  X @ XE @ < IF XK K-ID = IF X @ TOK SLOT# IF
+    +GEN-BL +GEN-N S"  SLOT!" +GEN XNEXT THEN THEN THEN
+  XEND ;
 \ +STATEMENT ( first end -- ) one row, its guard already cut off.
 : +STATEMENT
-  OVER OVER = IF 2DROP EXIT THEN
+  2DUP = IF 2DROP EXIT THEN
   OVER TOK T.COL CLOSE-LOOPS  INDENT
-  OVER S" loop" TOK= IF +LOOP-ROW ELSE
-  OVER 2 + OVER = OVER 1- TKIND K-RA = AND IF OVER +VALUE ELSE   \ seed: value ⟶
-  OVER 1+ TKIND K-OPL = IF +FLOW-ROW ELSE
-  OVER BODY-ERR THEN THEN THEN
+  OVER S" loop" TOK= IF 2DUP +LOOP-ROW ELSE
+  2DUP 2DUP K-LA FIND-KIND DUP 2 PICK < IF +ASSIGN ELSE DROP +VALUE-ROW THEN THEN
   +NOTE +NL ;
+
+\ ---- Choices: E ⟶ iff C … E ⟶ otherwise (a rail with an otherwise row) ------------
+\ Tried top to bottom; the first whose condition holds gives the output.
+VARIABLE ARMS
+: OTHERWISE? ( first end -- f )  2DUP = IF 2DROP 0 EXIT THEN NIP 1- S" otherwise" TOK= ;
+: CHOICE? ( -- f )
+  RBOT @ RTOP @ 1+ ?DO I ROW-SPAN OTHERWISE? IF -1 UNLOOP EXIT THEN LOOP 0 ;
+\ +ARM ( first end -- )
+: +ARM
+  2DUP = IF 2DROP EXIT THEN
+  S"   " +GEN  ARMS @ IF S" ELSE " +GEN THEN
+  2DUP K-RA FIND-KIND                          ( first end ra )
+  DUP 2 PICK 1- < 0= IF DROP OVER BODY-ERR +NOTE +NL EXIT THEN
+  DUP 1+ S" otherwise" TOK= IF
+    2 PICK SWAP +SPAN-EXPR  -1 ARMS +!  \ the last arm: no IF of its own
+  ELSE DUP 1+ S" iff" TOK= IF
+    DUP 2 + 2 PICK +SPAN-COND  S"  IF " +GEN  2 PICK SWAP +SPAN-EXPR
+  ELSE 1+ BODY-ERR THEN THEN
+  1 ARMS +!  +NOTE +NL ;
+: +CHOICE ( -- )
+  0 ARMS !
+  RBOT @ RTOP @ 1+ ?DO I ROW-SPAN +ARM LOOP
+  ARMS @ IF S"  " +GEN ARMS @ 0 ?DO S"  THEN" +GEN LOOP +NL THEN ;
 
 \ ---- A verb -------------------------------------------------------------------
 \ +SIGNATURE ( -- ) ": name ( ins -- outs )"
@@ -151,13 +272,17 @@ CREATE LOOPS 16 CELLS ALLOT  VARIABLE #LOOPS   \ the column of each open loop
 \ LOWER ( -- ) the verb as Forth source, in GEN-BUF.
 : LOWER
   GEN{ +SIGNATURE  VNAME @ 1- ANCHOR-END +NOTE +NL
-  S"   " +GEN #INS @ +GEN-N S"  FRAME" +GEN +NL
+  0 #LOCALS !  RBOT @ RTOP @ 1+ ?DO I ROW-SPAN 2DUP IFF NIP SCAN-ROW LOOP
+  S"   " +GEN  #LOCALS @ 0 ?DO S" 0 " +GEN LOOP
+  #INS @ #LOCALS @ + +GEN-N S"  FRAME" +GEN +NL
   0 #LOOPS !
-  RBOT @ RTOP @ 1+ ?DO                 \ guards first: checked on entry
-    I ROW-SPAN 2DUP IFF 2DUP > IF ROT DROP SWAP +GUARD ELSE DROP 2DROP THEN
-  LOOP
-  RBOT @ RTOP @ 1+ ?DO  I ROW-SPAN 2DUP IFF NIP +STATEMENT  LOOP
-  0 CLOSE-LOOPS
+  CHOICE? IF +CHOICE ELSE
+    RBOT @ RTOP @ 1+ ?DO               \ guards first: checked on entry
+      I ROW-SPAN 2DUP IFF 2DUP > IF ROT DROP SWAP +GUARD ELSE DROP 2DROP THEN
+    LOOP
+    RBOT @ RTOP @ 1+ ?DO  I ROW-SPAN 2DUP IFF NIP +STATEMENT  LOOP
+    0 CLOSE-LOOPS
+  THEN
   S"   UNFRAME ;" +GEN ;
 
 \ REG-NAMED ( addr u -- body | 0 ) the registry entry with this name.
@@ -193,6 +318,13 @@ CREATE VERBS 32 CELLS ALLOT  VARIABLE #VERBS  0 #VERBS !
 \ TNUM ( rec -- n ) a number token's value.
 : TNUM  TEXT 0 -ROT 0 ?DO DUP I + C@ 48 - ROT 10 * + SWAP LOOP DROP ;
 CREATE ARGV 16 CELLS ALLOT  VARIABLE CBODY
+\ ARG? ( -- n -1 | 0 ) a number argument, maybe with a sign (− or -).
+: ARG?
+  K-NUM K? IF CUR TNUM ADV -1 EXIT THEN
+  HERE-ROW? IF CUR S" −" TEXT= CUR S" -" TEXT= OR IF
+    P @ 1+ DUP #TOK @ < IF TKIND K-NUM = ELSE DROP 0 THEN IF
+      ADV CUR TNUM NEGATE ADV -1 EXIT THEN THEN THEN
+  0 ;
 \ .OUTS ( x0 .. xn-1 n -- ) print n results in order.
 : .OUTS  DUP 0 ?DO DUP I - PICK . LOOP 0 ?DO DROP LOOP ;
 \ CALL-ROW! ( -- ) at name, before "(": check the arity through the
@@ -200,8 +332,8 @@ CREATE ARGV 16 CELLS ALLOT  VARIABLE CBODY
 : CALL-ROW!
   CUR TEXT REG-NAMED ?DUP 0= IF ." error: unknown word: " CUR .NAME CR EXIT THEN
   CBODY !  ADV ADV 0                   ( n )
-  BEGIN K-NUM K? WHILE
-    DUP 16 < IF CUR TNUM OVER CELLS ARGV + ! THEN 1+ ADV COMMA? IF ADV THEN
+  BEGIN ARG? WHILE
+    OVER 16 < IF OVER CELLS ARGV + ! ELSE DROP THEN 1+ COMMA? IF ADV THEN
   REPEAT
   CLOSE? 0= IF DROP S" CALL" PERR EXIT THEN ADV
   DUP CBODY @ R.IN = 0= IF

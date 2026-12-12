@@ -1,1 +1,21 @@
-120 1 55 10 0 7 9 9 12 1 -1 0 
+120 
+1 
+55 
+10 
+0 
+7 
+9 
+9 
+12 
+1 
+-1 
+0 
+error: precondition failed: n >= 0
+: Gcd ( a b -- g )   ( 2:6 ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵ )
+  2 FRAME
+  BEGIN 1 SLOT 0 = 0= WHILE   ( 2:45 loop while b ≠ 0 )
+    1 SLOT 0 SLOT 1 SLOT MOD 1 SLOT! 0 SLOT!   ( 3:48 a , b ⟵ b , a ❪mod❫ b )
+  REPEAT
+  0 SLOT   ( 4:45 a ⟶ )
+  UNFRAME ;
+

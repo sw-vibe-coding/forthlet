@@ -490,6 +490,31 @@ if new_only "forthlet stages power"; then
   echo "PASS: forthlet stages power"
 fi
 
+for f in factorial triangle clamp abs gcd near; do
+  if new_only "forthlet stages $f"; then
+    if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/$f.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-$f.out"; then
+      echo "FAIL: forthlet stages $f (fixtures/stages-$f.out)"; exit 1
+    fi
+    echo "PASS: forthlet stages $f"
+  fi
+done
+
+check_gallery_call() {
+  if new_only "forthlet compile $1 $2"; then
+    check_command "forthlet compile $1 $2" "$3" \
+      "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/$1.flt" "$2"
+  fi
+}
+check_gallery_call factorial "Factorial(5)" "120"
+check_gallery_call factorial "Factorial(-1)" "error: precondition failed: n >= 0"
+check_gallery_call triangle "Triangle(10)" "55"
+check_gallery_call clamp "Clamp(-3, 0, 10)" "0"
+check_gallery_call clamp "Clamp(15, 0, 10)" "10"
+check_gallery_call abs "Abs(-9)" "9"
+check_gallery_call gcd "Gcd(48, 36)" "12"
+check_gallery_call near "Near(100, 102, 5)" "-1"
+check_gallery_call near "Near(100, 120, 5)" "0"
+
 new_only "forthlet editor compile path" && check_command "forthlet editor compile path" \
   "1024 PERR RAIL 4:41 PERR RAIL 1:41" \
   bash -c "'${ROOT_DIR}'/scripts/run-fixture.sh '${ROOT_DIR}'/fixtures/editor-compile.fth | grep -E '^(1024|PERR)' | tr -s ' \\n' '  ' | sed 's/ $//'"

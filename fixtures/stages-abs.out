@@ -1,0 +1,18 @@
+== 1. Source
+                                          ╭
+     ▪ Abs ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵            ┊ x ⟶         iff x is not negative
+                                          ┊ 0 ❪−❫ x ⟶   otherwise
+                                          ╰
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: Abs ( x -- y )   ( 2:6 ▪ Abs ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵ )
+  1 FRAME
+  0 SLOT 0< 0= IF 0 SLOT   ( 2:45 x ⟶         iff x is not negative )
+  ELSE 0 0 SLOT -   ( 3:45 0 ❪−❫ x ⟶   otherwise )
+  THEN
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+: Abs LIT 1 FRAME LIT 0 SLOT 0< 0= 0BRANCH 24 LIT 0 SLOT BRANCH 28 LIT 0 LIT 0 SLOT - UNFRAME ;

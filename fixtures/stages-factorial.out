@@ -1,0 +1,21 @@
+== 1. Source
+                                          ╭
+                                          ┊ 1 ⟶
+     ▪ Factorial ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵      ┊ loop i over 1‥n    iff n is not negative
+                                          ┊    i ❪×❫⟶
+                                          ╰
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: Factorial ( n -- f )   ( 3:6 ▪ Factorial ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵ )
+  0 2 FRAME
+  0 SLOT 0< 0= 0= IF ." error: precondition failed: n >= 0" CR PRECONDITION UNFRAME 0 EXIT THEN   ( 3:64 iff n is not negative )
+  1   ( 2:45 1 ⟶ )
+  1 0 SLOT 1+ SWAP ?DO I 1 SLOT!   ( 3:45 loop i over 1‥n )
+    1 SLOT *   ( 4:48 i ❪×❫⟶ )
+  LOOP
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+: Factorial LIT 0 LIT 2 FRAME LIT 0 SLOT 0< 0= 0= 0BRANCH 74 S" error: precondition failed: n >= 0" TYPE CR PRECONDITION UNFRAME LIT 0 EXIT LIT 1 LIT 1 LIT 0 SLOT 1+ SWAP (?DO) 44 I LIT 1 SLOT! LIT 1 SLOT * (LOOP) -36 UNFRAME ;

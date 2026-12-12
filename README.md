@@ -165,7 +165,8 @@ Early, and mid-rebuild:
   compiled code, and `scripts/run-flt.sh examples/power.flt "Power(2, 10)"`
   prints 1024. The live demo has a 2D editor: write a verb, press
   Ctrl-Enter, call it at the prompt (`Power(2, 10)`); errors point at the
-  cell. Next: the gallery's row kinds, so it compiles more than Power.
+  cell. The gallery (factorial, triangle, clamp, abs, gcd, near) compiles
+  from 2D too: loop counters, loop while, choices, assignment, locals.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

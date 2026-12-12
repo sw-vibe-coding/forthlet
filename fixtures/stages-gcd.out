@@ -1,0 +1,20 @@
+== 1. Source
+                                          ╭
+     ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵       ┊ loop while b ≠ 0
+                                          ┊    a , b ⟵ b , a ❪mod❫ b
+                                          ┊ a ⟶
+                                          ╰
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: Gcd ( a b -- g )   ( 2:6 ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵ )
+  2 FRAME
+  BEGIN 1 SLOT 0 = 0= WHILE   ( 2:45 loop while b ≠ 0 )
+    1 SLOT 0 SLOT 1 SLOT MOD 1 SLOT! 0 SLOT!   ( 3:48 a , b ⟵ b , a ❪mod❫ b )
+  REPEAT
+  0 SLOT   ( 4:45 a ⟶ )
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+: Gcd LIT 2 FRAME LIT 1 SLOT LIT 0 = 0= 0BRANCH 76 LIT 1 SLOT LIT 0 SLOT LIT 1 SLOT MOD LIT 1 SLOT! LIT 0 SLOT! BRANCH -104 LIT 0 SLOT UNFRAME ;
