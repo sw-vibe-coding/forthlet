@@ -1,0 +1,1 @@
+Gallery compiles from 2D in Forth (factorial, triangle, clamp, abs, gcd, near): expressions, conditions, loop over/while, assignment, locals, otherwise-choices; lexer glyphs; signed call args; gallery page compiles live; editor picker labels compile status and the step each sketch needs. Tests: stages fixtures and calls per example.

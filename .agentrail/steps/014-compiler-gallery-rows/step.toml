@@ -1,9 +1,10 @@
 number = 14
 slug = "compiler-gallery-rows"
-status = "in-progress"
+status = "completed"
 description = "Read docs/new-forth-design.md section 20 first. Extend src/compiler.fth so th..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:33:02"
+completed_at = "2026-12-11T20:27:50"
 task_type = "research"
-commits = []
+commits = ["7ae5b51a8de34d6a33ea571a2cf6b08a5a9cbeb2"]
