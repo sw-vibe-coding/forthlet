@@ -1,0 +1,1 @@
+Live demo 2D editor: Ctrl-Enter compiles the editor's Tuplet source in the browser's Forth (FLT{ }FLT, COMPILE-SHOW), PERR row:col selects the cell, prompt calls run through the registry, recompile repoints; demo script panel; verified in Chrome. Deferred to step 42: registry/tokens pane, side-by-side stages view, talk outline, status/parity docs refresh.

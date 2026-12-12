@@ -1,9 +1,10 @@
 number = 13
 slug = "browser-demo-and-docs"
-status = "in-progress"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Step 7 put a Forth REPL demo on GitHub P..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:34"
+completed_at = "2026-12-11T17:14:59"
 task_type = "docs"
-commits = []
+commits = ["214f7392d58448dd8a5988883dca83e5ed299c66"]

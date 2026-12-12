@@ -1,0 +1,8 @@
+number = 42
+slug = "demo-panes-and-docs"
+status = "pending"
+description = "Remainder of step 13 (browser-demo-and-docs): a Forth pane in the live demo s..."
+role = "production"
+context_files = []
+created_at = "2026-12-11T17:14:59"
+commits = []
