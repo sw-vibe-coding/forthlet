@@ -163,7 +163,9 @@ Early, and mid-rebuild:
   now compiles from its own 2D source, in Forth: `forthlet --stages
   examples/power.flt` shows the source, the Forth it lowers to and the
   compiled code, and `scripts/run-flt.sh examples/power.flt "Power(2, 10)"`
-  prints 1024. Next: inline Forth, then a 2D editor in the browser.
+  prints 1024. The live demo has a 2D editor: write a verb, press
+  Ctrl-Enter, call it at the prompt (`Power(2, 10)`); errors point at the
+  cell. Next: the gallery's row kinds, so it compiles more than Power.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

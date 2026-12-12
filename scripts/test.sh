@@ -490,6 +490,10 @@ if new_only "forthlet stages power"; then
   echo "PASS: forthlet stages power"
 fi
 
+new_only "forthlet editor compile path" && check_command "forthlet editor compile path" \
+  "1024 PERR RAIL 4:41 PERR RAIL 1:41" \
+  bash -c "'${ROOT_DIR}'/scripts/run-fixture.sh '${ROOT_DIR}'/fixtures/editor-compile.fth | grep -E '^(1024|PERR)' | tr -s ' \\n' '  ' | sed 's/ $//'"
+
 new_only "forthlet recompile repoints the registry" && check_command "forthlet recompile repoints the registry" \
   "8 64 0" \
   bash -c "cd '${ROOT_DIR}' && scripts/run-fixture.sh fixtures/compile-recompile.fth | (source scripts/forth-host.sh; forth_words)"

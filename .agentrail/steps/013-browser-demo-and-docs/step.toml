@@ -1,6 +1,6 @@
 number = 13
 slug = "browser-demo-and-docs"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Step 7 put a Forth REPL demo on GitHub P..."
 role = "production"
 context_files = []

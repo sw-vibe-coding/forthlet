@@ -217,10 +217,15 @@ CREATE ARGV 16 CELLS ALLOT  VARIABLE CBODY
 : TUPLET  0 #VERBS !  1 PMODE !  PARSE-FLT  0 PMODE ! ;
 \ LOWER-FLT ( addr len -- ) print the Forth each verb lowers to (stage 3).
 : LOWER-FLT  2 PMODE !  PARSE-FLT  0 PMODE ! ;
+\ COMPILE-SHOW ( addr len -- ) lower (stage 3, printed), then, if that
+\ found no errors, compile and run the calls, and SEE each verb (stage 4).
+: COMPILE-SHOW
+  ." == 3. Lowered: the Forth each definition becomes" CR  2DUP LOWER-FLT
+  PERRS @ IF 2DROP EXIT THEN
+  ." == 4. Compiled: the threaded code in the dictionary" CR  TUPLET
+  #VERBS @ 0 ?DO GEN{ S" SEE " +GEN I CELLS VERBS + @ TOK +NAME }GEN EVALUATE LOOP ;
 \ STAGES ( addr len -- ) the stages of docs/macros.md for a source.
 : STAGES
   ." == 1. Source" CR  2DUP TYPE CR
   ." == 2. Expanded: no macro calls, so the same as the source" CR CR
-  ." == 3. Lowered: the Forth each definition becomes" CR  2DUP LOWER-FLT
-  ." == 4. Compiled: the threaded code in the dictionary" CR  TUPLET
-  #VERBS @ 0 ?DO GEN{ S" SEE " +GEN I CELLS VERBS + @ TOK +NAME }GEN EVALUATE LOOP ;
+  COMPILE-SHOW ;

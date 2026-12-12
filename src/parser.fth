@@ -150,7 +150,7 @@ DEFER VERB-BODY
     ." REG " DUP TOK .NAME SPACE
     #INS @ N. INS #INS @ .SLOTS SPACE #OUTS @ N. OUTS #OUTS @ .SLOTS CR
   THEN
-  K-RAIL K? IF RAIL ELSE 0 THEN         ( name ok )
+  K-RAIL K? IF RAIL ELSE TRACE? 0= IF S" BODY" PERR THEN 0 THEN   ( name ok )
   TRACE? 0= AND IF VERB-BODY ELSE DROP THEN ;
 
 \ VAR ( name -- ) after ▪ name ː: the type.

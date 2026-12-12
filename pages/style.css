@@ -71,3 +71,25 @@ footer .sep { opacity: 0.6; }
 #glyph-list button { display: flex; gap: .5rem; align-items: baseline; padding: .15rem .35rem; text-align: left; font-family: "JuliaMono", monospace; }
 #glyph-list .g { font-size: 1.1rem; min-width: 1.6rem; }
 #glyph-list .a { color: var(--dim); font-size: .75rem; }
+
+/* The 2D editor: its columns are significant, so no wrapping and one font. */
+.work { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.editor { display: flex; flex-direction: column; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--panel); overflow: hidden; }
+.editor .title { color: var(--accent); font-weight: 600; }
+.editor select { background: var(--panel); color: var(--fg); border: 1px solid var(--line);
+  border-radius: 6px; padding: .35rem; font: inherit; }
+#editor { width: 100%; min-height: 15rem; resize: vertical; margin: 0; padding: .6rem .7rem;
+  background: var(--bg); color: var(--fg); border: 0; outline: 0; white-space: pre;
+  overflow: auto; font: 14px/1.45 var(--mono); tab-size: 8; }
+#editor::selection { background: #7a4f12; }
+.edbar { display: flex; gap: 1rem; padding: .3rem .7rem; border-top: 1px solid var(--line);
+  font-size: .85rem; color: var(--dim); }
+#edpos { font-family: var(--mono); min-width: 4rem; }
+#edmsg.err { color: var(--err); }
+#edmsg.ok { color: #9be39b; }
+.demo { padding: .3rem .7rem .5rem; border-top: 1px solid var(--line); font-size: .9rem; }
+.demo summary { cursor: pointer; color: var(--dim); }
+.demo ol { margin: .4rem 0 0; padding-left: 1.4rem; }
+.demo li { margin: .2rem 0; }
+kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 .25rem; }

@@ -460,3 +460,31 @@ COR24, which has no compiler yet, keeps the hand-lowered `PWR`.
 `SEE` gained two things on the way: inline strings (`(S")`, shown as
 `S" text"`), and early exits (an `EXIT` before the furthest forward
 branch target is inside the word, not its end).
+
+## 21. The 2D editor in the live demo (step 13)
+
+The page has a 2D editor above the terminal (`pages/app.js`, JuliaMono,
+no wrapping, glyph aliases as at the prompt). Ctrl-Enter (⌘-Enter) loads
+the Tuplet front end once (`INCLUDE tuplet.fth`), then sends
+
+```
+FLT{
+<the editor's lines>
+}FLT
+FLT-SRC COMPILE-SHOW
+```
+
+`FLT{` (in `host/new.fth`) skips the rest of its own line and reads the
+following lines raw with `KEY`, up to a line that is just `}FLT`, into
+`FLT-BUF`; the worker feeds those lines without echoing them.
+`COMPILE-SHOW` prints the lowered Forth, and if that found no errors
+compiles, runs the call rows and `SEE`s each verb. The page reads the
+output: a `PERR kind row:col` selects that cell in the editor and says
+what the kind means; otherwise it names the verbs compiled. A prompt
+line shaped like a call (`Power(3, 4)`) is sent as `S" Power(3, 4)"
+TUPLET`, so it goes through the registry. Recompiling repoints the
+registry entry, so the next call runs the new code. Enter on a row with
+a rail (`╭` or `┊`) starts the next row on the same rail column. The
+picker loads any `examples/*.flt`; the "Demo script" panel walks through
+compile, call, break a rail, fix it and recompile.
+`fixtures/editor-compile.fth` tests the path without a browser.
