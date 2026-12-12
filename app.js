@@ -28,13 +28,22 @@ const labels = {
 let booting = false;
 worker.onmessage = (e) => {
   const m = e.data;
-  if (m.type === "output") write(m.text);
+  if (m.type === "output") {
+    write(m.text);
+    if (capture !== null) capture += m.text;
+  }
   else if (m.type === "echo") write(m.text + " ", "echo");
   else if (m.type === "status") {
     if (m.status === "booting") booting = true;
     if (m.status === "ready" && booting) {
       booting = false;
       greet();
+    }
+    if (m.status === "booting") tupletLoaded = false;
+    if (m.status === "ready" && capture !== null) {
+      const out = capture;
+      capture = null;
+      compiled(out);
     }
     statusEl.textContent = labels[m.status] ?? m.status;
     statusEl.dataset.status = m.status;
@@ -49,8 +58,28 @@ function greet() {
   write("Pick an example, or type Forth: try  2 3 + .   or   : SQ DUP * ;  7 SQ .\n\n", "banner");
 }
 
-function send(text) {
-  worker.postMessage({ type: "lines", text });
+function send(text, quiet = false) {
+  worker.postMessage({ type: "lines", text, quiet });
+}
+
+// The Tuplet front end (lib/tuplet.fth: lexer, registry, 2D parser and
+// compiler, all Forth) is loaded on first use; a Reset boots without it.
+let tupletLoaded = false;
+function ensureTuplet() {
+  if (!tupletLoaded) send("INCLUDE tuplet.fth");
+  tupletLoaded = true;
+}
+
+// A line such as Power(2, 10) is a Tuplet call: it runs through the
+// registry (TUPLET checks the arity). Anything else is Forth.
+const CALL = /^\s*[^\s()"]+\(.*\)\s*$/;
+function sendLine(line) {
+  if (CALL.test(line) && !line.includes('"')) {
+    ensureTuplet();
+    send(`S" ${line.trim()}" TUPLET`);
+  } else {
+    send(line);
+  }
 }
 
 // ---- input line with history ----
@@ -62,7 +91,7 @@ input.addEventListener("keydown", (e) => {
     if (line.trim()) history.push(line);
     hpos = history.length;
     input.value = "";
-    send(line);
+    sendLine(line);
   } else if (e.key === "ArrowUp" && hpos > 0) {
     input.value = history[--hpos];
     e.preventDefault();
@@ -89,6 +118,7 @@ term.addEventListener("click", () => {
 import(`./glyphs.js${V}`).then(async (g) => {
   const table = g.parseTable(await (await fetch(`glyphs.tsv${V}`)).text());
   g.attach(input, table);
+  g.attach(editor, table);
   const box = document.getElementById("glyph-list");
   for (const a of table) {
     const b = document.createElement("button");
@@ -96,7 +126,7 @@ import(`./glyphs.js${V}`).then(async (g) => {
     b.innerHTML = `<span class="g"></span><span class="a"></span>`;
     b.querySelector(".g").textContent = a.glyph;
     b.querySelector(".a").textContent = a.alias;
-    b.onclick = () => g.insert(input, a.glyph);
+    b.onclick = () => g.insert(lastField, a.glyph);
     box.appendChild(b);
   }
 });
@@ -105,6 +135,11 @@ import(`./glyphs.js${V}`).then(async (g) => {
 fetch(`examples.json${V}`)
   .then((r) => r.json())
   .then((examples) => {
+    for (const name of new Set(examples.flatMap((ex) => [].concat(ex.flt ?? [])))) {
+      const o = document.createElement("option");
+      o.value = o.textContent = name;
+      pick.appendChild(o);
+    }
     for (const ex of examples) {
       const b = document.createElement("button");
       b.textContent = ex.title;
@@ -125,3 +160,134 @@ fetch(`examples.json${V}`)
     }
   });
 input.focus();
+
+// ---- the 2D editor ----
+// Ctrl-Enter (or ⌘-Enter) sends the text to Forth between FLT{ and }FLT
+// lines, read raw so glyphs and columns stay intact; COMPILE-SHOW prints
+// the Forth it lowers to, compiles it (the registry entry points at the
+// new word), runs its call rows and shows the compiled code. A PERR
+// kind row:col in the output moves the caret to that cell.
+const editor = document.getElementById("editor");
+const pick = document.getElementById("flt-pick");
+const edpos = document.getElementById("edpos");
+const edmsg = document.getElementById("edmsg");
+let capture = null; // output of the compile in flight
+let lastField = input; // where the glyph list inserts
+
+for (const el of [editor, input]) el.addEventListener("focus", () => (lastField = el));
+
+const DEFAULT = `# Power, as 2D Tuplet: press Ctrl-Enter to compile it (the demo script
+# below has more). The last row is a call: it runs once Power is compiled.
+                                        ╭
+                                        ┊ 1 ⟶
+     ▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵   ┊ loop e times     iff e is positive
+                                        ┊    n ❪×❫⟶
+                                        ╰
+Power(2, 10)
+`;
+editor.value = DEFAULT;
+
+// Row and column (1-based, in characters, as Forth's lexer counts them).
+function rowCol() {
+  const before = editor.value.slice(0, editor.selectionStart);
+  const lines = before.split("\n");
+  return [lines.length, Array.from(lines[lines.length - 1]).length + 1];
+}
+function showPos() {
+  const [r, c] = rowCol();
+  edpos.textContent = `${r}:${c}`;
+}
+for (const ev of ["keyup", "click", "input", "focus"]) editor.addEventListener(ev, showPos);
+
+// Select the character at row:col (or the end of the row: col "end").
+function gotoCell(row, col) {
+  const lines = editor.value.split("\n");
+  let at = 0;
+  for (let i = 0; i < Math.min(row - 1, lines.length); i++) at += lines[i].length + 1;
+  const line = lines[Math.min(row, lines.length) - 1] ?? "";
+  const chars = Array.from(line);
+  const n = col === "end" ? chars.length : Math.min(Number(col) - 1, chars.length);
+  const off = chars.slice(0, n).join("").length;
+  const len = chars[n] ? chars[n].length : 0;
+  editor.focus();
+  editor.setSelectionRange(at + off, at + off + len);
+  // Scroll the row into view (one line is the font's line height).
+  const lh = parseFloat(getComputedStyle(editor).lineHeight) || 20;
+  editor.scrollTop = Math.max(0, (row - 3) * lh);
+  showPos();
+}
+
+const WHY = {
+  RAIL: "a rail glyph is out of its column, or a ╭ has no ┊ in an anchor row",
+  BODY: "this row is not one the compiler knows yet (seed, loop, flow, iff), or the verb has no rail",
+  SIG: "the signature: ▪ name ⎛ins⎠ ───‣ ⎛outs⎠ ⟵",
+  VAR: "a variable: ▪ name ː type",
+  TVAR: "a tuple variable or its values",
+  MINT: "▪ must be followed by a name",
+  CALL: "a call: name(a, b)",
+};
+
+function compile() {
+  const text = editor.value.replace(/\n+$/, "");
+  if (text.split("\n").some((l) => l === "}FLT")) {
+    edmsg.textContent = "a line that is just }FLT ends the source early: change it";
+    return;
+  }
+  ensureTuplet();
+  write("\n── compiling the 2D editor ──\n", "banner");
+  edmsg.textContent = "compiling…";
+  edmsg.className = "";
+  capture = "";
+  send(`FLT{\n${text}\n}FLT`, true);
+  send("FLT-SRC COMPILE-SHOW");
+}
+
+function compiled(out) {
+  const err = out.match(/PERR (\S+) (\d+):(\d+|end)/);
+  if (err) {
+    const [, kind, row, col] = err;
+    edmsg.textContent = `PERR ${kind} at ${row}:${col}: ${WHY[kind] ?? "see the terminal"}`;
+    edmsg.className = "err";
+    gotoCell(Number(row), col);
+    return;
+  }
+  const names = [...out.matchAll(/^: (\S+) /gm)].map((m) => m[1]);
+  const seen = [...new Set(names)];
+  edmsg.className = "ok";
+  edmsg.textContent = seen.length
+    ? `compiled ${seen.join(", ")}: call it at the prompt, e.g. ${seen[0]}(2, 10)`
+    : "nothing to compile: a verb is ▪ name ⎛ins⎠ ───‣ ⎛outs⎠ ⟵ on a rail";
+}
+
+document.getElementById("compile").onclick = compile;
+
+editor.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    compile();
+    return;
+  }
+  // Enter on a row with a rail (╭ or ┊) starts the next row on the rail.
+  if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+    const start = editor.value.lastIndexOf("\n", editor.selectionStart - 1) + 1;
+    const line = editor.value.slice(start, editor.selectionStart);
+    const chars = Array.from(line);
+    const at = chars.findIndex((ch) => ch === "┊" || ch === "╭");
+    if (at >= 0) {
+      e.preventDefault();
+      editor.setRangeText(`\n${" ".repeat(at)}┊ `, editor.selectionStart, editor.selectionEnd, "end");
+      showPos();
+    }
+  }
+});
+
+pick.addEventListener("change", async () => {
+  if (!pick.value) return;
+  editor.value = await (await fetch(`flt/${pick.value}${V}`)).text();
+  edmsg.textContent = `loaded ${pick.value}: Ctrl-Enter compiles it`;
+  edmsg.className = "";
+  pick.value = "";
+  editor.focus();
+  editor.setSelectionRange(0, 0);
+  showPos();
+});

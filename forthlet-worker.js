@@ -3,8 +3,10 @@
 // yields between them, so "stop" is seen within one slice.
 //
 // page -> worker  init  { wasm }         load and boot (wasm: URL)
-//                 lines { text }         queue text; it is fed a line at a
+//                 lines { text, quiet }  queue text; it is fed a line at a
 //                                        time, each echoed before it runs
+//                                        (not when quiet: the 2D editor's
+//                                        source)
 //                 stop  {}               interrupt the running word
 //                 reset {}               boot a fresh system
 // worker -> page  echo   { text }        a queued line, as it is fed
@@ -67,8 +69,8 @@ function pump(quiet = false) {
       return;
     }
     if (status === 1 && queue.length) {
-      const line = queue.shift();
-      postMessage({ type: "echo", text: line });
+      const { line, echo } = queue.shift();
+      if (echo) postMessage({ type: "echo", text: line });
       feed(line + "\n");
       setTimeout(slice, 0);
       return;
@@ -95,7 +97,10 @@ onmessage = async (e) => {
       boot(true);
     } else if (m.type === "lines") {
       if (halted) return;
-      queue.push(...m.text.replace(/\r/g, "").replace(/\n$/, "").split("\n"));
+      const echo = !m.quiet;
+      for (const line of m.text.replace(/\r/g, "").replace(/\n$/, "").split("\n")) {
+        queue.push({ line, echo });
+      }
       pump();
     } else if (m.type === "stop") {
       if (running) stopRequested = true;
