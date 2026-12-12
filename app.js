@@ -137,7 +137,8 @@ fetch(`examples.json${V}`)
   .then((examples) => {
     for (const name of new Set(examples.flatMap((ex) => [].concat(ex.flt ?? [])))) {
       const o = document.createElement("option");
-      o.value = o.textContent = name;
+      o.value = name;
+      o.textContent = label(name);
       pick.appendChild(o);
     }
     for (const ex of examples) {
@@ -175,6 +176,33 @@ let capture = null; // output of the compile in flight
 let lastField = input; // where the glyph list inserts
 
 for (const el of [editor, input]) el.addEventListener("focus", () => (lastField = el));
+
+// What each example in the picker does today. Anything not listed compiles.
+// Update it as steps land (docs/forth-first-plan.md has the order).
+const WAITING = {
+  "sum-squares.flt": "inline Forth (forth ⟦ ⟧): steps 15–16",
+  "collatz.flt": "inline Forth (gen): steps 15–16",
+  "flow-notation.flt": "tuple flow rows: steps 23–24, 39",
+  "tuple-operators.flt": "tuple operators: steps 23–24",
+  "plot-splicing.flt": "tuple splicing: steps 23–24",
+  "approx-predicate.flt": "the approx predicate: step 39",
+  "macro-fields.flt": "macros: steps 30–32",
+  "macro-enum.flt": "macros: steps 30–32",
+  "macro-fold.flt": "macros: steps 30–32",
+  "macro-examples.flt": "macros: steps 30–32",
+  "enum-app.flt": "macros (Enum?): steps 30–32",
+  "fold-app.flt": "macros (Fold?): steps 30–32",
+  "stages-1-source.flt": "macros (Fold?): steps 30–32",
+  "stages-2-expanded.flt": "variadic slots (xsːℤ…): step 31",
+};
+const DECLARES = new Set(["typed-var.flt", "tuple-var.flt"]);
+function label(name) {
+  if (WAITING[name]) return `${name}  (design sketch: ${WAITING[name]})`;
+  if (DECLARES.has(name)) return `${name}  (declarations: no verbs)`;
+  return `${name}  ✓ compiles`;
+}
+let loaded = ""; // the picker's file in the editor, until it is edited
+editor.addEventListener("input", () => (loaded = ""));
 
 const DEFAULT = `# Power, as 2D Tuplet: press Ctrl-Enter to compile it (the demo script
 # below has more). The last row is a call: it runs once Power is compiled.
@@ -219,7 +247,7 @@ function gotoCell(row, col) {
 
 const WHY = {
   RAIL: "a rail glyph is out of its column, or a ╭ has no ┊ in an anchor row",
-  BODY: "this row is not one the compiler knows yet (seed, loop, flow, iff), or the verb has no rail",
+  BODY: "the compiler does not know this row (it knows: value ⟶, value ❪op❫⟶, ⟶ name, a , b ⟵ …, loop … times / over a‥b / while, iff, otherwise), or the verb has no rail",
   SIG: "the signature: ▪ name ⎛ins⎠ ───‣ ⎛outs⎠ ⟵",
   VAR: "a variable: ▪ name ː type",
   TVAR: "a tuple variable or its values",
@@ -246,6 +274,12 @@ function compiled(out) {
   const err = out.match(/PERR (\S+) (\d+):(\d+|end)/);
   if (err) {
     const [, kind, row, col] = err;
+    if (WAITING[loaded]) {
+      edmsg.textContent = `expected: ${loaded} needs ${WAITING[loaded]}. The compiler stops at ${row}:${col} (PERR ${kind}).`;
+      edmsg.className = "note";
+      gotoCell(Number(row), col);
+      return;
+    }
     edmsg.textContent = `PERR ${kind} at ${row}:${col}: ${WHY[kind] ?? "see the terminal"}`;
     edmsg.className = "err";
     gotoCell(Number(row), col);
@@ -253,6 +287,11 @@ function compiled(out) {
   }
   const names = [...out.matchAll(/^: (\S+) /gm)].map((m) => m[1]);
   const seen = [...new Set(names)];
+  if (!seen.length && WAITING[loaded]) {
+    edmsg.textContent = `${loaded} is a design sketch: nothing in it compiles until ${WAITING[loaded]} land`;
+    edmsg.className = "note";
+    return;
+  }
   edmsg.className = "ok";
   edmsg.textContent = seen.length
     ? `compiled ${seen.join(", ")}: call it at the prompt, e.g. ${seen[0]}(2, 10)`
@@ -284,8 +323,13 @@ editor.addEventListener("keydown", (e) => {
 pick.addEventListener("change", async () => {
   if (!pick.value) return;
   editor.value = await (await fetch(`flt/${pick.value}${V}`)).text();
-  edmsg.textContent = `loaded ${pick.value}: Ctrl-Enter compiles it`;
-  edmsg.className = "";
+  loaded = pick.value;
+  edmsg.textContent = WAITING[loaded]
+    ? `${loaded} is a design sketch: it compiles once ${WAITING[loaded]} land. Ctrl-Enter shows how far it gets.`
+    : DECLARES.has(loaded)
+    ? `${loaded} declares variables only: nothing to call`
+    : `loaded ${loaded}: Ctrl-Enter compiles it`;
+  edmsg.className = WAITING[loaded] ? "note" : "";
   pick.value = "";
   editor.focus();
   editor.setSelectionRange(0, 0);
