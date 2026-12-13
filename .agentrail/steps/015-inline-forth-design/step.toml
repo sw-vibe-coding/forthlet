@@ -1,9 +1,10 @@
 number = 15
 slug = "inline-forth-design"
-status = "in-progress"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Design inline Forth for Tuplet (see the ..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:34"
+completed_at = "2026-12-12T16:00:08"
 task_type = "design"
-commits = []
+commits = ["ddcca2f9dbad2486bc09d2cbc8af10bf5a98dc7d"]

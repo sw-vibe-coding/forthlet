@@ -1,0 +1,1 @@
+Designed inline Forth: forth ⟦ ⟧ / [[ ]] and gen do…end, position-derived stack contracts, {x}/{x!} slots, runtime DEPTH checks with GEN( )GEN, scratch-compile errors as PERR GEN, host block groups, host refinement; prim/forth as one-word case. Docs + examples/inline-forth.flt.
