@@ -1,0 +1,42 @@
+# Inline Forth: the design of step 15 (docs/language-reference.md,
+# "Inline Forth"). Forth words are upper case; {x} pushes slot x and
+# {x!} stores into it.
+
+# 1. Whole body, anchor row: the stack holds the inputs on entry
+#    ( x -- ) and must hold the outputs at the end ( -- y ).
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵ forth ⟦ DUP * ⟧
+
+# 2. The primitive bridge is the one-word case (prim/forth "*" says the
+#    same). Two outputs leave in signature order: q below, r on top.
+     ▪ Times ⎛aːℤ  bːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ forth ⟦ * ⟧
+     ▪ DivMod ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵ forth ⟦ /MOD SWAP ⟧
+
+# 3. A term in an expression: effect ( -- x ). The flow's accumulator is
+#    below it and out of reach; the loop slot comes in as {i}.
+                                            ╭
+                                            ┊ 0 ⟶
+     ▪ SumSquares ⎛nːℤ⎠ ───‣ ⎛sːℤ⎠  ⟵       ┊ loop i over 1‥n    iff n is not negative
+                                            ┊    forth ⟦ {i} DUP * ⟧ ❪+❫⟶
+                                            ╰
+# 4. A block on the right of ⟵: effect ( -- n ), one cell per target.
+                                            ╭
+                                            ┊ 0 ⟶                    iff n > 0
+                                            ┊ loop while n ≠ 1
+     ▪ Collatz ⎛nːℤ⎠ ───‣ ⎛stepsːℤ⎠  ⟵      ┊    n ⟵ gen do
+                                            ┊           "{n} 2 MOD IF {n} 3 * 1+"
+                                            ┊           "ELSE {n} 2/ THEN"
+                                            ┊         end
+                                            ┊    1 ❪+❫⟶
+                                            ╰
+# 5. A block alone on a row is a statement: effect ( -- ). It writes
+#    locals with {name!}. Adjacent host blocks are one choice: the
+#    compiler keeps the one for its host, else the plain gen do.
+                                            ╭
+                                            ┊ gen new do
+                                            ┊    "{a} {b} 2DUP MIN {lo!} MAX {hi!}"
+     ▪ Order ⎛aːℤ  bːℤ⎠ ───‣ ⎛loːℤ  hiːℤ⎠ ⟵ ┊ end
+                                            ┊ gen do
+                                            ┊    "{a} {b} > IF {b} {a} ELSE {a} {b} THEN {hi!} {lo!}"
+                                            ┊ end
+                                            ┊ lo , hi ⟶
+                                            ╰
