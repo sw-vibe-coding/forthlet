@@ -1,0 +1,1 @@
+Implemented inline Forth: raw lexer tokens (both hosts), inline bodies, {x}/{x!} slot substitution, position-derived stack contracts checked at run time with a named (ABORT) error, multi-row gen blocks with host choice, multi-value output rows. sum-squares/collatz/inline-forth compile in CLI and browser; tests: lexer, calls, wrong effect, stages fixtures.

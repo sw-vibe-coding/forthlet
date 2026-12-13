@@ -1,9 +1,10 @@
 number = 16
 slug = "inline-forth-impl"
-status = "in-progress"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Implement inline Forth per the design: p..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T08:28:34"
+completed_at = "2026-12-13T08:46:21"
 task_type = "runtime"
-commits = []
+commits = ["ed6ef4dc65051c574cb8709c3d1384a305f043fb"]
