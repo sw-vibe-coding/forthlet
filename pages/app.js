@@ -285,6 +285,11 @@ function compiled(out) {
     gotoCell(Number(row), col);
     return;
   }
+  // The lowered signatures, ": Clamp ( x lo hi -- y )": name and input count.
+  const sigs = [...out.matchAll(/^: (\S+) \(([^)]*?)--/gm)];
+  const arity = Object.fromEntries(sigs.map((m) => [m[1], m[2].trim().split(/\s+/).filter(Boolean).length]));
+  const SAMPLE = [[], [5], [2, 10], [15, 0, 10]];
+  const call = (v) => `${v}(${(SAMPLE[arity[v]] ?? Array(arity[v]).fill(1)).join(", ")})`;
   const names = [...out.matchAll(/^: (\S+) /gm)].map((m) => m[1]);
   const seen = [...new Set(names)];
   if (!seen.length && WAITING[loaded]) {
@@ -294,7 +299,7 @@ function compiled(out) {
   }
   edmsg.className = "ok";
   edmsg.textContent = seen.length
-    ? `compiled ${seen.join(", ")}: call it at the prompt, e.g. ${seen[0]}(2, 10)`
+    ? `compiled ${seen.join(", ")}: call it at the prompt, e.g. ${call(seen[0])}`
     : "nothing to compile: a verb is ▪ name ⎛ins⎠ ───‣ ⎛outs⎠ ⟵ on a rail";
 }
 
