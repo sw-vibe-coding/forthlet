@@ -338,8 +338,9 @@ Primitive bridge:
   prim/forth "RMUL"
 ```
 
-The exact bridge spelling is host-specific, but the language model is
-that primitives are named through minted registry entries.
+The bridge is the one-word case of inline Forth: `prim/forth "RMUL"`
+means `forth [[ RMUL ]]` (see "Inline Forth"). Primitives are named
+through minted registry entries.
 
 Every verb-like definition has a mapping operator in its signature. That
 includes functions, operators, syntax templates, flow-control directives,
@@ -641,6 +642,116 @@ Examples:
 
 The extensibility target is that a Tuplet user can grow a readable DSL
 without leaving Tuplet.
+
+## Inline Forth
+
+Status: design (step 15); implementation is step 16. The worked
+examples are in `examples/inline-forth.flt`, `examples/sum-squares.flt`
+and `examples/collatz.flt`.
+
+Tuplet can drop into the host Forth, as PL/SW drops into assembly with
+`GEN DO; "..."; END;`. The Forth text is spliced into the colon
+definition the verb is lowered to, so it is compiled once, with the
+verb, and costs nothing extra at run time. Forth words are case
+sensitive and upper case (`DUP`, not `dup`).
+
+### Spellings
+
+| Form | Glyph spelling | ASCII spelling |
+|---|---|---|
+| Inline | `forth` MATHEMATICAL LEFT WHITE SQUARE BRACKET U+27E6 ... MATHEMATICAL RIGHT WHITE SQUARE BRACKET U+27E7 | `forth [[ ... ]]` (editor aliases `:[` and `:]` type the glyphs) |
+| Block | `gen do`, one quoted line of Forth per row, `end` | same |
+| Host block | `gen new do ... end`, `gen cor24 do ... end` | same |
+| Primitive bridge | `prim/forth "WORD"` | same; it means `forth [[ WORD ]]` |
+
+The text between the brackets, and inside each quoted line, is raw: the
+Tuplet lexer does not read it, except for `{...}` (below). In a quoted
+line, `""` is one `"`, so Forth's `S" ..."` can be written. A block's
+rows must be to the right of the row that opens it, like a loop body,
+and its lines are joined with newlines.
+
+### Where it goes, and its stack effect
+
+The position fixes the stack contract. Nothing is declared twice: the
+contract comes from the verb's signature or from the row.
+
+| Position | Example | Effect |
+|---|---|---|
+| The whole body, on the anchor row after the assignment arrow | `Square (x:Z) maps (y:Z) <- forth [[ DUP * ]]` | `( ins -- outs )`, in signature order: the first input deepest, the last output on top |
+| A term in an expression | `forth [[ {i} DUP * ]] (+) ->` | `( -- x )`: one value; the accumulator below it is out of reach |
+| The right of an assignment | `n <- gen do ... end` | `( -- x1 .. xk )`: one cell per target |
+| Alone on a rail row | `gen do "{a} {b} MIN {lo!}" end` | `( -- )`: a statement, which works through slots |
+
+Inputs reach rail code through slots, not the stack: a rail's rows run
+on an empty stack, because the lowering moves the inputs into the frame.
+In the whole-body form the inputs are on the stack, as in a colon
+definition, so `forth [[ * ]]` is a complete verb and `prim/forth` is
+its one-word case.
+
+### Slots: `{x}` and `{x!}`
+
+- `{x}` pushes slot `x`: an input, or a local the rail assigns (a loop
+  counter, the target of `-> name`, the left of `<-`). It lowers to
+  `k SLOT`.
+- `{x!}` pops into slot `x` (`k SLOT!`). Writing an input is allowed;
+  it changes the frame cell, not the caller's value.
+- An unknown name is a compile error, `PERR SLOT`, at that token.
+- `{{` is a literal `{`.
+- In the whole-body form, slots are available too: when the text names
+  one, the lowering frames the inputs and pushes them again, so the
+  contract stays `( ins -- outs )`.
+
+The return stack belongs to the lowering (loops, frames). Inline Forth
+may use it only in balanced pairs within one fragment. `I` and `J` are
+not part of the contract: use the Tuplet loop slot, `{i}`.
+
+### Checking the contract
+
+- **Run time, always.** The lowering records `DEPTH` before the fragment
+  (on a small software stack, not the return stack, so `{i}` and the
+  frame are unaffected) and compares after. A mismatch prints
+  `error: stack effect: SumSquares 4:47 forth [[ ]] left 2, expected 1`,
+  sets `FAILED` (the call prints no outputs, as for a failed
+  precondition), and drops or zero-fills to the expected depth so the
+  verb unwinds cleanly.
+- **Compile time.** Each fragment is first compiled alone, in a scratch
+  `:NONAME`, so a Forth error (an unknown word, an unbalanced `IF`) is
+  reported as `PERR GEN` at the fragment's row and column, with the
+  Forth message. Control structures must be balanced within one
+  fragment.
+- **Statically, later.** The checker (step 41) can compute the effect
+  of fragments made of words with known effects and report a mismatch
+  before running.
+
+### Hosts
+
+`gen do` must use the core word set every host has (the words the
+shared modules use). Words one host lacks go in a host block. Adjacent
+host blocks in the same position, with nothing between them, are one
+choice: the compiler keeps the block named for its host (`new` for
+this Forth, `cor24` for sw-cor24-forth), else a plain `gen do` block in
+the group. A group with neither is `PERR HOST`: "Order has no gen
+block for host cor24". Every block in a group has the same contract.
+
+### Trust
+
+Inline Forth is trusted code: it can do anything Forth can. A verb that
+contains any is marked `host` in the registry (a refinement, shown in
+the registry listing like `pure`), and is not assumed pure unless it
+says so.
+
+### Lowering
+
+```text
+SumSquares, row 4: forth [[ {i} DUP * ]] (+) ->
+  becomes:  DEPTH GEN( 1 SLOT DUP * 1 )GEN +   ( 4:47 forth [[ {i} DUP * ]] (+) -> )
+
+Square (x:Z) maps (y:Z) <- forth [[ DUP * ]]
+  becomes:  : Square ( x -- y )  DEPTH 1- GEN( DUP * 1 )GEN ;
+```
+
+`GEN(` records the depth it is given; `k )GEN` checks that the depth is
+the recorded one plus `k`.
 
 ## Examples Beyond Power
 

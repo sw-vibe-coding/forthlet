@@ -1,6 +1,6 @@
 number = 15
 slug = "inline-forth-design"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Design inline Forth for Tuplet (see the ..."
 role = "production"
 context_files = []

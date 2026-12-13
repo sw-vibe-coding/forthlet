@@ -104,7 +104,8 @@ Proposed spellings (ASCII form first; glyph aliases to be decided):
     end
 ```
 
-Semantics to settle in the design step:
+Settled in step 15: see "Inline Forth" in `docs/language-reference.md`
+and `examples/inline-forth.flt`. The questions it answers:
 
 - **Stack contract.** The checker verifies the declared effect at run
   time (depth before and after) and, where it can, statically. A
