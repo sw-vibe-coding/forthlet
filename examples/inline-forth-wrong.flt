@@ -1,0 +1,2 @@
+# Wrong on purpose: a whole body must leave ( x -- y ) one cell; DUP leaves two.
+     ▪ Twice ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵ forth ⟦ DUP ⟧

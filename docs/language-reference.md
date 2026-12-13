@@ -645,7 +645,7 @@ without leaving Tuplet.
 
 ## Inline Forth
 
-Status: design (step 15); implementation is step 16. The worked
+Status: implemented (step 16; designed in step 15). The worked
 examples are in `examples/inline-forth.flt`, `examples/sum-squares.flt`
 and `examples/collatz.flt`.
 

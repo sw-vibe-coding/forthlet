@@ -139,6 +139,13 @@ VARIABLE RCOL  VARIABLE RTOP  VARIABLE RBOT  VARIABLE RBAD
 \ VERB-BODY ( name -- ) compile or lower a verb whose signature is in INS
 \ and OUTS and whose rail is RCOL RTOP RBOT: src/compiler.fth sets it.
 DEFER VERB-BODY
+\ TAIL: for a verb whose body is inline Forth on its anchor row (forth ⟦ ⟧,
+\ prim/forth "…", gen … end, as in examples/inline-forth.flt), the index of
+\ its first token; 0 for a verb with a rail.
+VARIABLE TAIL  0 TAIL !
+: INLINE? ( -- f )
+  K-ID K? HERE-ROW? AND 0= IF 0 EXIT THEN
+  CUR S" forth" TEXT= CUR S" gen" TEXT= OR CUR S" prim" TEXT= OR ;
 \ VERB ( name -- ) after ▪ name ⎛: the signature, then the body.
 : VERB  ( name -- )
   ADV INS SLOTS 0= IF DROP DROP S" SIG" PERR EXIT THEN  #INS !
@@ -150,7 +157,10 @@ DEFER VERB-BODY
     ." REG " DUP TOK .NAME SPACE
     #INS @ N. INS #INS @ .SLOTS SPACE #OUTS @ N. OUTS #OUTS @ .SLOTS CR
   THEN
-  K-RAIL K? IF RAIL ELSE TRACE? 0= IF S" BODY" PERR THEN 0 THEN   ( name ok )
+  0 TAIL !
+  K-RAIL K? IF RAIL ELSE
+    INLINE? IF P @ TAIL !  0 RCOL !  PROW @ DUP RTOP ! RBOT !  -1 ELSE
+    TRACE? 0= IF S" BODY" PERR THEN 0 THEN THEN   ( name ok )
   TRACE? 0= AND IF VERB-BODY ELSE DROP THEN ;
 
 \ VAR ( name -- ) after ▪ name ː: the type.

@@ -44,6 +44,7 @@ fn main() {
             }
         }
         // The example sources, so the browser can compile them (FLT tuplet/power.flt).
+        println!("cargo:rerun-if-changed={}", root.join("examples").display());
         walk(&root.join("examples"), "tuplet", &mut files);
         files.retain(|(r, _)| !r.starts_with("tuplet/") || r.ends_with(".fth") || r.ends_with(".flt"));
         let src = root.join("src");

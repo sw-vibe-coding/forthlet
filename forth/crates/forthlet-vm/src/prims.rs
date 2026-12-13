@@ -100,6 +100,7 @@ prims! {
     LShift = "LSHIFT";
     RShift = "RSHIFT";
     EvalPush = "(EVALUATE)";
+    Abort = "(ABORT)";
 }
 
 impl Prim {
@@ -500,6 +501,10 @@ impl Vm {
                 let a = self.upop()?;
                 let name = String::from_utf8_lossy(&self.counted(a)?).into_owned();
                 return Err(Fault::Undefined(name).into());
+            }
+            Abort => {
+                let msg = self.string_arg()?;
+                return Err(Fault::Abort(msg).into());
             }
             Include => {
                 let a = self.word()?;

@@ -1,4 +1,21 @@
-14 385 
-111 8 0 
+14 
+385 
+111 
+8 
 error: precondition failed: n > 0
-0 
+144 
+3 2 
+42 
+4 9 
+: Collatz ( n -- steps )   ( 7:6 ▪ Collatz ⎛nːℤ⎠ ───‣ ⎛stepsːℤ⎠  ⟵ )
+  1 FRAME
+  0 SLOT 0 > 0= IF ." error: precondition failed: n > 0" CR PRECONDITION UNFRAME 0 EXIT THEN   ( 5:70 iff n > 0 )
+  0   ( 5:47 0 ⟶ )
+  BEGIN 0 SLOT 1 = 0= WHILE   ( 6:47 loop while n ≠ 1 )
+    DEPTH GEN( 0 SLOT 2 MOD IF 0 SLOT 3 * 1+
+      ELSE 0 SLOT 2/ THEN 1 )GEN IF S" Collatz 7:54 gen" GEN-ABORT THEN 0 SLOT!   ( 7:50 n ⟵ gen do )
+    1 +   ( 11:50 1 ❪+❫⟶ )
+  REPEAT
+  UNFRAME ;
+
+error: stack effect: Twice 2:34 forth left 2, expected 1

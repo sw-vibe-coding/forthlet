@@ -30,3 +30,5 @@ VARIABLE #FLT  0 #FLT !
     DUP FLT-BUF + #FLT @ 2 PICK - S" }FLT" S= IF #FLT ! EXIT THEN
     DROP 10 FLT-BUF #FLT @ + C! 1 #FLT +!
   AGAIN ;
+\ HOST-NAME ( -- addr u ) which gen host blocks apply here: gen new do ... end.
+: HOST-NAME S" new" ;

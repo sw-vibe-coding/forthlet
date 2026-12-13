@@ -1,0 +1,6 @@
+# A wrong stack effect: the term must leave one cell, this leaves two.
+                                            ╭
+                                            ┊ 0 ⟶
+     ▪ SumSquares ⎛nːℤ⎠ ───‣ ⎛sːℤ⎠  ⟵       ┊ loop i over 1‥n
+                                            ┊    forth ⟦ {i} DUP DUP * ⟧ ❪+❫⟶
+                                            ╰

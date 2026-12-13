@@ -403,6 +403,7 @@ fn prim_token_names_a_primitive() {
 #[test]
 fn undefined_raises_the_name_fault() {
     assert_eq!(out(": T WORD (UNDEFINED) ; T FROB 7 ."), "FROB ?\n");
+    assert_eq!(out(": T 1 2 WORD DUP 1 + SWAP C@ (ABORT) ; 5 T boom 6 .\n7 ."), "boom\n7 ");
 }
 
 #[test]

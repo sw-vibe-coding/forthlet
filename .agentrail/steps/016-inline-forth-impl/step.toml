@@ -1,6 +1,6 @@
 number = 16
 slug = "inline-forth-impl"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Implement inline Forth per the design: p..."
 role = "production"
 context_files = []

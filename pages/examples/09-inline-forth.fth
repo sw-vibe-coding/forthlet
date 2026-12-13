@@ -1,24 +1,25 @@
-\ The two hybrids above, lowered by hand the way steps 13-14 will lower
-\ them: Tuplet's rows become Forth around your Forth, and each {slot}
-\ becomes a fetch of that slot.
-\
-\ SumSquares: forth ⟦ {i} DUP * ⟧ sits in the loop; {i} is the loop index.
-: SUMSQUARES ( n -- s )
-  DUP 0< IF ." error: precondition failed: n is not negative" CR DROP 0 EXIT THEN
-  0 SWAP 1+ 1 ?DO
-    I DUP *              \ forth ⟦ {i} DUP * ⟧
-  + LOOP ;               \ ❪+❫⟶ adds it into s
-3 SUMSQUARES .  10 SUMSQUARES .  CR
-
-\ Collatz: the gen block's two lines are one step; {n} is the slot n.
-VARIABLE N
-: COLLATZ ( n -- steps )
-  N !  N @ 1 < IF ." error: precondition failed: n > 0" CR 0 EXIT THEN
-  0 BEGIN N @ 1 <> WHILE
-    N @ 2 MOD IF N @ 3 * 1+      \ "{n} 2 MOD IF {n} 3 * 1+"
-    ELSE N @ 2/ THEN             \ "ELSE {n} 2/ THEN"
-    N !                          \ n ⟵ gen do ... end
-    1+                           \ 1 ❪+❫⟶ counts the step
-  REPEAT ;
-27 COLLATZ .  6 COLLATZ .  1 COLLATZ .  CR
-0 COLLATZ .
+\ The two hybrids above, compiled from their 2D sources in this page.
+\ Tuplet owns the rows; the Forth between ⟦ ⟧ or in a gen block is
+\ copied in, each {slot} filled with that slot, and checked: a term must
+\ leave one cell, a block on the right of ⟵ one per target.
+INCLUDE tuplet.fth
+FLT tuplet/sum-squares.flt TUPLET
+FLT tuplet/collatz.flt TUPLET
+S" SumSquares(3)" TUPLET
+S" SumSquares(10)" TUPLET
+S" Collatz(27)" TUPLET
+S" Collatz(6)" TUPLET
+S" Collatz(0)" TUPLET
+\ More forms (examples/inline-forth.flt): a whole body in Forth, with
+\ the stack ( ins -- outs ); prim/forth "*" is the one-word case; a gen
+\ block alone on a row writes slots with {x!}; host blocks pick one.
+FLT tuplet/inline-forth.flt TUPLET
+S" Square(12)" TUPLET
+S" DivMod(17, 5)" TUPLET
+S" Mul(6, 7)" TUPLET
+S" Order(9, 4)" TUPLET
+\ The Forth that Collatz becomes: the gen block in its loop.
+FLT tuplet/collatz.flt LOWER-FLT
+\ A fragment that leaves the wrong stack stops, naming the verb and the place:
+FLT tuplet/inline-forth-wrong.flt TUPLET
+S" Twice(5)" TUPLET

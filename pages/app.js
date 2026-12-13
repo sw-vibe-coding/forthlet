@@ -180,8 +180,6 @@ for (const el of [editor, input]) el.addEventListener("focus", () => (lastField 
 // What each example in the picker does today. Anything not listed compiles.
 // Update it as steps land (docs/forth-first-plan.md has the order).
 const WAITING = {
-  "sum-squares.flt": "inline Forth (forth ⟦ ⟧): steps 15–16",
-  "collatz.flt": "inline Forth (gen): steps 15–16",
   "flow-notation.flt": "tuple flow rows: steps 23–24, 39",
   "tuple-operators.flt": "tuple operators: steps 23–24",
   "plot-splicing.flt": "tuple splicing: steps 23–24",
@@ -199,6 +197,7 @@ const DECLARES = new Set(["typed-var.flt", "tuple-var.flt"]);
 function label(name) {
   if (WAITING[name]) return `${name}  (design sketch: ${WAITING[name]})`;
   if (DECLARES.has(name)) return `${name}  (declarations: no verbs)`;
+  if (name === "inline-forth-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: call Twice(5))`;
   return `${name}  ✓ compiles`;
 }
 let loaded = ""; // the picker's file in the editor, until it is edited

@@ -1,0 +1,94 @@
+== 1. Source
+# Inline Forth: the design of step 15 (docs/language-reference.md,
+# "Inline Forth"). Forth words are upper case; {x} pushes slot x and
+# {x!} stores into it.
+
+# 1. Whole body, anchor row: the stack holds the inputs on entry
+#    ( x -- ) and must hold the outputs at the end ( -- y ).
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵ forth ⟦ DUP * ⟧
+
+# 2. The primitive bridge is the one-word case (prim/forth "*" says the
+#    same). Two outputs leave in signature order: q below, r on top.
+     ▪ Times ⎛aːℤ  bːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ forth ⟦ * ⟧
+     ▪ DivMod ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵ forth ⟦ /MOD SWAP ⟧
+     ▪ Mul ⎛aːℤ  bːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ prim/forth "*"
+
+# 3. A term in an expression: effect ( -- x ). The flow's accumulator is
+#    below it and out of reach; the loop slot comes in as {i}.
+                                            ╭
+                                            ┊ 0 ⟶
+     ▪ SumSquares ⎛nːℤ⎠ ───‣ ⎛sːℤ⎠  ⟵       ┊ loop i over 1‥n    iff n is not negative
+                                            ┊    forth ⟦ {i} DUP * ⟧ ❪+❫⟶
+                                            ╰
+# 4. A block on the right of ⟵: effect ( -- n ), one cell per target.
+                                            ╭
+                                            ┊ 0 ⟶                    iff n > 0
+                                            ┊ loop while n ≠ 1
+     ▪ Collatz ⎛nːℤ⎠ ───‣ ⎛stepsːℤ⎠  ⟵      ┊    n ⟵ gen do
+                                            ┊           "{n} 2 MOD IF {n} 3 * 1+"
+                                            ┊           "ELSE {n} 2/ THEN"
+                                            ┊         end
+                                            ┊    1 ❪+❫⟶
+                                            ╰
+# 5. A block alone on a row is a statement: effect ( -- ). It writes
+#    locals with {name!}. Adjacent host blocks are one choice: the
+#    compiler keeps the one for its host, else the plain gen do.
+                                            ╭
+                                            ┊ gen new do
+                                            ┊    "{a} {b} 2DUP MIN {lo!} MAX {hi!}"
+     ▪ Order ⎛aːℤ  bːℤ⎠ ───‣ ⎛loːℤ  hiːℤ⎠ ⟵ ┊ end
+                                            ┊ gen do
+                                            ┊    "{a} {b} > IF {b} {a} ELSE {a} {b} THEN {hi!} {lo!}"
+                                            ┊ end
+                                            ┊ lo , hi ⟶
+                                            ╰
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: Square ( x -- y )   ( 7:6 ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵ )
+  DEPTH 1 - GEN(  DUP *  1 )GEN IF S" Square 7:35 forth" GEN-ABORT THEN ;   ( 7:35 forth ⟦ DUP * ⟧ )
+
+: Times ( a b -- p )   ( 11:6 ▪ Times ⎛aːℤ  bːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ )
+  DEPTH 2 - GEN(  *  1 )GEN IF S" Times 11:39 forth" GEN-ABORT THEN ;   ( 11:39 forth ⟦ * ⟧ )
+
+: DivMod ( a b -- q r )   ( 12:6 ▪ DivMod ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵ )
+  DEPTH 2 - GEN(  /MOD SWAP  2 )GEN IF S" DivMod 12:45 forth" GEN-ABORT THEN ;   ( 12:45 forth ⟦ /MOD SWAP ⟧ )
+
+: Mul ( a b -- p )   ( 13:6 ▪ Mul ⎛aːℤ  bːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ )
+  DEPTH 2 - GEN( * 1 )GEN IF S" Mul 13:37 prim/forth" GEN-ABORT THEN ;   ( 13:37 prim/forth "*" )
+
+: SumSquares ( n -- s )   ( 19:6 ▪ SumSquares ⎛nːℤ⎠ ───‣ ⎛sːℤ⎠  ⟵ )
+  0 2 FRAME
+  0 SLOT 0< 0= 0= IF ." error: precondition failed: n >= 0" CR PRECONDITION UNFRAME 0 EXIT THEN   ( 19:66 iff n is not negative )
+  0   ( 18:47 0 ⟶ )
+  1 0 SLOT 1+ SWAP ?DO I 1 SLOT!   ( 19:47 loop i over 1‥n )
+    DEPTH GEN(  1 SLOT DUP *  1 )GEN IF S" SumSquares 20:50 forth" GEN-ABORT THEN +   ( 20:50 forth ⟦ {i} DUP * ⟧ ❪+❫⟶ )
+  LOOP
+  UNFRAME ;
+
+: Collatz ( n -- steps )   ( 26:6 ▪ Collatz ⎛nːℤ⎠ ───‣ ⎛stepsːℤ⎠  ⟵ )
+  1 FRAME
+  0 SLOT 0 > 0= IF ." error: precondition failed: n > 0" CR PRECONDITION UNFRAME 0 EXIT THEN   ( 24:70 iff n > 0 )
+  0   ( 24:47 0 ⟶ )
+  BEGIN 0 SLOT 1 = 0= WHILE   ( 25:47 loop while n ≠ 1 )
+    DEPTH GEN( 0 SLOT 2 MOD IF 0 SLOT 3 * 1+
+      ELSE 0 SLOT 2/ THEN 1 )GEN IF S" Collatz 26:54 gen" GEN-ABORT THEN 0 SLOT!   ( 26:50 n ⟵ gen do )
+    1 +   ( 30:50 1 ❪+❫⟶ )
+  REPEAT
+  UNFRAME ;
+
+: Order ( a b -- lo hi )   ( 38:6 ▪ Order ⎛aːℤ  bːℤ⎠ ───‣ ⎛loːℤ  hiːℤ⎠ ⟵ )
+  0 0 4 FRAME
+  DEPTH GEN( 0 SLOT 1 SLOT 2DUP MIN 2 SLOT! MAX 3 SLOT! 0 )GEN IF S" Order 36:47 gen" GEN-ABORT THEN   ( 36:47 gen new do )
+  2 SLOT 3 SLOT   ( 42:47 lo , hi ⟶ )
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+: Square DEPTH LIT 1 - GEN( DUP * LIT 1 )GEN 0BRANCH 33 S" Square 7:35 forth" GEN-ABORT ;
+: Times DEPTH LIT 2 - GEN( * LIT 1 )GEN 0BRANCH 33 S" Times 11:39 forth" GEN-ABORT ;
+: DivMod DEPTH LIT 2 - GEN( /MOD SWAP LIT 2 )GEN 0BRANCH 34 S" DivMod 12:45 forth" GEN-ABORT ;
+: Mul DEPTH LIT 2 - GEN( * LIT 1 )GEN 0BRANCH 36 S" Mul 13:37 prim/forth" GEN-ABORT ;
+: SumSquares LIT 0 LIT 2 FRAME LIT 0 SLOT 0< 0= 0= 0BRANCH 74 S" error: precondition failed: n >= 0" TYPE CR PRECONDITION UNFRAME LIT 0 EXIT LIT 0 LIT 1 LIT 0 SLOT 1+ SWAP (?DO) 114 I LIT 1 SLOT! DEPTH GEN( LIT 1 SLOT DUP * LIT 1 )GEN 0BRANCH 38 S" SumSquares 20:50 forth" GEN-ABORT + (LOOP) -106 UNFRAME ;
+: Collatz LIT 1 FRAME LIT 0 SLOT LIT 0 > 0= 0BRANCH 73 S" error: precondition failed: n > 0" TYPE CR PRECONDITION UNFRAME LIT 0 EXIT LIT 0 LIT 0 SLOT LIT 1 = 0= 0BRANCH 177 DEPTH GEN( LIT 0 SLOT LIT 2 MOD 0BRANCH 40 LIT 0 SLOT LIT 3 * 1+ BRANCH 20 LIT 0 SLOT 2/ LIT 1 )GEN 0BRANCH 33 S" Collatz 26:54 gen" GEN-ABORT LIT 0 SLOT! LIT 1 + BRANCH -205 UNFRAME ;
+: Order LIT 0 LIT 0 LIT 4 FRAME DEPTH GEN( LIT 0 SLOT LIT 1 SLOT 2DUP MIN LIT 2 SLOT! MAX LIT 3 SLOT! LIT 0 )GEN 0BRANCH 31 S" Order 36:47 gen" GEN-ABORT LIT 2 SLOT LIT 3 SLOT UNFRAME ;

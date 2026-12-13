@@ -167,6 +167,9 @@ Early, and mid-rebuild:
   Ctrl-Enter, call it at the prompt (`Power(2, 10)`); errors point at the
   cell. The gallery (factorial, triangle, clamp, abs, gcd, near) compiles
   from 2D too: loop counters, loop while, choices, assignment, locals.
+  Inline Forth compiles too: `forth ⟦ … ⟧` terms, `gen do … end`
+  blocks with `{slot}` substitution, whole bodies, host blocks, and a
+  run-time stack-effect check that names the verb (sum-squares, collatz).
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

@@ -88,6 +88,8 @@ pub enum Fault {
     MissingName,
     /// `[']` named a word that does not exist.
     Undefined(String),
+    /// `(ABORT)` ( c-addr u -- ): stop with this message.
+    Abort(String),
     /// `INCLUDE` could not find the file.
     NoFile(String),
 }
@@ -106,6 +108,7 @@ impl fmt::Display for Fault {
             }
             Fault::MissingName => write!(f, "missing name"),
             Fault::Undefined(w) => write!(f, "{w} ?"),
+            Fault::Abort(m) => write!(f, "{m}"),
             Fault::NoFile(n) => write!(f, "INCLUDE: cannot open {n}"),
         }
     }

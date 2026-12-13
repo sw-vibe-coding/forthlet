@@ -519,3 +519,39 @@ rows take signed arguments (`Abs(-9)`). The live demo's gallery page now
 compiles its examples in the browser; its results are the ones the
 hand-lowered Forth gave. The editor's picker labels each example: the
 ones that compile, and the design sketches with the step they wait for.
+
+## 23. Inline Forth (step 16)
+
+Inline Forth, as `docs/language-reference.md` ("Inline Forth") designs
+it, compiles in the CLI and the browser.
+
+- **Lexer** (`forthlet.fth`, both hosts): text between U+27E6 and U+27E7,
+  or between `[[` and `]]`, is one raw token (`FTH` in the trace), and so
+  is a quoted line (`STR`; `""` is one quote). `/` is punctuation, for
+  `prim/forth`.
+- **Parser:** an anchor row that ends in `forth`, `prim` or `gen`
+  instead of a rail has an inline body (`TAIL`).
+- **Compiler:** a fragment is copied in as written, with `{x}` as
+  `k SLOT`, `{x!}` as `k SLOT!` and `{{` as `{`, and wrapped as
+  `DEPTH GEN( ... k )GEN IF S" Verb row:col forth" GEN-ABORT THEN`.
+  `k` comes from the position (a term 1, the right of `a , b <-` one per
+  target, a block alone 0, a whole body the outputs, with the inputs
+  already on the stack). A gen block spans rows; the rows it covers are
+  skipped as statements. Adjacent gen blocks are one choice:
+  `HOST-NAME` (`new` here, in `host/new.fth`) picks its block, or else
+  the plain `gen do`. `{x!}` makes `x` a local if it is not a slot.
+- **Run time:** `GEN-ABORT` uses a new primitive, `(ABORT) ( addr u -- )`
+  (also in `lib/kernel.fth`, so `kernel.img` was rebuilt): it prints the
+  message, resets both stacks and the frames, and drops the rest of the
+  line, as an undefined word does. The message names the verb, the place
+  and the counts: `error: stack effect: SumSquares 5:50 forth left 2,
+  expected 1`.
+- **Rows:** `a , b ->` now outputs several values.
+
+`examples/sum-squares.flt` and `examples/collatz.flt` compile, and the
+demo's hybrid page compiles them, and `examples/inline-forth.flt`
+(whole bodies, `prim/forth "*"`, host blocks), in the browser. The
+registry's `*` primitive keeps its Forth-defined entry, since the
+registry loads before the compiler; `Mul` in `inline-forth.flt` is the
+same bridge written in Tuplet. Not done: marking inline verbs `host` in
+the registry, and static effect checks (step 41).

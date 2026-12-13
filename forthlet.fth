@@ -16,6 +16,9 @@
 \ whose low 7 bits are a newline (the rail glyph's last byte is 0x8A).
 : K-OPEN 9 ;  : K-CLOSE 10 ;  : K-MAP 11 ;  : K-COLON 12 ;  : K-RTOP 13 ;  : K-RAIL 14 ;  : K-RBOT 15 ;
 : K-OPL 16 ;  : K-OPR 17 ;  : K-OP 18 ;
+\ Raw text: inline Forth between U+27E6 and U+27E7 (or [[ and ]]), and a
+\ quoted line ("" is one quote). The token covers the brackets or quotes.
+: K-FORTH 19 ;  : K-STR 20 ;
 \ Token records: kind, start, len, row, col (row and col from 1; col in
 \ characters, not bytes, so 2D layout lines up).
 : TREC 5 CELLS ;
@@ -55,6 +58,21 @@ VARIABLE LSTART
 \ LMAP ( a -- a' ) the mapping arrow: a run of shaft glyphs (any length, even none), then the head.
 : LMAP DUP BEGIN DUP 38016 GLYPH= WHILE 3 + REPEAT
   DUP 32931 GLYPH= IF 3 + OVER - >R K-MAP OVER R@ TOK+ R> + ELSE DROP K-ERR 1 ONE THEN ;
+\ CLOSER ( a -- n ) bytes of the inline-Forth closer at a (0: none).
+: CLOSER DUP 40871 GLYPH= IF DROP 3 EXIT THEN
+  DUP C@ 93 = IF 1 + C@ 93 = IF 2 ELSE 0 THEN EXIT THEN DROP 0 ;
+\ LFORTH ( a n -- a' ) inline Forth whose opener is n bytes, to its closer
+\ on the same row.
+: LFORTH OVER + BEGIN DUP AT-END? IF 0 ELSE DUP C@ 10 = IF 0 ELSE DUP CLOSER 0= THEN THEN WHILE 1 + REPEAT
+  DUP AT-END? IF DROP 0 ELSE CLOSER THEN DUP 0= IF DROP K-ERR 1 ONE EXIT THEN
+  >R DUP BEGIN DUP CLOSER 0= WHILE 1 + REPEAT R> + OVER - >R K-FORTH OVER R@ TOK+ R> + ;
+\ LSTR ( a -- a' ) a quoted line, to its closing quote on the same row.
+: QQ? ( p -- f ) DUP C@ 34 = SWAP 1 + C@ 34 = AND ;
+: LSTR DUP 1 +
+  BEGIN DUP AT-END? IF 0 ELSE DUP C@ 10 = IF 0 ELSE DUP C@ 34 = IF DUP QQ? ELSE -1 THEN THEN THEN
+  WHILE DUP C@ 34 = IF 2 + ELSE 1 + THEN REPEAT
+  DUP AT-END? IF 0 ELSE DUP C@ 34 = THEN 0= IF DROP K-ERR 1 ONE EXIT THEN
+  1 + OVER - >R K-STR OVER R@ TOK+ R> + ;
 \ LGLYPH ( a -- a' ) a three-byte glyph (lead byte 226), by its code.
 \ Operators (K-OP): U+2212 minus, U+2264 / U+2265 / U+2260 comparisons,
 \ U+2025 range dots, U+22A4 / U+22A5 true / false.
@@ -66,6 +84,7 @@ VARIABLE LSTART
   DUP 38320 = IF DROP K-RBOT 3 ONE EXIT THEN    DUP 40362 = IF DROP K-OPL 3 ONE EXIT THEN
   DUP 40363 = IF DROP K-OPR 3 ONE EXIT THEN     DUP 40885 = IF DROP K-LA 3 ONE EXIT THEN
   DUP 40886 = IF DROP K-RA 3 ONE EXIT THEN
+  DUP 40870 = IF DROP 3 LFORTH EXIT THEN
   DUP 34962 = OVER 35236 = OR OVER 35237 = OR OVER 35232 = OR IF DROP K-OP 3 ONE EXIT THEN
   DUP 32933 = OVER 35492 = OR OVER 35493 = OR IF DROP K-OP 3 ONE EXIT THEN
   DROP K-ERR 1 ONE ;
@@ -75,6 +94,9 @@ VARIABLE LSTART
   DUP ALP IF DROP LID EXIT THEN
   DUP DIG IF DROP LNUM EXIT THEN
   DUP 42 = IF DROP K-MINT 1 ONE EXIT THEN
+  DUP 34 = IF DROP LSTR EXIT THEN
+  DUP 91 = IF DROP DUP 1 + C@ 91 = IF 2 LFORTH ELSE K-ERR 1 ONE THEN EXIT THEN
+  DUP 47 = IF DROP K-PUNCT 1 ONE EXIT THEN
   DUP 40 = OVER 41 = OR OVER 44 = OR OVER 62 = OR OVER 61 = OR OVER 124 = OR IF DROP K-PUNCT 1 ONE EXIT THEN
   DUP 58 = IF DROP DUP MINT? IF K-MINT 5 ONE ELSE K-PUNCT 1 ONE THEN EXIT THEN
   DUP 35 = IF DROP LCOMMENT EXIT THEN
@@ -114,6 +136,8 @@ VARIABLE NDIG
   DUP K-OPL = IF DROP DROP 79 EMIT 80 EMIT 40 EMIT CR EXIT THEN
   DUP K-OPR = IF DROP DROP 79 EMIT 80 EMIT 41 EMIT CR EXIT THEN
   DUP K-OP = IF DROP 79 EMIT 80 EMIT SPACE .TEXT CR EXIT THEN
+  DUP K-FORTH = IF DROP 70 EMIT 84 EMIT 72 EMIT SPACE .TEXT CR EXIT THEN
+  DUP K-STR = IF DROP 83 EMIT 84 EMIT 82 EMIT SPACE .TEXT CR EXIT THEN
   DROP 69 EMIT SPACE T.START C@ . CR ;
 : .TOKENS ( -- ) #TOK @ DUP IF 0 DO I TOK .TOK LOOP ELSE DROP THEN ;
 \ .TOKPOS ( -- ) each token as row:col, then its trace.

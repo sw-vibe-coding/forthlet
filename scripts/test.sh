@@ -43,6 +43,10 @@ check_fixture "forthlet lex power" \
   "${ROOT_DIR}/fixtures/lex-power.fth" \
   "S I Power ( I n : I Z , I e : I Z ) RA ( I p : I Z ) LA N 1 RA I iff I e > N 0 I loop I e I times I n ( S ) RA I end"
 
+check_fixture "forthlet lex inline forth" \
+  "${ROOT_DIR}/fixtures/lex-inline-forth.fth" \
+  "I x LA I forth FTH ⟦ {i} DUP * ⟧ FTH [[ 2 ]] STR \"a \"\"b\"\"\" I end"
+
 check_fixture "forthlet lex bad" \
   "${ROOT_DIR}/fixtures/lex-bad.fth" \
   "E 64"
@@ -514,6 +518,27 @@ check_gallery_call abs "Abs(-9)" "9"
 check_gallery_call gcd "Gcd(48, 36)" "12"
 check_gallery_call near "Near(100, 102, 5)" "-1"
 check_gallery_call near "Near(100, 120, 5)" "0"
+
+for f in inline-forth sum-squares collatz; do
+  if new_only "forthlet stages $f"; then
+    if [ "$f" = inline-forth ]; then
+      if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/$f.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-inline-forth.out"; then
+        echo "FAIL: forthlet stages inline-forth (fixtures/stages-inline-forth.out)"; exit 1
+      fi
+    elif (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/$f.flt </dev/null 2>&1) | grep -q PERR; then
+      echo "FAIL: forthlet stages $f reports PERR"; exit 1
+    fi
+    echo "PASS: forthlet stages $f"
+  fi
+done
+new_only "forthlet inline forth calls" && check_fixture "forthlet inline forth calls" \
+  "${ROOT_DIR}/fixtures/inline-forth-calls.fth" \
+  "49 42 42 3 2 14 8 111 4 9 2 8 25 2 3"
+new_only "forthlet inline forth wrong effect" && check_fixture "forthlet inline forth wrong effect" \
+  "${ROOT_DIR}/fixtures/inline-forth-wrong.fth" \
+  "error: stack effect: SumSquares 5:50 forth left 2, expected 1 42 6"
+check_gallery_call sum-squares "SumSquares(10)" "385"
+check_gallery_call collatz "Collatz(27)" "111"
 
 new_only "forthlet editor compile path" && check_command "forthlet editor compile path" \
   "1024 PERR RAIL 4:41 PERR RAIL 1:41" \

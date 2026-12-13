@@ -11,6 +11,8 @@
 \   guard   … iff x is positive   a precondition, checked on entry; also
 \                                 is negative, is not negative, is zero,
 \                                 x > y
+\ Inline Forth (forth ⟦ ⟧, prim/forth "…", gen … end) is copied in with its
+\ {slots} filled and its stack effect checked (docs/new-forth-design.md 23).
 \ A value is a number or one of the verb's inputs. Inputs live in a
 \ frame (FRAME, SLOT, UNFRAME), so verbs may call verbs. Each generated
 \ line ends with a ( row:col … ) comment naming the source it came from.
@@ -47,6 +49,7 @@ VARIABLE FAILED  0 FAILED !
 \ +NOTE ( first end -- ) "   ( row:col text )": the source of tokens
 \ first..end-1 as written (one row).
 : +NOTE
+  1- BEGIN 2DUP < IF DUP TOK T.ROW 2 PICK TOK T.ROW = 0= ELSE 0 THEN WHILE 1- REPEAT 1+
   S"    ( " +GEN  OVER TOK DUP T.ROW +GEN-N 58 +GEN-C T.COL +GEN-N +GEN-BL
   1- TOK DUP T.START SWAP T.LEN +  SWAP TOK T.START
   ?DO I C@ DUP 41 = IF DROP 93 THEN +GEN-C LOOP  S"  )" +GEN ;
@@ -73,27 +76,92 @@ VARIABLE VNAME
 
 \ ---- Slots: the inputs, then locals --------------------------------------------
 \ A local is a name the rail assigns: a loop counter (loop i over …), the
-\ target of ⟶ name, or of name , … ⟵ …; it lives in the frame after the inputs.
-CREATE LOCALS 16 CELLS ALLOT  VARIABLE #LOCALS
-\ SLOT# ( rec -- i -1 | 0 ) is this name an input or a local? i: its slot.
-: SLOT#
+\ target of ⟶ name, of name , … ⟵ …, or of {name!} in inline Forth; it
+\ lives in the frame after the inputs. Locals are kept as (addr, len).
+CREATE LOCALS 32 CELLS ALLOT  VARIABLE #LOCALS
+: LOCAL@ ( i -- addr u )  2* CELLS LOCALS + DUP @ SWAP CELL+ @ ;
+\ NAME-SLOT ( addr u -- i -1 | 0 ) is this name an input or a local?
+: NAME-SLOT
   #INS @ 0 ?DO
-    I CELLS INS + @ TOK TEXT  2 PICK TEXT S= IF DROP I -1 UNLOOP EXIT THEN
+    I CELLS INS + @ TOK TEXT 2OVER S= IF 2DROP I -1 UNLOOP EXIT THEN
   LOOP
   #LOCALS @ 0 ?DO
-    I CELLS LOCALS + @ TOK TEXT  2 PICK TEXT S= IF DROP I #INS @ + -1 UNLOOP EXIT THEN
-  LOOP DROP 0 ;
-\ LOCAL+ ( i -- ) token i, if it is a name that is not a slot yet, is a local.
+    I LOCAL@ 2OVER S= IF 2DROP I #INS @ + -1 UNLOOP EXIT THEN
+  LOOP 2DROP 0 ;
+\ SLOT# ( rec -- i -1 | 0 ) the same for a name token.
+: SLOT#  TEXT NAME-SLOT ;
+\ NAME+ ( addr u -- ) a local, unless the name is a slot already.
+: NAME+
+  2DUP NAME-SLOT IF DROP 2DROP EXIT THEN
+  #LOCALS @ 16 < IF #LOCALS @ 2* CELLS LOCALS + TUCK CELL+ ! !  1 #LOCALS +!
+  ELSE 2DROP THEN ;
+\ LOCAL+ ( i -- ) token i, if it is a name, as a local.
 : LOCAL+
   DUP TKIND K-ID = 0= IF DROP EXIT THEN
   DUP S" iff" TOK= OVER S" otherwise" TOK= OR IF DROP EXIT THEN
-  DUP TOK SLOT# IF 2DROP EXIT THEN
-  #LOCALS @ 16 < IF #LOCALS @ CELLS LOCALS + !  1 #LOCALS +! ELSE DROP THEN ;
+  TOK TEXT NAME+ ;
+
+\ ---- Inline Forth text: {x} {x!} {{ and "" ----------------------------------------
+: /STRING ( addr u n -- addr+n u-n )  TUCK - >R + R> ;
+\ RAW ( i -- addr u ) the text inside a K-FORTH token's brackets or a
+\ K-STR token's quotes.
+: RAW
+  TOK DUP T.START SWAP T.LEN  OVER C@ DUP 226 = IF DROP 3 ELSE 34 = IF 1 ELSE 2 THEN THEN
+  TUCK 2* - >R + R> ;
+VARIABLE RI        \ the token being copied (for error positions)
+VARIABLE COLLECT   \ -1: only collect the {x!} locals; 0: copy the text
+: SLOT-ERR ( -- )  RI @ TOK >R S" SLOT" R@ T.ROW R> T.COL PERR-AT  -1 BAD ! ;
+\ CLOSE-AT ( addr u -- j | -1 ) the offset of the first }.
+: CLOSE-AT  0 ?DO DUP I + C@ 125 = IF DROP I UNLOOP EXIT THEN LOOP DROP -1 ;
+\ BRACE ( addr u -- addr' u' ) at {: {{ is {, {x} pushes slot x (k SLOT),
+\ {x!} pops into it (k SLOT!).
+: BRACE
+  DUP 1 > IF OVER 1+ C@ 123 = IF COLLECT @ 0= IF 123 +GEN-C THEN 2 /STRING EXIT THEN THEN
+  2DUP CLOSE-AT DUP 0< IF DROP COLLECT @ 0= IF SLOT-ERR THEN 2DROP 0 0 EXIT THEN
+  >R OVER 1+ R@ 1-                               ( addr u na nu )
+  DUP IF 2DUP + 1- C@ 33 = ELSE 0 THEN DUP >R IF 1- THEN
+  COLLECT @ IF R> IF NAME+ ELSE 2DROP THEN
+  ELSE NAME-SLOT IF +GEN-N R> IF S"  SLOT!" ELSE S"  SLOT" THEN +GEN
+       ELSE R> DROP SLOT-ERR THEN THEN
+  R> 1+ /STRING ;
+\ +RAW ( i -- ) copy token i's text into the Forth, filling in the slots;
+\ in a quoted line "" is one ".
+: +RAW
+  DUP RI !  DUP TKIND K-STR = >R  RAW
+  BEGIN DUP 0 > WHILE
+    OVER C@ 123 = IF BRACE ELSE
+    R@ IF OVER C@ 34 = ELSE 0 THEN IF COLLECT @ 0= IF 34 +GEN-C THEN 2 /STRING ELSE
+    COLLECT @ 0= IF OVER C@ +GEN-C THEN 1 /STRING THEN THEN
+  REPEAT 2DROP R> DROP ;
+: SCAN-RAW ( i -- )  -1 COLLECT !  +RAW  0 COLLECT ! ;
+: RAW? ( i -- f )  TKIND DUP K-FORTH = SWAP K-STR = OR ;
+\ SCAN-RAWS ( first end -- ) the {x!} locals of the inline Forth in a span.
+: SCAN-RAWS  SWAP ?DO I RAW? IF I SCAN-RAW THEN LOOP ;
+
+\ ---- Inline Forth at run time --------------------------------------------------
+\ DEPTH GEN( … k )GEN: the fragment must leave k cells. If not, GEN-ABORT
+\ names the verb and the place, and stops (the stacks are reset).
+CREATE GENS 16 CELLS ALLOT  VARIABLE #GENS  0 #GENS !
+VARIABLE GEN-LEFT  VARIABLE GEN-WANT
+: GEN( ( d -- )  #GENS @ CELLS GENS + !  1 #GENS +! ;
+: )GEN ( k -- f )
+  DUP GEN-WANT !  -1 #GENS +!  #GENS @ CELLS GENS + @
+  DEPTH 2 - SWAP - GEN-LEFT !  DROP  GEN-LEFT @ GEN-WANT @ = 0= ;
+CREATE ABUF 160 ALLOT  VARIABLE #ABUF
+: A+ ( addr u -- )  160 #ABUF @ - MIN >R ABUF #ABUF @ + R@ CMOVE R> #ABUF +! ;
+: (A#) ( u -- )  10 /MOD ?DUP IF RECURSE THEN 48 + ABUF #ABUF @ + C! 1 #ABUF +! ;
+: A# ( n -- )  DUP 0< IF S" -" A+ NEGATE THEN (A#) ;
+: GEN-ABORT ( addr u -- )
+  0 #ABUF !  S" error: stack effect: " A+  A+  S"  left " A+  GEN-LEFT @ A#
+  S" , expected " A+  GEN-WANT @ A#
+  0 #GENS !  0 PMODE !  FSTACK FTOP !  0 FP !
+  ABUF #ABUF @ (ABORT) ;
 \ FIND-KIND ( first end kind -- at ) the first token of that kind (or end).
 VARIABLE FK
 : FIND-KIND  FK !  SWAP OVER SWAP ?DO I TKIND FK @ = IF DROP I UNLOOP EXIT THEN LOOP ;
 \ SCAN-ROW ( first end -- ) the locals a row assigns.
 : SCAN-ROW
+  2DUP SCAN-RAWS
   OVER S" loop" TOK= IF OVER 2 + S" over" TOK= IF OVER 1+ LOCAL+ THEN THEN
   2DUP K-LA FIND-KIND                          ( first end la )
   DUP 2 PICK < IF 2 PICK ?DO I LOCAL+ LOOP ELSE DROP THEN
@@ -111,9 +179,68 @@ VARIABLE FK
 VARIABLE X  VARIABLE XE
 : XK ( -- k )  X @ XE @ < IF X @ TKIND ELSE 0 THEN ;
 : X= ( addr u -- f )  X @ XE @ < IF X @ -ROT TOK= ELSE 2DROP 0 THEN ;
-: XNEXT  1 X +! ;
 : XERR ( -- )  X @ XE @ < IF X @ ELSE XE @ 1- THEN BODY-ERR  XE @ X ! ;
 : XEND ( -- )  X @ XE @ < IF XERR THEN ;     \ the span must be used up
+\ ---- Inline Forth: forth ⟦ ⟧, prim/forth "…", gen … end ------------------------
+CREATE LOOPS 16 CELLS ALLOT  CREATE LKIND 16 CELLS ALLOT  VARIABLE #LOOPS
+: INDENT ( -- )  #LOOPS @ 2* 2 + +SP ;
+VARIABLE FRAG-AT                       \ where the fragment starts (a token)
+\ +OPEN ( n -- ) mark the depth (less n inputs already on the stack).
+: +OPEN  S" DEPTH " +GEN ?DUP IF +GEN-N S"  - " +GEN THEN S" GEN( " +GEN ;
+\ +CLOSE ( k addr u -- ) check that the fragment left k cells.
+: +CLOSE
+  ROT +GEN-BL +GEN-N S"  )GEN IF S" +GEN +GEN-Q +GEN-BL
+  VNAME @ TOK +NAME +GEN-BL FRAG-AT @ TOK DUP T.ROW +GEN-N 58 +GEN-C T.COL +GEN-N
+  +GEN-BL +GEN +GEN-Q S"  GEN-ABORT THEN" +GEN ;
+: ON-RAIL? ( i -- f )  TOK T.COL RCOL @ > ;
+\ NEXT-ON ( i -- j ) the next token right of the rail (a block's rows
+\ share their row with tokens left of it, such as an anchor).
+: NEXT-ON  BEGIN 1+ DUP #TOK @ < IF DUP ON-RAIL? 0= ELSE 0 THEN WHILE REPEAT ;
+: XNEXT  X @ NEXT-ON XE @ MIN X ! ;
+\ LAST-END ( i -- e ) the last end of the gen group that starts at token i.
+: LAST-END
+  BEGIN
+    BEGIN DUP #TOK @ < IF DUP S" end" TOK= 0= ELSE 0 THEN WHILE 1+ REPEAT
+    DUP #TOK @ < IF DUP NEXT-ON DUP #TOK @ < IF S" gen" TOK= ELSE DROP 0 THEN ELSE 0 THEN
+  WHILE NEXT-ON REPEAT ;
+VARIABLE G-HOST  VARIABLE G-PLAIN  VARIABLE LINE1
+: HOST-ERR ( -- )  FRAG-AT @ TOK >R S" HOST" R@ T.ROW R> T.COL PERR-AT  -1 BAD ! ;
+\ +GENLINES ( s -- ) the chosen block's quoted lines, from token s.
+: +GENLINES
+  -1 LINE1 !
+  BEGIN DUP #TOK @ < IF DUP TKIND K-STR = ELSE 0 THEN WHILE
+    LINE1 @ 0= IF +NL INDENT S"   " +GEN THEN  0 LINE1 !
+    DUP +RAW NEXT-ON
+  REPEAT DROP ;
+\ +GENGROUP ( k n -- ) gen [host] do "…" … end, maybe more: adjacent blocks
+\ are one choice, the block for this host (HOST-NAME) or else the plain one.
+: +GENGROUP
+  X @ FRAG-AT !  0 G-HOST !  0 G-PLAIN !
+  BEGIN S" gen" X= WHILE
+    XNEXT
+    S" do" X= IF XNEXT G-PLAIN @ 0= IF X @ G-PLAIN ! THEN ELSE
+      XK K-ID = 0= IF XERR 2DROP EXIT THEN
+      X @ TOK TEXT HOST-NAME S= XNEXT
+      S" do" X= 0= IF DROP XERR 2DROP EXIT THEN XNEXT
+      IF G-HOST @ 0= IF X @ G-HOST ! THEN THEN
+    THEN
+    BEGIN XK K-STR = WHILE XNEXT REPEAT
+    S" end" X= 0= IF XERR 2DROP EXIT THEN XNEXT
+  REPEAT
+  G-HOST @ ?DUP 0= IF G-PLAIN @ THEN
+  ?DUP 0= IF HOST-ERR 2DROP EXIT THEN            ( k n s )
+  SWAP +OPEN +GENLINES S" gen" +CLOSE ;
+\ +FRAG ( k n -- ) the inline Forth at X; it must leave k cells (n: inputs
+\ already on the stack, for a whole body).
+: +FRAG
+  S" forth" X= IF X @ 1+ TKIND K-FORTH = IF
+    X @ FRAG-AT !  +OPEN  X @ 1+ +RAW  XNEXT XNEXT  S" forth" +CLOSE EXIT THEN THEN
+  S" prim" X= IF X @ 3 + TKIND K-STR = IF
+    X @ FRAG-AT !  +OPEN  X @ 3 + +RAW  XNEXT XNEXT XNEXT XNEXT  S" prim/forth" +CLOSE EXIT THEN THEN
+  S" gen" X= IF +GENGROUP EXIT THEN
+  2DROP XERR ;
+: INLINE-AT? ( -- f )  S" forth" X= S" gen" X= OR S" prim" X= OR ;
+
 \ OPR ( i -- j ) the ❫ that closes the ❪ at token i (or #TOK).
 : OPR  BEGIN 1+ DUP #TOK @ < IF DUP TKIND K-OPR = 0= ELSE 0 THEN WHILE REPEAT ;
 : OPTEXT ( addr u -- addr' u' )
@@ -137,6 +264,7 @@ VARIABLE X  VARIABLE XE
   0 ;
 DEFER +EXPR
 : +TERM
+  INLINE-AT? IF 1 0 +FRAG EXIT THEN
   XK K-NUM = IF X @ TOK TEXT +GEN XNEXT EXIT THEN
   S" ⊤" X= IF S" -1" +GEN XNEXT EXIT THEN
   S" ⊥" X= IF S" 0" +GEN XNEXT EXIT THEN
@@ -192,8 +320,6 @@ CREATE MSG 80 ALLOT  VARIABLE #MSG
 
 \ ---- Statements --------------------------------------------------------------
 \ Open loops: the column of each, and how it ends (0 LOOP, 1 REPEAT).
-CREATE LOOPS 16 CELLS ALLOT  CREATE LKIND 16 CELLS ALLOT  VARIABLE #LOOPS
-: INDENT ( -- )  #LOOPS @ 2* 2 + +SP ;
 : OPEN-LOOP ( col kind -- )
   #LOOPS @ CELLS LKIND + !  #LOOPS @ CELLS LOOPS + !  1 #LOOPS +! ;
 \ CLOSE-LOOPS ( col -- ) end the open loops a row at col is not inside.
@@ -216,17 +342,18 @@ CREATE LOOPS 16 CELLS ALLOT  CREATE LKIND 16 CELLS ALLOT  VARIABLE #LOOPS
   S"  0 ?DO" +GEN  TOK T.COL 0 OPEN-LOOP ;
 \ +ASSIGN ( first end la -- )  a , b ⟵ e , f: all values first, then stores.
 : +ASSIGN
-  >R XE !  R@ 1+ X !  0                        ( first n )
-  BEGIN +EXPR 1+ S" ," X= WHILE XNEXT +GEN-BL REPEAT  XEND
-  OVER R@ SWAP 0 -ROT ?DO I TKIND K-ID = IF 1+ THEN LOOP   ( first n m )
+  >R XE !  R@ 1+ X !
+  DUP R@ SWAP 0 -ROT ?DO I TKIND K-ID = IF 1+ THEN LOOP    ( first m )
+  S" gen" X= IF DUP 0 +GENGROUP XEND DUP ELSE              \ a block: one cell each
+  0 BEGIN +EXPR 1+ S" ," X= WHILE XNEXT +GEN-BL REPEAT  XEND THEN   ( first m n )
   = 0= IF R> DROP BODY-ERR EXIT THEN
   R> 1-                                        ( first i )
   BEGIN 2DUP > 0= WHILE
     DUP TKIND K-ID = IF +GEN-BL DUP TOK SLOT# DROP +GEN-N S"  SLOT!" +GEN THEN 1-
   REPEAT 2DROP ;
-\ +VALUE-ROW ( first end -- )  E ⟶ (the output) | E ❪op❫⟶ (flow) | E ⟶ name
+\ +VALUE-ROW ( first end -- )  E ⟶ or E , F ⟶ (the outputs) | E ❪op❫⟶ (flow) | E ⟶ name
 : +VALUE-ROW
-  XE ! X !  +EXPR
+  XE ! X !  +EXPR  BEGIN S" ," X= WHILE XNEXT +GEN-BL +EXPR REPEAT   \ a , b ⟶: several outputs
   FLOW-OP? IF BRACKET +GEN-BL +GEN THEN
   XK K-RA = 0= IF XERR EXIT THEN XNEXT
   X @ XE @ < IF XK K-ID = IF X @ TOK SLOT# IF
@@ -237,7 +364,10 @@ CREATE LOOPS 16 CELLS ALLOT  CREATE LKIND 16 CELLS ALLOT  VARIABLE #LOOPS
   2DUP = IF 2DROP EXIT THEN
   OVER TOK T.COL CLOSE-LOOPS  INDENT
   OVER S" loop" TOK= IF 2DUP +LOOP-ROW ELSE
+  OVER S" gen" TOK= OVER 1- S" end" TOK= AND IF            \ a block alone: ( -- )
+    2DUP XE ! X !  0 0 +GENGROUP XEND ELSE
   2DUP 2DUP K-LA FIND-KIND DUP 2 PICK < IF +ASSIGN ELSE DROP +VALUE-ROW THEN THEN
+  THEN
   +NOTE +NL ;
 
 \ ---- Choices: E ⟶ iff C … E ⟶ otherwise (a rail with an otherwise row) ------------
@@ -263,6 +393,33 @@ VARIABLE ARMS
   RBOT @ RTOP @ 1+ ?DO I ROW-SPAN +ARM LOOP
   ARMS @ IF S"  " +GEN ARMS @ 0 ?DO S"  THEN" +GEN LOOP +NL THEN ;
 
+\ ---- Rows that hold a gen block, and whole inline bodies -------------------------
+VARIABLE SKIP-ROW                      \ rows up to here belong to a gen block
+\ EXTEND ( first end -- first end' ) a row that opens a gen block runs to
+\ the row of the block's (or group's) last end.
+: EXTEND
+  2DUP SWAP ?DO I S" gen" TOK= IF
+    DROP I LAST-END DUP #TOK @ < IF TOK T.ROW DUP SKIP-ROW ! ROW-SPAN NIP ELSE DROP #TOK @ THEN
+    UNLOOP EXIT THEN LOOP ;
+\ BODY-END ( -- j ) just past the inline body that starts at TAIL.
+: BODY-END
+  TAIL @ S" forth" TOK= IF TAIL @ 2 + EXIT THEN
+  TAIL @ S" prim" TOK= IF TAIL @ 4 + EXIT THEN
+  TAIL @ LAST-END 1+ #TOK @ MIN ;
+\ BRACES? ( first end -- f ) does the body's Forth name a slot?
+: BRACES?
+  SWAP ?DO I RAW? IF I RAW 0 ?DO DUP I + C@ 123 = IF DROP -1 UNLOOP UNLOOP EXIT THEN LOOP DROP THEN
+  LOOP 0 ;
+\ +INLINE-BODY ( -- ) a whole body of inline Forth: ( ins -- outs ). If it
+\ names slots, the inputs are framed and pushed again.
+: +INLINE-BODY
+  TAIL @ BODY-END  0 #LOCALS !  2DUP SCAN-RAWS     ( first end )
+  2DUP BRACES? >R  S"   " +GEN
+  R@ IF #LOCALS @ 0 ?DO S" 0 " +GEN LOOP  #INS @ #LOCALS @ + +GEN-N S"  FRAME " +GEN
+    #INS @ 0 ?DO I +GEN-N S"  SLOT " +GEN LOOP THEN
+  2DUP XE ! X !  #OUTS @ #INS @ +FRAG  XEND
+  R> IF S"  UNFRAME" +GEN THEN  S"  ;" +GEN  +NOTE ;
+
 \ ---- A verb -------------------------------------------------------------------
 \ +SIGNATURE ( -- ) ": name ( ins -- outs )"
 : +SIGNATURE
@@ -272,6 +429,8 @@ VARIABLE ARMS
 \ LOWER ( -- ) the verb as Forth source, in GEN-BUF.
 : LOWER
   GEN{ +SIGNATURE  VNAME @ 1- ANCHOR-END +NOTE +NL
+  0 SKIP-ROW !  0 #LOOPS !
+  TAIL @ IF +INLINE-BODY EXIT THEN
   0 #LOCALS !  RBOT @ RTOP @ 1+ ?DO I ROW-SPAN 2DUP IFF NIP SCAN-ROW LOOP
   S"   " +GEN  #LOCALS @ 0 ?DO S" 0 " +GEN LOOP
   #INS @ #LOCALS @ + +GEN-N S"  FRAME" +GEN +NL
@@ -280,7 +439,9 @@ VARIABLE ARMS
     RBOT @ RTOP @ 1+ ?DO               \ guards first: checked on entry
       I ROW-SPAN 2DUP IFF 2DUP > IF ROT DROP SWAP +GUARD ELSE DROP 2DROP THEN
     LOOP
-    RBOT @ RTOP @ 1+ ?DO  I ROW-SPAN 2DUP IFF NIP +STATEMENT  LOOP
+    RBOT @ RTOP @ 1+ ?DO
+      I SKIP-ROW @ > IF I ROW-SPAN EXTEND 2DUP IFF NIP +STATEMENT THEN
+    LOOP
     0 CLOSE-LOOPS
   THEN
   S"   UNFRAME ;" +GEN ;
