@@ -10,6 +10,7 @@
 #    same). Two outputs leave in signature order: q below, r on top.
      ▪ Times ⎛aːℤ  bːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ forth ⟦ * ⟧
      ▪ DivMod ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵ forth ⟦ /MOD SWAP ⟧
+     ▪ Mul ⎛aːℤ  bːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵ prim/forth "*"
 
 # 3. A term in an expression: effect ( -- x ). The flow's accumulator is
 #    below it and out of reach; the loop slot comes in as {i}.
