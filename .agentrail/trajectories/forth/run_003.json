@@ -1,0 +1,11 @@
+{
+  "task_type": "forth",
+  "state": {
+    "number": 23,
+    "step": "tuple-wordset"
+  },
+  "action": "CREATE/DOES> and GEN/EVALUATE-generated field words, (ABORT) errors, fixture + blessed WORDS example",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-14T12:06:47"
+}

@@ -1,9 +1,10 @@
 number = 23
 slug = "tuple-wordset"
-status = "in-progress"
+status = "completed"
 description = "Read docs/forth-first-plan.md first. Add lib/core/tuples.fth, a tuple wordset..."
 role = "production"
 context_files = []
 created_at = "2026-12-08T10:37:39"
+completed_at = "2026-12-14T12:06:47"
 task_type = "forth"
-commits = []
+commits = ["3d6e87ff65aa35138650ca44ac917f8a388b8efc"]

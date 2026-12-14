@@ -1,0 +1,1 @@
+lib/core/tuples.fth: TUPLE: shapes with field words (PICK), NDUP/NDROP/NSWAP/NOVER, BOX/UNBOX/UNBOX-AS with shape checks, counted [T T] and .T, CHECKED depth guards; fixture with error cases; docs/tuples-in-forth.md.
