@@ -1,0 +1,1 @@
+CLI REPL reads 2D blocks until every rail closes (continuation prompt), compiles them via TUPLET-ROWS; one-row definitions and Name(args) calls work at the prompt; unclosed rail at EOF reports PERR RAIL. Tests in rows.rs and cli_tests.rs.
