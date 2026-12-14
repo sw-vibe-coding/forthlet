@@ -1,6 +1,6 @@
 number = 23
 slug = "tuple-wordset"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Add lib/core/tuples.fth, a tuple wordset..."
 role = "production"
 context_files = []

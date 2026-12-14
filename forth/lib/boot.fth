@@ -12,3 +12,4 @@ INCLUDE core/strings.fth
 INCLUDE core/files.fth
 INCLUDE core/defining.fth
 INCLUDE core/meta.fth
+INCLUDE core/tuples.fth
