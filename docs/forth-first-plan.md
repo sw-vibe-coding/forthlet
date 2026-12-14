@@ -145,6 +145,11 @@ the paragraph at the cursor is the definition Ctrl-Enter compiles
 Enter), F6 compiles the buffer, F2 shows the stages, and an edit left of
 a rail glyph takes or gives a blank before it so the rail keeps its
 column (Ctrl-R turns that off).
+Step 18: at the plain `forthlet` prompt, rows that open a rail are read
+until every `╭` has its `╰` (an `…` continuation prompt) and then compile
+as one source (forthlet-cli's rows.rs, TUPLET-ROWS); one-row definitions
+compile from their line; `Name(args)` lines are calls. The Tuplet front
+end loads on first use. Raw lines between `FLT{` and `}FLT` pass through.
 
 Delivered after step 12 (the Forth front end compiles a .flt source):
 step 13 (browser editor and demo script), then 14 compiler-gallery-rows

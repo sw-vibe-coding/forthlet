@@ -517,6 +517,11 @@ CREATE ARGV 16 CELLS ALLOT  VARIABLE CBODY
   PERRS @ IF 2DROP EXIT THEN
   ." == 4. Compiled: the threaded code in the dictionary" CR  TUPLET
   #VERBS @ 0 ?DO GEN{ S" SEE " +GEN I CELLS VERBS + @ TOK +NAME }GEN EVALUATE LOOP ;
+\ TUPLET-ROWS ( addr len -- ) TUPLET, then name the verbs it compiled (2D rows
+\ typed or pasted at the CLI prompt: forthlet-cli's rows.rs).
+: TUPLET-ROWS
+  TUPLET  #VERBS @ IF
+    ." compiled" #VERBS @ 0 ?DO SPACE I CELLS VERBS + @ TOK .NAME LOOP CR THEN ;
 \ STAGES ( addr len -- ) the stages of docs/macros.md for a source.
 : STAGES
   ." == 1. Source" CR  2DUP TYPE CR

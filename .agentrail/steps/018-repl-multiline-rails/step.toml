@@ -1,6 +1,6 @@
 number = 18
 slug = "repl-multiline-rails"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md (Interactive 2D definitions). In the CLI REPL (..."
 role = "production"
 context_files = []

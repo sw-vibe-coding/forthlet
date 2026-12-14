@@ -175,7 +175,11 @@ Early, and mid-rebuild:
   2D editor pane over a REPL pane in one VM. Ctrl-Enter (or Ctrl-J, F5)
   compiles the definition at the cursor, a PERR moves the cursor to its
   cell, F2 steps through the stages, and aliases expand as you type.
-  Edits left of a rail keep the rail in its column.
+  Edits left of a rail keep the rail in its column. At the plain `forthlet`
+  prompt, a pasted 2D definition compiles too: rows that open a rail
+  (`╭`) keep the REPL reading (an `…` prompt) until every rail is
+  closed, a one-row `▪ … ⟵ …` compiles from its line, and
+  `Power(2, 10)` calls through the registry.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

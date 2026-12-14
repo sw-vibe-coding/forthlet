@@ -55,3 +55,46 @@ fn unknown_option_fails() {
     let out = forthlet(&["--bogus"]);
     assert_eq!(out.status.code(), Some(2));
 }
+
+/// Run forthlet with `input` piped to standard input.
+fn piped(input: &str) -> String {
+    use std::io::Write;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_forthlet"))
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("run forthlet");
+    child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+const POWER: &str = include_str!("../../../../examples/power.flt");
+
+#[test]
+fn a_pasted_2d_definition_compiles_at_the_prompt() {
+    let out = piped(&format!("{POWER}Power(2, 10)\n2 3 + .\n"));
+    assert_eq!(out, "compiled Power\n1024 \n5 ");
+}
+
+#[test]
+fn a_one_row_definition_compiles_from_one_line() {
+    let out = piped("     ▪ Sq ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠  ⟵ forth ⟦ DUP * ⟧\nSq(12)\n");
+    assert_eq!(out, "compiled Sq\n144 \n");
+}
+
+#[test]
+fn an_unclosed_rail_at_end_of_input_is_perr_rail() {
+    let open = POWER.trim_end().strip_suffix('╰').unwrap();
+    let out = piped(open);
+    assert!(out.starts_with("PERR RAIL "), "{out}");
+    assert!(!out.contains("compiled"), "{out}");
+}
+
+#[test]
+fn raw_flt_input_is_still_forth() {
+    // FLT{ ... }FLT is Forth reading its own raw lines: rows pass through.
+    let out = piped(&format!("INCLUDE tuplet.fth\nFLT{{\n{POWER}Power(2, 3)\n}}FLT\nFLT-SRC TUPLET\n"));
+    assert_eq!(out.trim(), "8");
+}

@@ -8,6 +8,7 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
 mod glyphs;
+mod rows;
 mod tui;
 
 use forthlet_embedded::embedded;
@@ -160,6 +161,7 @@ fn main() -> ExitCode {
     let mut stdin = stdin.lock();
     let mut stdout = std::io::stdout();
     let mut used: u64 = 0;
+    let mut rows = rows::Rows::default();
     loop {
         let budget = match args.max_steps {
             0 => 0,
@@ -188,15 +190,39 @@ fn main() -> ExitCode {
             }
             Status::NeedInput => {
                 vm.prompt = interactive;
+                if interactive && rows.open() {
+                    // The continuation prompt: a 2D block is still open.
+                    let _ = stdout.write_all("\u{2026} ".as_bytes());
+                    let _ = stdout.flush();
+                }
                 let mut line = String::new();
                 match stdin.read_line(&mut line) {
-                    Ok(0) | Err(_) => vm.close_input(),
+                    Ok(0) | Err(_) => match rows.finish() {
+                        Some(block) => {
+                            tuplet(&mut vm);
+                            vm.feed(rows::compile_text(&block).as_bytes());
+                        }
+                        None => vm.close_input(),
+                    },
                     Ok(_) => {
-                        // At a terminal, `:mint` and friends become glyphs.
+                        // At a terminal, `:mint` and friends become glyphs (on
+                        // every line, a block's rows too).
                         if interactive && !args.no_glyphs {
                             line = glyphs::expand(&line);
                         }
-                        vm.feed(line.as_bytes())
+                        let text = line.trim_end_matches('\n').trim_end_matches('\r');
+                        match rows.push(text) {
+                            rows::Line::Forth(_) => vm.feed(line.as_bytes()),
+                            rows::Line::More => {}
+                            rows::Line::Block(block) => {
+                                tuplet(&mut vm);
+                                vm.feed(rows::compile_text(&block).as_bytes());
+                            }
+                            rows::Line::Call(call) => {
+                                tuplet(&mut vm);
+                                vm.feed(rows::call_text(&call).as_bytes());
+                            }
+                        }
                     }
                 }
             }
@@ -236,4 +262,12 @@ pub(crate) fn resolve(name: &str) -> Option<Vec<u8>> {
     embedded::lib_file(&embedded_path)
         .map(<[u8]>::to_vec)
         .or_else(|| std::fs::read(name).ok())
+}
+
+/// Load the Tuplet front end (lib/tuplet.fth) before the first 2D row or
+/// call typed at the prompt, unless it is loaded already.
+fn tuplet(vm: &mut Vm) {
+    if matches!(vm.find(b"TUPLET-ROWS"), Ok(None)) {
+        vm.feed(b"INCLUDE tuplet.fth\n");
+    }
 }
