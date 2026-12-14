@@ -8,6 +8,7 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
 mod glyphs;
+mod tui;
 
 use forthlet_embedded::embedded;
 use forthlet_version::version;
@@ -24,6 +25,7 @@ const USAGE: &str = "usage: forthlet [options] [file ...]
       --expand       copy standard input to standard output with aliases expanded
       --stages FILE  show a .flt file's stages (source, lowered Forth, compiled) and exit
       --no-glyphs    do not expand aliases in lines typed at the REPL
+      --tui [FILE]   the 2D editor over a REPL, one VM (FILE: a .flt to edit)
   -V, --version      print the version and exit
   -h, --help         print this help and exit";
 
@@ -36,6 +38,7 @@ struct Args {
     image: Option<String>,
     stage_a: bool,
     no_glyphs: bool,
+    tui: bool,
 }
 
 fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
@@ -55,6 +58,7 @@ fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
             "--bare" => a.bare = true,
             "--stage-a" => a.stage_a = true,
             "--no-glyphs" => a.no_glyphs = true,
+            "--tui" => a.tui = true,
             "--glyphs" => {
                 print!("{}", glyphs::listing());
                 return Ok(None);
@@ -97,6 +101,19 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if args.tui {
+        if args.files.len() > 1 {
+            eprintln!("forthlet: --tui takes one FILE to edit\n{USAGE}");
+            return ExitCode::from(2);
+        }
+        return match tui::run(args.files.first().cloned(), &args.evals) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("forthlet: {e}");
+                ExitCode::from(1)
+            }
+        };
+    }
     for f in &args.files {
         if !std::path::Path::new(f).is_file() {
             eprintln!("forthlet: no such file: {f}");
@@ -190,15 +207,23 @@ fn main() -> ExitCode {
 /// Start the VM from a kernel image or, with `--stage-a` (or when no image
 /// is embedded), from the kernel the Rust code builds.
 fn boot(vm: &mut Vm, args: &Args) -> Result<(), String> {
-    let image = match &args.image {
+    *vm = boot_vm(args.image.as_deref(), args.stage_a)?;
+    Ok(())
+}
+
+/// A booted VM (see [`boot`]); the TUI's session starts from one too.
+pub(crate) fn boot_vm(image: Option<&str>, stage_a: bool) -> Result<Vm, String> {
+    let mut vm = Vm::default();
+    let image = match image {
         Some(f) => Some(std::fs::read(f).map_err(|e| format!("{f}: {e}"))?),
-        None if args.stage_a => None,
+        None if stage_a => None,
         None => embedded::lib_file(KERNEL_IMAGE).map(<[u8]>::to_vec),
     };
     match image {
-        Some(img) => vm.load_image(&img).map_err(|e| e.to_string()),
-        None => vm.boot().map(|_| ()).map_err(|f| f.to_string()),
+        Some(img) => vm.load_image(&img).map_err(|e| e.to_string())?,
+        None => vm.boot().map(|_| ()).map_err(|f| f.to_string())?,
     }
+    Ok(vm)
 }
 
 /// The checked-in kernel image, built by `scripts/build-kernel.sh`.
@@ -206,7 +231,7 @@ const KERNEL_IMAGE: &str = "/forthlet/lib/kernel.img";
 
 /// `INCLUDE`'s files: the embedded `forth/lib/` tree first, then the
 /// file system.
-fn resolve(name: &str) -> Option<Vec<u8>> {
+pub(crate) fn resolve(name: &str) -> Option<Vec<u8>> {
     let embedded_path = format!("{}/{name}", embedded::LIB_ROOT);
     embedded::lib_file(&embedded_path)
         .map(<[u8]>::to_vec)

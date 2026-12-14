@@ -1,6 +1,6 @@
 number = 17
 slug = "tui-2d-editor"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md (Interactive 2D definitions). forthlet --tui (R..."
 role = "production"
 context_files = []

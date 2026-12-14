@@ -139,6 +139,13 @@ cursor to the cell. Calls to 2D verbs go through their registry entry,
 so recompiling repoints the entry and existing callers use the new code
 (live editing, which classic Forth redefinition does not give).
 
+Step 17 delivered `forthlet --tui` (forth/crates/forthlet-cli/src/tui/):
+the paragraph at the cursor is the definition Ctrl-Enter compiles
+(Ctrl-J, Alt-Enter and F5 too, for terminals that report Ctrl-Enter as
+Enter), F6 compiles the buffer, F2 shows the stages, and an edit left of
+a rail glyph takes or gives a blank before it so the rail keeps its
+column (Ctrl-R turns that off).
+
 Delivered after step 12 (the Forth front end compiles a .flt source):
 step 13 (browser editor and demo script), then 14 compiler-gallery-rows
 (the gallery compiles, so the editor can compile it too), 17

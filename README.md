@@ -107,7 +107,8 @@ reads it:
   in the sidebar lists them all; click one to insert it.
 - **CLI:** the `forthlet` REPL expands each line you type (`--no-glyphs`
   turns that off); `forthlet --glyphs` lists the table, and
-  `forthlet --expand < in.txt > out.flt` expands a file.
+  `forthlet --expand < in.txt > out.flt` expands a file. `forthlet --tui` (the
+  2D editor) expands as you type.
 - **Emacs:** load [`input/forthlet-glyphs.el`](input/forthlet-glyphs.el)
   for `forthlet-glyphs-mode` (expand as you type, C-/ undoes,
   C-c C-g picks by name) and `forthlet-glyphs-flt-mode` for `.flt`
@@ -170,6 +171,11 @@ Early, and mid-rebuild:
   Inline Forth compiles too: `forth ⟦ … ⟧` terms, `gen do … end`
   blocks with `{slot}` substitution, whole bodies, host blocks, and a
   run-time stack-effect check that names the verb (sum-squares, collatz).
+  In the terminal, `forthlet --tui [file.flt]` is the same pairing: a
+  2D editor pane over a REPL pane in one VM. Ctrl-Enter (or Ctrl-J, F5)
+  compiles the definition at the cursor, a PERR moves the cursor to its
+  cell, F2 steps through the stages, and aliases expand as you type.
+  Edits left of a rail keep the rail in its column.
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).
