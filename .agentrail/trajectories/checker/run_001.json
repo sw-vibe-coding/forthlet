@@ -1,0 +1,11 @@
+{
+  "task_type": "checker",
+  "state": {
+    "number": 17,
+    "step": "tui-2d-editor"
+  },
+  "action": "tui module in forthlet-cli (session/editor/app), boot_vm shared with the CLI, TestBackend tests, tmux smoke test",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-13T17:51:00"
+}

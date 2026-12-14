@@ -1,0 +1,1 @@
+forthlet --tui: ratatui 2D editor pane over a REPL pane sharing one VM; compile definition at cursor (Ctrl-Enter/Ctrl-J/F5), PERR moves cursor, live recompiling, F2 stages view, alias expansion, rail keeping, load/save; 20 headless TestBackend tests.
