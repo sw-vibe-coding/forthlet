@@ -80,10 +80,20 @@ VARIABLE VNAME
 \ lives in the frame after the inputs. Locals are kept as (addr, len).
 CREATE LOCALS 32 CELLS ALLOT  VARIABLE #LOCALS
 : LOCAL@ ( i -- addr u )  2* CELLS LOCALS + DUP @ SWAP CELL+ @ ;
+\ SLOT-TEXT ( arr i -- addr u ) a slot's name: n, or a.x for field x of a
+\ tuple-typed slot a (the buffer is reused by the next call).
+CREATE SNB 64 ALLOT  VARIABLE #SNB
+: SNB+ ( addr u -- )  63 #SNB @ - MIN DUP >R SNB #SNB @ + SWAP CMOVE R> #SNB +! ;
+: SLOT-TEXT
+  0 #SNB !  2DUP CELLS + @ TOK TEXT SNB+
+  16 + CELLS + @ ?DUP IF S" ." SNB+ 1- TOK TEXT SNB+ THEN  SNB #SNB @ ;
+\ +SLOT ( arr i -- ) a slot's name in generated Forth (a.x, coord₂ as coord2).
+: +SLOT
+  2DUP CELLS + @ TOK +NAME  16 + CELLS + @ ?DUP IF S" ." +GEN 1- TOK +NAME THEN ;
 \ NAME-SLOT ( addr u -- i -1 | 0 ) is this name an input or a local?
 : NAME-SLOT
   #INS @ 0 ?DO
-    I CELLS INS + @ TOK TEXT 2OVER S= IF 2DROP I -1 UNLOOP EXIT THEN
+    INS I SLOT-TEXT 2OVER S= IF 2DROP I -1 UNLOOP EXIT THEN
   LOOP
   #LOCALS @ 0 ?DO
     I LOCAL@ 2OVER S= IF 2DROP I #INS @ + -1 UNLOOP EXIT THEN
@@ -243,9 +253,12 @@ VARIABLE G-HOST  VARIABLE G-PLAIN  VARIABLE LINE1
 
 \ OPR ( i -- j ) the ❫ that closes the ❪ at token i (or #TOK).
 : OPR  BEGIN 1+ DUP #TOK @ < IF DUP TKIND K-OPR = 0= ELSE 0 THEN WHILE REPEAT ;
+\ XWIDE: cells beyond one that an expression's operators added (÷₂ gives two).
+VARIABLE XWIDE  0 XWIDE !
 : OPTEXT ( addr u -- addr' u' )
   2DUP S" ×" S= IF 2DROP S" *" EXIT THEN
   2DUP S" −" S= IF 2DROP S" -" EXIT THEN
+  2DUP S" ÷₂" S= IF 2DROP S" /MOD SWAP" EXIT THEN
   2DUP S" ÷" S= IF 2DROP S" /" EXIT THEN
   2DUP S" mod" S= IF 2DROP S" MOD" EXIT THEN ;
 \ BRACKET ( -- addr u ) at ❪: the operator inside, as Forth; X past ❫.
@@ -260,7 +273,8 @@ VARIABLE G-HOST  VARIABLE G-PLAIN  VARIABLE LINE1
 : BINOP
   FLOW-OP? IF 0 EXIT THEN
   XK K-OPL = IF BRACKET -1 EXIT THEN
-  S" −" X= S" ×" X= OR S" ÷" X= OR IF X @ TOK TEXT OPTEXT XNEXT -1 EXIT THEN
+  S" ÷₂" X= IF 1 XWIDE +! THEN                 \ two cells: quotient, remainder
+  S" −" X= S" ×" X= OR S" ÷" X= OR S" ÷₂" X= OR IF X @ TOK TEXT OPTEXT XNEXT -1 EXIT THEN
   0 ;
 DEFER +EXPR
 : +TERM
@@ -343,9 +357,10 @@ CREATE MSG 80 ALLOT  VARIABLE #MSG
 \ +ASSIGN ( first end la -- )  a , b ⟵ e , f: all values first, then stores.
 : +ASSIGN
   >R XE !  R@ 1+ X !
+  0 XWIDE !
   DUP R@ SWAP 0 -ROT ?DO I TKIND K-ID = IF 1+ THEN LOOP    ( first m )
   S" gen" X= IF DUP 0 +GENGROUP XEND DUP ELSE              \ a block: one cell each
-  0 BEGIN +EXPR 1+ S" ," X= WHILE XNEXT +GEN-BL REPEAT  XEND THEN   ( first m n )
+  0 BEGIN +EXPR 1+ S" ," X= WHILE XNEXT +GEN-BL REPEAT  XEND XWIDE @ + THEN   ( first m n )
   = 0= IF R> DROP BODY-ERR EXIT THEN
   R> 1-                                        ( first i )
   BEGIN 2DUP > 0= WHILE
@@ -424,8 +439,8 @@ VARIABLE SKIP-ROW                      \ rows up to here belong to a gen block
 \ +SIGNATURE ( -- ) ": name ( ins -- outs )"
 : +SIGNATURE
   S" : " +GEN VNAME @ TOK +NAME S"  (" +GEN
-  #INS @ 0 ?DO +GEN-BL I CELLS INS + @ TOK +NAME LOOP S"  --" +GEN
-  #OUTS @ 0 ?DO +GEN-BL I CELLS OUTS + @ TOK +NAME LOOP S"  )" +GEN ;
+  #INS @ 0 ?DO +GEN-BL INS I +SLOT LOOP S"  --" +GEN
+  #OUTS @ 0 ?DO +GEN-BL OUTS I +SLOT LOOP S"  )" +GEN ;
 \ LOWER ( -- ) the verb as Forth source, in GEN-BUF.
 : LOWER
   GEN{ +SIGNATURE  VNAME @ 1- ANCHOR-END +NOTE +NL
@@ -457,8 +472,8 @@ VARIABLE SKIP-ROW                      \ rows up to here belong to a gen block
   GEN{ S" 0 2 " +GEN #INS @ +GEN-N +GEN-BL #OUTS @ +GEN-N S"  MINT " +GEN
   VNAME @ TOK +NAME }GEN EVALUATE
   VNAME @ TOK TEXT $,  VNAME @ TOK TEXT $,  S" Z" $,
-  #INS @ 0 ?DO I CELLS INS + @ TOK TEXT $, LOOP
-  #OUTS @ 0 ?DO I CELLS OUTS + @ TOK TEXT $, LOOP
+  #INS @ 0 ?DO INS I SLOT-TEXT $, LOOP
+  #OUTS @ 0 ?DO OUTS I SLOT-TEXT $, LOOP
   VNAME @ TOK TEXT REG-NAMED ;
 
 \ The verbs compiled by the last TUPLET (token indices of their names).
@@ -486,6 +501,23 @@ CREATE ARGV 16 CELLS ALLOT  VARIABLE CBODY
     P @ 1+ DUP #TOK @ < IF TKIND K-NUM = ELSE DROP 0 THEN IF
       ADV CUR TNUM NEGATE ADV -1 EXIT THEN THEN THEN
   0 ;
+\ TVAL ( rec -- idx | 0 ) for a tuple variable's name: the first value
+\ token of the last row  name ⟵ v , w …  before this call row.
+VARIABLE TV-REC
+: TVAL
+  TV-REC !  0  P @ 1- 0 ?DO
+    I TOK TV-REC @ TEXT TEXT= IF
+      I 1+ TOK DUP T.KIND K-LA = SWAP T.ROW I TOK T.ROW = AND IF DROP I 2 + THEN THEN
+  LOOP ;
+\ ARG+ ( n v -- n+1 ) argument n of the call.
+: ARG+  OVER 16 < IF OVER CELLS ARGV + ! ELSE DROP THEN 1+ ;
+\ ARGS? ( n -- n' -1 | n 0 ) one argument: a number, or a tuple variable,
+\ spliced in as its cells (plot⎛coord₂ …⎠: docs/language-reference.md).
+: ARGS?
+  K-ID K? IF CUR TVAR# ELSE 0 THEN IF                ( n j )
+    CUR TVAL ?DUP 0= IF DROP ." error: " CUR .NAME ."  has no values" CR 0 EXIT THEN
+    SWAP TVN 0 ?DO SWAP OVER I 2* + TOK TNUM ARG+ SWAP LOOP DROP ADV -1 EXIT THEN
+  ARG? IF ARG+ -1 ELSE 0 THEN ;
 \ .OUTS ( x0 .. xn-1 n -- ) print n results in order.
 : .OUTS  DUP 0 ?DO DUP I - PICK . LOOP 0 ?DO DROP LOOP ;
 \ CALL-ROW! ( -- ) at name, before "(": check the arity through the
@@ -493,9 +525,7 @@ CREATE ARGV 16 CELLS ALLOT  VARIABLE CBODY
 : CALL-ROW!
   CUR TEXT REG-NAMED ?DUP 0= IF ." error: unknown word: " CUR .NAME CR EXIT THEN
   CBODY !  ADV ADV 0                   ( n )
-  BEGIN ARG? WHILE
-    OVER 16 < IF OVER CELLS ARGV + ! ELSE DROP THEN 1+ COMMA? IF ADV THEN
-  REPEAT
+  BEGIN ARGS? WHILE COMMA? IF ADV THEN REPEAT
   CLOSE? 0= IF DROP S" CALL" PERR EXIT THEN ADV
   DUP CBODY @ R.IN = 0= IF
     ." error: arity mismatch: " CBODY @ R.NAME $TYPE ."  expects " CBODY @ R.IN N.

@@ -1,0 +1,9 @@
+number = 38
+slug = "host-calls-and-desktop"
+status = "pending"
+description = "User request (2026-12-14): 2D syntax demos for fetching web content and makin..."
+role = "production"
+context_files = []
+created_at = "2026-12-14T12:32:16"
+task_type = "design"
+commits = []

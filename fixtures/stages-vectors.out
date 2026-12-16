@@ -1,0 +1,66 @@
+== 1. Source
+# Tuples: coord₂ is a shape of two cells, x then y. A verb input typed
+# coord₂ takes both: aːcoord₂ is the slots a.x and a.y, so V+ has the
+# stack effect ( a.x a.y b.x b.y -- c.x c.y ).
+     ▪ coord₂ ───‣ ⎛x y⎠
+
+# V+ in Tuplet, by field: {a.x} pushes slot a.x. Each term is one cell
+# (c.x, then c.y); the inputs stay in their slots.
+                                                   ╭
+     ▪ V+ ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵  ┊ forth ⟦ {a.x} {b.x} + ⟧ , forth ⟦ {a.y} {b.y} + ⟧ ⟶
+                                                   ╰
+
+# The hand-written Forth, as the whole body: the same effect, no slots.
+#   : V+ ( x1 y1 x2 y2 -- x3 y3 ) ROT + >R + R> ;
+     ▪ V+forth ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵ forth ⟦ ROT + >R + R> ⟧
+
+# No inline Forth: fields are slots in expressions too.
+                                                   ╭
+     ▪ Vsub ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠ ⟵ ┊ a.x − b.x , a.y − b.y ⟶
+                                                   ╰
+# One operator, two outputs: q , r ⟵ a ÷₂ b names /MOD's quotient and
+# remainder.
+                                                   ╭
+     ▪ DivMod₂ ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵       ┊ q , r ⟵ a ÷₂ b
+                                                   ┊ q , r ⟶
+                                                   ╰
+# Calls: a tuple variable splices in as its cells.
+coord₂ ⟵ 3 , 9
+V+(1, 2, 10, 20)
+V+forth(1, 2, 10, 20)
+V+(coord₂, coord₂)
+Vsub(coord₂, 1, 1)
+DivMod₂(17, 5)
+
+== 2. Expanded: no macro calls, so the same as the source
+
+== 3. Lowered: the Forth each definition becomes
+: V+ ( a.x a.y b.x b.y -- c.x c.y )   ( 9:6 ▪ V+ ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵ )
+  4 FRAME
+  DEPTH GEN(  0 SLOT 2 SLOT +  1 )GEN IF S" V+ 9:54 forth" GEN-ABORT THEN DEPTH GEN(  1 SLOT 3 SLOT +  1 )GEN IF S" V+ 9:80 forth" GEN-ABORT THEN   ( 9:54 forth ⟦ {a.x} {b.x} + ⟧ , forth ⟦ {a.y} {b.y} + ⟧ ⟶ )
+  UNFRAME ;
+
+: V+forth ( a.x a.y b.x b.y -- c.x c.y )   ( 14:6 ▪ V+forth ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵ )
+  DEPTH 4 - GEN(  ROT + >R + R>  2 )GEN IF S" V+forth 14:56 forth" GEN-ABORT THEN ;   ( 14:56 forth ⟦ ROT + >R + R> ⟧ )
+
+: Vsub ( a.x a.y b.x b.y -- c.x c.y )   ( 18:6 ▪ Vsub ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠ ⟵ )
+  4 FRAME
+  0 SLOT 2 SLOT - 1 SLOT 3 SLOT -   ( 18:54 a.x − b.x , a.y − b.y ⟶ )
+  UNFRAME ;
+
+: DivMod2 ( a b -- q r )   ( 23:6 ▪ DivMod₂ ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵ )
+  0 0 4 FRAME
+  0 SLOT 1 SLOT /MOD SWAP 3 SLOT! 2 SLOT!   ( 23:54 q , r ⟵ a ÷₂ b )
+  2 SLOT 3 SLOT   ( 24:54 q , r ⟶ )
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+11 22 
+11 22 
+6 18 
+2 8 
+3 2 
+: V+ LIT 4 FRAME DEPTH GEN( LIT 0 SLOT LIT 2 SLOT + LIT 1 )GEN 0BRANCH 29 S" V+ 9:54 forth" GEN-ABORT DEPTH GEN( LIT 1 SLOT LIT 3 SLOT + LIT 1 )GEN 0BRANCH 29 S" V+ 9:80 forth" GEN-ABORT UNFRAME ;
+: V+forth DEPTH LIT 4 - GEN( ROT + >R + R> LIT 2 )GEN 0BRANCH 35 S" V+forth 14:56 forth" GEN-ABORT ;
+: Vsub LIT 4 FRAME LIT 0 SLOT LIT 2 SLOT - LIT 1 SLOT LIT 3 SLOT - UNFRAME ;
+: DivMod2 LIT 0 LIT 0 LIT 4 FRAME LIT 0 SLOT LIT 1 SLOT /MOD SWAP LIT 3 SLOT! LIT 2 SLOT! LIT 2 SLOT LIT 3 SLOT UNFRAME ;

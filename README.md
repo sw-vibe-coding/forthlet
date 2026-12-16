@@ -85,6 +85,56 @@ A primitive bridge, as the language reference writes it today
 Every verb records whether it contains host Forth, so the REPL can show
 which code is trusted host code.
 
+## Tuples: Forth stack effects with names
+
+In Forth, adding two 2D vectors is a stack shuffle, and the meaning of
+the four cells lives only in the comment:
+
+```forth
+: V+ ( x1 y1 x2 y2 -- x3 y3 )  ROT + >R + R> ;
+```
+
+In Tuplet, a shape names the cells. `aːcoord₂` is the two slots `a.x`
+and `a.y`, so the signature is the stack effect, with names
+([`examples/vectors.flt`](examples/vectors.flt)):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/vectors-dark.svg">
+  <img src="images/vectors-light.svg" alt="Tuplet source: coord-2 is a shape with fields x and y. V+ takes a and b of type coord-2 to c of type coord-2; its rail row is two inline Forth terms, a.x b.x plus and a.y b.y plus. DivMod-2 takes a and b to q and r; its rail rows assign q, r from a divide-2 b, then output q, r.">
+</picture>
+
+Both forms lower to the same stack effect. When the hand-written Forth
+is the whole body, it is copied in as written, and a run-time check is
+put around it:
+
+```text
+: V+forth ( a.x a.y b.x b.y -- c.x c.y )
+  DEPTH 4 - GEN(  ROT + >R + R>  2 )GEN IF S" V+forth 14:56 forth" GEN-ABORT THEN ;
+```
+
+`V+(1, 2, 10, 20)` gives `11 22`, the same as the plain Forth word. A
+tuple variable passed to a call is spliced in as its cells:
+
+```text
+coord₂ ⟵ 3 , 9
+V+(coord₂, coord₂)        6 18
+DivMod₂(17, 5)            3 2      (q , r ⟵ a ÷₂ b names /MOD's two outputs)
+```
+
+The checks name the verb
+([`examples/vectors-wrong.flt`](examples/vectors-wrong.flt)):
+
+```text
+V+(coord₂)                error: arity mismatch: V+ expects 4 inputs, got 2
+V+bad(1, 2, 3, 4)         error: stack effect: V+bad 6:54 forth left 3, expected 2
+```
+
+The first check runs at the call row, against the registry entry. The
+second runs when the verb runs: its inline Forth leaves 3 cells where
+the signature says 2. Plain Forth gets the same idioms from
+`lib/core/tuples.fth` (`TUPLE:`, field words, `BOX`, `CHECKED`); see
+[docs/tuples-in-forth.md](docs/tuples-in-forth.md).
+
 ## Typing glyphs
 
 Every glyph has a short alias that starts with a colon. Type the alias and

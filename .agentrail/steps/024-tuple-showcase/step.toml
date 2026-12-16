@@ -1,6 +1,6 @@
 number = 24
 slug = "tuple-showcase"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Showcase tuples. Add examples/vectors.fl..."
 role = "production"
 context_files = []

@@ -1,0 +1,8 @@
+     ▪ coord₂ ───‣ ⎛x y⎠
+                                                   ╭
+     ▪ V+ ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵  ┊ forth ⟦ {a.x} {b.x} + ⟧ , forth ⟦ {a.y} {b.y} + ⟧ ⟶
+                                                   ╰
+                                                   ╭
+     ▪ DivMod₂ ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵       ┊ q , r ⟵ a ÷₂ b
+                                                   ┊ q , r ⟶
+                                                   ╰

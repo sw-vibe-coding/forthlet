@@ -48,9 +48,11 @@ VARIABLE LSTART
 : G3 DUP 1 + C@ 256 * SWAP 2 + C@ + ;
 \ GLYPH= ( a code -- f ) a three-byte glyph (lead byte 226) with this code.
 : GLYPH= SWAP DUP C@ 226 = IF G3 = ELSE DROP DROP 0 THEN ;
-\ IDLEN ( a -- n ) bytes of identifier at a: 1 for a letter, digit or ?,
-\ 3 for a subscript digit (as in coord-subscript-2), 0 for anything else.
-: IDLEN DUP C@ IDCH IF DROP 1 EXIT THEN DUP C@ 226 = IF G3 DUP 33408 < 0= SWAP 33418 < AND IF 3 ELSE 0 THEN ELSE DROP 0 THEN ;
+\ IDLEN ( a -- n ) bytes of identifier at a: 1 for a letter, digit, ? or +
+\ (V+), or a dot before a letter (a.x, field x of tuple a); 3 for a
+\ subscript digit (as in coord-subscript-2); 0 for anything else.
+: IDLEN DUP C@ IDCH IF DROP 1 EXIT THEN DUP C@ 43 = IF DROP 1 EXIT THEN
+  DUP C@ 46 = IF 1 + C@ ALP IF 1 ELSE 0 THEN EXIT THEN DUP C@ 226 = IF G3 DUP 33408 < 0= SWAP 33418 < AND IF 3 ELSE 0 THEN ELSE DROP 0 THEN ;
 : LID ( a -- a' ) DUP BEGIN DUP AT-END? IF 0 ELSE DUP IDLEN THEN DUP WHILE + REPEAT DROP OVER - >R K-ID OVER R@ TOK+ R> + ;
 : LNUM ( a -- a' ) DUP BEGIN DUP AT-END? IF 0 ELSE DUP C@ DIG THEN WHILE 1 + REPEAT OVER - >R K-NUM OVER R@ TOK+ R> + ;
 : LCOMMENT ( a -- a' ) BEGIN DUP AT-END? IF 0 ELSE DUP C@ 10 = 0= THEN WHILE 1 + REPEAT ;
@@ -105,7 +107,8 @@ VARIABLE LSTART
   DUP 226 = IF DROP LGLYPH EXIT THEN
   DUP 240 = IF DROP K-ID 4 ONE EXIT THEN
   DUP 203 = IF DROP DUP 1 + C@ 144 = IF K-COLON 2 ONE ELSE K-ERR 1 ONE THEN EXIT THEN
-  DUP 195 = IF DROP DUP 1 + C@ 151 = IF K-OP 2 ONE ELSE K-ERR 1 ONE THEN EXIT THEN
+  DUP 195 = IF DROP DUP 1 + C@ DUP 151 = SWAP 183 = OR IF
+    DUP 2 + 33410 GLYPH= IF K-OP 5 ONE ELSE K-OP 2 ONE THEN ELSE K-ERR 1 ONE THEN EXIT THEN
   DROP K-ERR 1 ONE ;
 \ TOKENIZE ( addr end -- ) fill the token buffer from addr..end.
 : TOKENIZE 0 #TOK ! SRC-START BEGIN DUP AT-END? 0= WHILE LTOK REPEAT DROP ;

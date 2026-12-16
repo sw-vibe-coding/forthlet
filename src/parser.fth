@@ -59,34 +59,60 @@ VARIABLE PMODE    \ 0 trace (REG, RAIL, SET, GET lines), 1 compile, 2 lower
   DUP S" Z" TEXT= OVER S" Int" TEXT= OR SWAP S" int" TEXT= OR ;
 
 \ ---- Slot lists: ⎛a b⎠, ⎛nːℤ  eːℤ⎠, (x, y) ---------------------------------
-\ Slot names are kept as token indices.
-CREATE INS 16 CELLS ALLOT   VARIABLE #INS
-CREATE OUTS 16 CELLS ALLOT  VARIABLE #OUTS
-\ SLOTS ( arr -- n ok ) after ⎛: names (each with an optional ːtype),
-\ separated by blanks or commas, up to ⎠.
-: SLOTS
-  0                                    ( arr n )
-  BEGIN
-    CLOSE? IF ADV NIP -1 EXIT THEN
-    K-ID K? IF
-      DUP 16 < 0= IF NIP 0 EXIT THEN   \ more than 16: an error
-      OVER OVER CELLS + P @ SWAP !  1+  ADV
-      COLON? IF ADV K-INT K? K-ID K? OR IF ADV ELSE NIP 0 EXIT THEN THEN
-      COMMA? IF ADV THEN
-      0
-    ELSE NIP 0 EXIT THEN
-  UNTIL ;
-: .SLOTS ( arr n -- )  0 ?DO SPACE DUP I CELLS + @ TOK .NAME LOOP DROP ;
-
+\ Slot names are kept as token indices, cells 0..15; cell 16+i is slot i's
+\ field: 0, or 1 + the field's token index when the slot's type is a
+\ tuple (aːcoord₂ is the two slots a.x and a.y: see SLOT-TEXT).
+CREATE INS 32 CELLS ALLOT   VARIABLE #INS
+CREATE OUTS 32 CELLS ALLOT  VARIABLE #OUTS
+\ SL+ ( arr n name fld -- arr n' ok ) add slot n (at most 16).
+: SL+  2OVER NIP 16 < 0= IF 2DROP 0 EXIT THEN
+  >R >R  2DUP CELLS + R> SWAP !  2DUP 16 + CELLS + R> SWAP !  1+ -1 ;
+VARIABLE SLN  VARIABLE SLJ
 \ ---- Tuple variables minted so far (for SET and GET) ----------------------
 CREATE TVARS 32 CELLS ALLOT   VARIABLE #TVARS  \ (token index, fields) pairs
-: TVAR+ ( i n -- )  #TVARS @ 2* CELLS TVARS + >R  R@ CELL+ !  R> !  1 #TVARS +! ;
+\ TVFLDS: the field names (token indices) of tuple variable j, 16 cells each.
+CREATE TVFLDS 16 16 * CELLS ALLOT
+: TVFLD ( j i -- tok )  SWAP 16 * + CELLS TVFLDS + @ ;
+: TVN ( j -- n )  2* CELLS TVARS + CELL+ @ ;
+\ TVAR+ ( i n -- ) record a tuple variable; its fields are in OUTS.
+: TVAR+
+  #TVARS @ 16 < 0= IF 2DROP EXIT THEN
+  DUP 0 ?DO I CELLS OUTS + @  #TVARS @ 16 * I + CELLS TVFLDS + ! LOOP
+  #TVARS @ 2* CELLS TVARS + >R  R@ CELL+ !  R> !  1 #TVARS +! ;
+\ TVAR# ( rec -- j -1 | 0 ) which tuple variable this name is.
+: TVAR#
+  TEXT #TVARS @ 0 ?DO
+    I 2* CELLS TVARS + @ TOK TEXT 2OVER S= IF 2DROP I -1 UNLOOP EXIT THEN
+  LOOP 2DROP 0 ;
 \ TVAR? ( rec -- n -1 | 0 ) is this name a tuple variable? n: its fields.
 : TVAR?
   TEXT #TVARS @ 0 ?DO
     I 2* CELLS TVARS + @ TOK TEXT 2OVER S= IF
       2DROP I 2* CELLS TVARS + CELL+ @ -1 UNLOOP EXIT THEN
   LOOP 2DROP 0 ;
+
+\ SLOTS ( arr -- n ok ) after ⎛: names (each with an optional ːtype),
+\ separated by blanks or commas, up to ⎠.
+: SLOTS
+  0                                    ( arr n )
+  BEGIN
+    CLOSE? IF ADV NIP -1 EXIT THEN
+    K-ID K? 0= IF NIP 0 EXIT THEN
+    P @ SLN !  ADV
+    COLON? IF ADV
+      K-ID K? IF CUR TVAR# ELSE 0 THEN IF   \ a tuple type: one slot per field
+        SLJ !  ADV
+        SLJ @ TVN 0 ?DO
+          SLN @ SLJ @ I TVFLD 1+ SL+ 0= IF DROP NIP 0 UNLOOP EXIT THEN
+        LOOP
+      ELSE
+        K-INT K? K-ID K? OR IF ADV ELSE NIP 0 EXIT THEN
+        SLN @ 0 SL+ 0= IF DROP NIP 0 EXIT THEN
+      THEN
+    ELSE SLN @ 0 SL+ 0= IF DROP NIP 0 EXIT THEN THEN
+    COMMA? IF ADV THEN
+  0 UNTIL ;
+: .SLOTS ( arr n -- )  0 ?DO SPACE DUP I CELLS + @ TOK .NAME LOOP DROP ;
 
 \ ---- Rails -------------------------------------------------------------
 \ RAIL-AT ( row col -- kind | 0 ) the rail glyph at row:col, if any.

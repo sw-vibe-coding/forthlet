@@ -1,4 +1,4 @@
-number = 38
+number = 39
 slug = "emacs-inferior-forthlet"
 status = "pending"
 description = "Read docs/forth-first-plan.md (Interactive 2D definitions). Emacs: M-x forthl..."

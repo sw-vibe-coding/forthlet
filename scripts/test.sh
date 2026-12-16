@@ -73,7 +73,7 @@ check_fixture "forthlet lex arity name" \
 
 check_fixture "forthlet lex unsupported glyph" \
   "${ROOT_DIR}/fixtures/lex-unsupported-glyph.fth" \
-  "E 195 E 183"
+  "E 195 E 182"
 
 check_fixture "forthlet lex row and column" \
   "${ROOT_DIR}/fixtures/lex-rowcol.fth" \
@@ -538,6 +538,19 @@ new_only "forthlet inline forth wrong effect" && check_fixture "forthlet inline 
   "${ROOT_DIR}/fixtures/inline-forth-wrong.fth" \
   "error: stack effect: SumSquares 5:50 forth left 2, expected 1 42 6"
 check_gallery_call sum-squares "SumSquares(10)" "385"
+
+if new_only "forthlet stages vectors"; then
+  if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/vectors.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-vectors.out"; then
+    echo "FAIL: forthlet stages vectors (fixtures/stages-vectors.out)"; exit 1
+  fi
+  echo "PASS: forthlet stages vectors"
+fi
+new_only "forthlet vectors calls" && check_fixture "forthlet vectors calls" \
+  "${ROOT_DIR}/fixtures/vectors-calls.fth" \
+  "11 22 11 22 6 18 2 8 3 2 22 11 22 11 22 11 5 -2 5 -2 18 9 2 3 2 3 0"
+new_only "forthlet vectors wrong" && check_fixture "forthlet vectors wrong" \
+  "${ROOT_DIR}/fixtures/vectors-wrong.fth" \
+  "error: arity mismatch: V+ expects 4 inputs, got 2 6 18 error: stack effect: V+bad 6:54 forth left 3, expected 2 42 0"
 check_gallery_call collatz "Collatz(27)" "111"
 
 new_only "forthlet editor compile path" && check_command "forthlet editor compile path" \

@@ -1,0 +1,32 @@
+# Tuples: coord₂ is a shape of two cells, x then y. A verb input typed
+# coord₂ takes both: aːcoord₂ is the slots a.x and a.y, so V+ has the
+# stack effect ( a.x a.y b.x b.y -- c.x c.y ).
+     ▪ coord₂ ───‣ ⎛x y⎠
+
+# V+ in Tuplet, by field: {a.x} pushes slot a.x. Each term is one cell
+# (c.x, then c.y); the inputs stay in their slots.
+                                                   ╭
+     ▪ V+ ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵  ┊ forth ⟦ {a.x} {b.x} + ⟧ , forth ⟦ {a.y} {b.y} + ⟧ ⟶
+                                                   ╰
+
+# The hand-written Forth, as the whole body: the same effect, no slots.
+#   : V+ ( x1 y1 x2 y2 -- x3 y3 ) ROT + >R + R> ;
+     ▪ V+forth ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵ forth ⟦ ROT + >R + R> ⟧
+
+# No inline Forth: fields are slots in expressions too.
+                                                   ╭
+     ▪ Vsub ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠ ⟵ ┊ a.x − b.x , a.y − b.y ⟶
+                                                   ╰
+# One operator, two outputs: q , r ⟵ a ÷₂ b names /MOD's quotient and
+# remainder.
+                                                   ╭
+     ▪ DivMod₂ ⎛aːℤ  bːℤ⎠ ───‣ ⎛qːℤ  rːℤ⎠  ⟵       ┊ q , r ⟵ a ÷₂ b
+                                                   ┊ q , r ⟶
+                                                   ╰
+# Calls: a tuple variable splices in as its cells.
+coord₂ ⟵ 3 , 9
+V+(1, 2, 10, 20)
+V+forth(1, 2, 10, 20)
+V+(coord₂, coord₂)
+Vsub(coord₂, 1, 1)
+DivMod₂(17, 5)
