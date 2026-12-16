@@ -180,9 +180,9 @@ for (const el of [editor, input]) el.addEventListener("focus", () => (lastField 
 // What each example in the picker does today. Anything not listed compiles.
 // Update it as steps land (docs/forth-first-plan.md has the order).
 const WAITING = {
-  "flow-notation.flt": "tuple flow rows: steps 23–24, 39",
-  "tuple-operators.flt": "tuple operators: steps 23–24",
-  "plot-splicing.flt": "tuple splicing: steps 23–24",
+  "flow-notation.flt": "tuple flow rows: step 39",
+  "tuple-operators.flt": "the tuple operators ⋏ ⋎ (vectors.flt has ÷₂): a later step",
+  "plot-splicing.flt": "splicing names and percents into calls (vectors.flt splices numbers): a later step",
   "approx-predicate.flt": "the approx predicate: step 39",
   "macro-fields.flt": "macros: steps 30–32",
   "macro-enum.flt": "macros: steps 30–32",
@@ -198,6 +198,7 @@ function label(name) {
   if (WAITING[name]) return `${name}  (design sketch: ${WAITING[name]})`;
   if (DECLARES.has(name)) return `${name}  (declarations: no verbs)`;
   if (name === "inline-forth-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: call Twice(5))`;
+  if (name === "vectors-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: its call rows fail)`;
   return `${name}  ✓ compiles`;
 }
 let loaded = ""; // the picker's file in the editor, until it is edited

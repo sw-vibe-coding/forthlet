@@ -1,0 +1,12 @@
+# Wrong on purpose: what the checks catch.
+     ▪ coord₂ ───‣ ⎛x y⎠
+     ▪ V+ ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵ forth ⟦ ROT + >R + R> ⟧
+
+# A body that leaves three cells where its signature says two.
+     ▪ V+bad ⎛aːcoord₂  bːcoord₂⎠ ───‣ ⎛cːcoord₂⎠  ⟵ forth ⟦ ROT + >R + R> 0 ⟧
+
+# One coord₂ is two cells; V+ needs four.
+coord₂ ⟵ 3 , 9
+V+(coord₂)
+V+(coord₂, coord₂)
+V+bad(1, 2, 3, 4)
