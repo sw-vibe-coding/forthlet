@@ -1,9 +1,9 @@
-number = 26
+number = 38
 slug = "forth-source-modules"
 status = "pending"
 description = "Read docs/forth-first-plan.md first. Split forthlet.fth into src/ modules (le..."
 role = "production"
 context_files = []
-created_at = "2026-12-08T17:08:42"
-task_type = "forth"
+created_at = "2026-12-14T12:32:16"
+task_type = "design"
 commits = []
