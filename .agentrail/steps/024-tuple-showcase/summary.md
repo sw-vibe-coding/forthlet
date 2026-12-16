@@ -1,0 +1,1 @@
+examples/vectors.flt: coord₂ shape, V+ by field slots and as hand-written Forth body, Vsub, DivMod₂ with ÷₂; tuple-typed signature slots, call-row splicing of tuple variables, arity and stack-effect errors in vectors-wrong.flt; fixtures, README section (SVG), demo page 14-tuples.

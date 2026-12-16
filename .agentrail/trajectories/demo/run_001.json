@@ -1,0 +1,11 @@
+{
+  "task_type": "demo",
+  "state": {
+    "number": 24,
+    "step": "tuple-showcase"
+  },
+  "action": "parser SLOTS field expansion, SLOT-TEXT/+SLOT in compiler, ARGS? splicing, XWIDE for ÷₂, lexer IDLEN/÷, render-flt-svg via .venv",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-15T16:07:15"
+}
