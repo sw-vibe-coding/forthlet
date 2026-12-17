@@ -1,8 +1,9 @@
 number = 30
 slug = "macro-design-final"
-status = "in-progress"
+status = "completed"
 description = "Read docs/macros.md. Settle its open questions with the user (macro marker !,..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T13:23:41"
-commits = []
+completed_at = "2026-12-16T19:06:43"
+commits = ["d7b40fc2f512a9cb4903c3e26802281eb36c428d"]

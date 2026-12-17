@@ -1,0 +1,1 @@
+Macro design final: names end in ! (Rust convention; ? left for predicates), ⌜ ⌝ quotes final with ASCII 'quote … end quote', brace rule (holes vs pass-through slots), limits depth 64 + 64 KiB (MACRO-DEPTH, MACRO-BYTES), compile-time host calls behind --allow; Macros section in docs/language-reference.md; examples and demo pages renamed ? to !.
