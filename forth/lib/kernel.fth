@@ -31,6 +31,7 @@ PRIM: CLOSE-FILE PRIM: SAVE-IMAGE
 PRIM: (PRIM)    PRIM: (UNDEFINED) PRIM: (OK)
 PRIM: LSHIFT    PRIM: RSHIFT    PRIM: (EVALUATE)
 PRIM: (ABORT)
+PRIM: HOST
 
 \ ---- The outer interpreter ----
 \ INTERPRET ( -- ) interpret or compile each token of the line.

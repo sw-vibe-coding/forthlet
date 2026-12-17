@@ -229,7 +229,11 @@ Early, and mid-rebuild:
   prompt, a pasted 2D definition compiles too: rows that open a rail
   (`╭`) keep the REPL reading (an `…` prompt) until every rail is
   closed, a one-row `▪ … ⟵ …` compiles from its line, and
-  `Power(2, 10)` calls through the registry.
+  `Power(2, 10)` calls through the registry. Host calls reach the machine
+  when granted: `forthlet --allow net,fs,exec` lets `HTTP-GET`, `DIR` and
+  `RUN` (and Tuplet verbs over them, `examples/host-*.flt`) fetch a page,
+  list a directory and run a command; nothing is granted by default
+  ([docs/host-calls.md](docs/host-calls.md)).
 
 The plan, step by step: [`docs/forth-first-plan.md`](docs/forth-first-plan.md);
 the Forth's design: [`docs/new-forth-design.md`](docs/new-forth-design.md).

@@ -101,6 +101,7 @@ prims! {
     RShift = "RSHIFT";
     EvalPush = "(EVALUATE)";
     Abort = "(ABORT)";
+    Host = "HOST";
 }
 
 impl Prim {
@@ -505,6 +506,26 @@ impl Vm {
             Abort => {
                 let msg = self.string_arg()?;
                 return Err(Fault::Abort(msg).into());
+            }
+            Host => {
+                let max = self.upop()?;
+                let buf = self.upop()?;
+                let req = self.string_arg()?;
+                let (mut ior, mut reply) = match &self.host {
+                    Some(h) => (h.0)(&req),
+                    None => (crate::HOST_UNSUPPORTED, format!("no host calls here: {req}").into_bytes()),
+                };
+                if reply.len() > max as usize {
+                    reply.truncate(max as usize);
+                    if ior == crate::HOST_OK {
+                        ior = crate::HOST_TRUNCATED;
+                    }
+                }
+                for (i, b) in reply.iter().enumerate() {
+                    self.cstore(buf + i as u32, *b)?;
+                }
+                self.upsh(reply.len() as u32)?;
+                self.upsh(ior)?;
             }
             Include => {
                 let a = self.word()?;

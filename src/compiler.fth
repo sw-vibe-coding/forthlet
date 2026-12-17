@@ -511,9 +511,12 @@ VARIABLE TV-REC
   LOOP ;
 \ ARG+ ( n v -- n+1 ) argument n of the call.
 : ARG+  OVER 16 < IF OVER CELLS ARGV + ! ELSE DROP THEN 1+ ;
-\ ARGS? ( n -- n' -1 | n 0 ) one argument: a number, or a tuple variable,
-\ spliced in as its cells (plot⎛coord₂ …⎠: docs/language-reference.md).
+\ ARGS? ( n -- n' -1 | n 0 ) one argument: a number; a tuple variable,
+\ spliced in as its cells (plot⎛coord₂ …⎠: docs/language-reference.md); or
+\ a string, spliced in as text ( addr len ) in the source buffer ("" stays
+\ two quotes).
 : ARGS?
+  K-STR K? IF CUR T.START 1+ ARG+  CUR T.LEN 2 - ARG+  ADV -1 EXIT THEN
   K-ID K? IF CUR TVAR# ELSE 0 THEN IF                ( n j )
     CUR TVAL ?DUP 0= IF DROP ." error: " CUR .NAME ."  has no values" CR 0 EXIT THEN
     SWAP TVN 0 ?DO SWAP OVER I 2* + TOK TNUM ARG+ SWAP LOOP DROP ADV -1 EXIT THEN

@@ -17,7 +17,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 xcomp() { # boot-args... out
   local out=${*: -1}
-  "$bin" "${@:1:$#-1}" lib/xcomp.fth \
+  "$bin" --allow fs "${@:1:$#-1}" lib/xcomp.fth \
     -e "XC-COMPILE INCLUDE lib/kernel.fth" -e "XC-SAVE $out" -e BYE </dev/null
 }
 

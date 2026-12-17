@@ -98,3 +98,38 @@ fn raw_flt_input_is_still_forth() {
     let out = piped(&format!("INCLUDE tuplet.fth\nFLT{{\n{POWER}Power(2, 3)\n}}FLT\nFLT-SRC TUPLET\n"));
     assert_eq!(out.trim(), "8");
 }
+
+#[cfg(unix)]
+#[test]
+fn host_calls_need_allow() {
+    let src = r#"S" echo hi; exit 3" RUN . TYPE"#;
+    let denied = forthlet(&["-e", src]);
+    assert_eq!(
+        String::from_utf8_lossy(&denied.stdout),
+        "-1 host call proc.run not allowed: start forthlet with --allow exec"
+    );
+    let allowed = forthlet(&["--allow", "exec", "-e", src]);
+    assert_eq!(String::from_utf8_lossy(&allowed.stdout), "3 hi\n");
+    let dir = forthlet(&["--allow", "fs", "-e", r#"S" ../../../images" DIR . LINES ."#]);
+    let out = String::from_utf8_lossy(&dir.stdout).to_string();
+    assert!(out.starts_with("0 ") && out.trim() != "0 0", "{out}");
+}
+
+#[test]
+fn written_files_need_allow_fs() {
+    let dir = std::env::temp_dir().join(format!("forthlet-w-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("w.txt").display().to_string();
+    let src = format!(r#"S" {path}" W/O CREATE-FILE DROP CLOSE-FILE DROP"#);
+    let out = forthlet(&["-e", &src]);
+    assert!(String::from_utf8_lossy(&out.stderr).contains("--allow fs"));
+    assert!(!std::path::Path::new(&path).exists());
+    forthlet(&["--allow", "fs", "-e", &src]);
+    assert!(std::path::Path::new(&path).exists());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn bad_allow_is_a_usage_error() {
+    assert_eq!(forthlet(&["--allow", "disk"]).status.code(), Some(2));
+}

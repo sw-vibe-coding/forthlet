@@ -71,12 +71,20 @@ function ensureTuplet() {
 }
 
 // A line such as Power(2, 10) is a Tuplet call: it runs through the
-// registry (TUPLET checks the arity). Anything else is Forth.
-const CALL = /^\s*[^\s()"]+\(.*\)\s*$/;
+// registry (TUPLET checks the arity). Anything else is Forth. The name
+// starts with a letter, so .( text) stays Forth. A call with a string
+// argument, Ls("examples"), goes as raw source (FLT{ … }FLT): S" cannot
+// hold a quote.
+const CALL = /^\s*\p{L}[^\s()"]*\(.*\)\s*$/u;
 function sendLine(line) {
-  if (CALL.test(line) && !line.includes('"')) {
+  if (CALL.test(line)) {
     ensureTuplet();
-    send(`S" ${line.trim()}" TUPLET`);
+    if (line.includes('"')) {
+      send(`FLT{\n${line.trim()}\n}FLT`, true);
+      send("FLT-SRC TUPLET");
+    } else {
+      send(`S" ${line.trim()}" TUPLET`);
+    }
   } else {
     send(line);
   }
@@ -193,8 +201,13 @@ const WAITING = {
   "stages-1-source.flt": "macros (Fold?): steps 30–32",
   "stages-2-expanded.flt": "variadic slots (xsːℤ…): step 31",
 };
+// Examples that compile but whose host calls only the CLI answers.
+const HOSTED = Object.fromEntries(
+  ["host-fetch.flt", "host-dir.flt", "host-run.flt"].map((n) => [n, "host calls need the forthlet CLI with --allow; here they give -1"]),
+);
 const DECLARES = new Set(["typed-var.flt", "tuple-var.flt"]);
 function label(name) {
+  if (HOSTED[name]) return `${name}  ✓ compiles (${HOSTED[name]})`;
   if (WAITING[name]) return `${name}  (design sketch: ${WAITING[name]})`;
   if (DECLARES.has(name)) return `${name}  (declarations: no verbs)`;
   if (name === "inline-forth-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: call Twice(5))`;

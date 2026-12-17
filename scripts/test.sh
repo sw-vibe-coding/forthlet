@@ -977,3 +977,22 @@ plot-splicing => SHAPE plot-splicing OK
 flow-notation => SHAPE flow-notation OK
 approx-predicate => SHAPE approx-predicate OK" \
   "${ROOT_DIR}/scripts/demo.sh" run source-shapes
+
+# Host calls (docs/host-calls.md): the demos compile; with no --allow
+# every call is refused; with --allow exec the shell runs.
+for f in host-fetch host-dir host-run host-files; do
+  if new_only "forthlet stages $f"; then
+    if (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/$f.flt </dev/null 2>&1) | grep -q PERR; then
+      echo "FAIL: forthlet stages $f reports PERR"; exit 1
+    fi
+    echo "PASS: forthlet stages $f"
+  fi
+done
+host_run() { # flags... : the call rows' output of examples/host-run.flt, on one line
+  (cd "${ROOT_DIR}" && forth/target/debug/forthlet "$@" --stages examples/host-run.flt </dev/null 2>&1) |
+    sed -n '/^== 4/,$p' | grep -v '^[:=]' | tr -s ' \n' '  ' | sed 's/ $//'
+}
+new_only "forthlet host run refused" && check_command "forthlet host run refused" \
+  "host call proc.run not allowed: start forthlet with --allow exec -1 0 0" host_run
+new_only "forthlet host run allowed" && check_command "forthlet host run allowed" \
+  "hello from the shell 3 -1 0" host_run --allow exec

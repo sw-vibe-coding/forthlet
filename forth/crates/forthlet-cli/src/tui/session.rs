@@ -11,6 +11,8 @@ pub const BUDGET: u64 = 2_000_000_000;
 pub struct Session {
     vm: Vm,
     pub budget: u64,
+    /// The host calls granted (--allow); nothing by default.
+    caps: crate::host::Caps,
 }
 
 /// What compiling a piece of 2D source gave.
@@ -56,13 +58,21 @@ impl Session {
     pub fn new() -> Result<Session, String> {
         let mut vm = crate::boot_vm(None, false)?;
         vm.include = crate::resolve;
-        let mut s = Session { vm, budget: BUDGET };
+        let mut s = Session { vm, budget: BUDGET, caps: crate::host::Caps::default() };
+        s.allow(s.caps);
         s.eval("INCLUDE boot.fth");
         let out = s.eval("INCLUDE tuplet.fth");
         if out.contains('?') && out.contains("tuplet") {
             return Err(format!("loading tuplet.fth: {out}"));
         }
         Ok(s)
+    }
+
+    /// Grant host calls (docs/host-calls.md); `fs` also lets written files
+    /// reach the disk.
+    pub fn allow(&mut self, caps: crate::host::Caps) {
+        self.caps = caps;
+        self.vm.host = Some(crate::host::host_fn(caps));
     }
 
     /// Interpret `text` (one or more lines) and return what it printed.
@@ -74,7 +84,9 @@ impl Session {
             let status = self.vm.run(self.budget);
             out.extend(self.vm.take_output());
             for (name, data) in self.vm.take_written_files() {
-                if let Err(e) = std::fs::write(&name, &data) {
+                if !self.caps.fs {
+                    out.extend(format!("not writing {name}: start forthlet with --allow fs\n").bytes());
+                } else if let Err(e) = std::fs::write(&name, &data) {
                     out.extend(format!("{name}: {e}\n").bytes());
                 }
             }
@@ -102,7 +114,7 @@ impl Session {
     /// as in the browser demo. Anything else is Forth.
     pub fn line(&mut self, line: &str) -> String {
         if is_call(line) {
-            self.eval(&format!("S\" {}\" TUPLET", line.trim()))
+            self.eval(&call_forth(line))
         } else {
             self.eval(line)
         }
@@ -147,15 +159,26 @@ impl Session {
     }
 }
 
-/// `name(args)` with no quote: a Tuplet call.
+/// `name(args)`, the name starting with a letter: a Tuplet call (`.( hi)`
+/// and `S" x(1)" TYPE` are Forth).
 pub fn is_call(line: &str) -> bool {
     let t = line.trim();
     let Some(open) = t.find('(') else { return false };
     let name = &t[..open];
-    !name.is_empty()
+    name.chars().next().is_some_and(char::is_alphabetic)
         && !name.contains(|c: char| c.is_whitespace() || c == ')' || c == '"')
         && t.ends_with(')')
-        && !t.contains('"')
+}
+
+/// The Forth that runs a call row: through `S" … "`, or, when the call
+/// holds a quote (a string argument), as raw source between FLT{ and }FLT.
+pub fn call_forth(call: &str) -> String {
+    let call = call.trim();
+    if call.contains('"') {
+        format!("FLT{{\n{call}\n}}FLT\nFLT-SRC TUPLET")
+    } else {
+        format!("S\" {call}\" TUPLET")
+    }
 }
 
 #[cfg(test)]
@@ -171,6 +194,9 @@ mod tests {
         assert!(!is_call(": SQ DUP * ;"));
         assert!(!is_call("( a comment )"));
         assert!(!is_call("S\" x(1)\" TYPE"));
+        assert!(!is_call(".( hi)"));
+        assert!(is_call("Ls(\"examples\")"));
+        assert!(call_forth("Ls(\"a\")").starts_with("FLT{\n"));
     }
 
     #[test]

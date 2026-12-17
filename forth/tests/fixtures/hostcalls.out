@@ -1,0 +1,7 @@
+2 host call net.get not allowed: start forthlet with --allow net
+2 host call fs.dir not allowed: start forthlet with --allow fs
+2 host call env.get not allowed: start forthlet with --allow env
+-1 host call proc.run not allowed: start forthlet with --allow exec
+0 2 1 
+-12 out
+3 no host service frob

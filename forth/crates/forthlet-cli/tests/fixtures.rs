@@ -78,6 +78,7 @@ fn xcomp(boot: &[&str], tag: &str) -> Vec<u8> {
     let out = std::env::temp_dir().join(format!("forthlet-xcomp-{}-{tag}.img", std::process::id()));
     let status = Command::new(env!("CARGO_BIN_EXE_forthlet"))
         .current_dir(&root)
+        .args(["--allow", "fs"])
         .args(boot)
         .arg("lib/xcomp.fth")
         .args(["-e", "XC-COMPILE INCLUDE lib/kernel.fth"])

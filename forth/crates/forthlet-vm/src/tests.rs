@@ -437,3 +437,36 @@ fn prompt_follows_typed_lines_not_included_ones() {
         "1 2 3  ok\n4  ok\n"
     );
 }
+
+/// Boot, set a host, interpret `src`; (output, stack).
+fn with_host(src: &str, host: Option<HostFn>) -> (String, Vec<i32>) {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    vm.host = host;
+    vm.feed(src.as_bytes());
+    vm.close_input();
+    assert_eq!(vm.run(1_000_000), Status::Halted, "for {src:?}");
+    (String::from_utf8_lossy(&vm.take_output()).into(), vm.stack())
+}
+
+#[test]
+fn host_answers_a_request_into_the_buffer() {
+    let host = HostFn(std::sync::Arc::new(|req: &str| match req {
+        "ping" => (HOST_OK, b"pong".to_vec()),
+        _ => (HOST_FAILED, format!("no {req}").into_bytes()),
+    }));
+    // ( req u buf max -- n ior ), then TYPE the reply.
+    // The request is read and sent inside one word: WORD's buffer is reused.
+    let src = ": B HERE @ 200 + ;
+               : Q WORD DUP 1 + SWAP C@ B 64 HOST ;
+               : Q2 WORD DUP 1 + SWAP C@ B 2 HOST ;
+               Q ping . B SWAP TYPE
+               Q frob . B SWAP TYPE
+               Q2 ping . B SWAP TYPE";
+    let (out, stack) = with_host(src, Some(host));
+    assert_eq!(out, "0 pong1 no frob4 po");
+    assert!(stack.is_empty());
+    // No host: every request is unsupported.
+    let (out, _) = with_host(": B HERE @ 200 + ; : Q WORD DUP 1 + SWAP C@ B 64 HOST ; Q ping . B SWAP TYPE", None);
+    assert_eq!(out, "3 no host calls here: ping");
+}

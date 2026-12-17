@@ -132,6 +132,29 @@ impl From<Fault> for Trap {
 
 pub(crate) type R<T = ()> = Result<T, Trap>;
 
+/// `HOST ( req u buf max -- n ior )`: the host answers a request line
+/// (`net.get URL`, `fs.dir PATH`, ...) with an ior and reply bytes.
+/// The host's answer to one request: an ior and the reply bytes.
+pub type HostAnswer = (u32, Vec<u8>);
+
+#[derive(Clone)]
+pub struct HostFn(pub std::sync::Arc<dyn Fn(&str) -> HostAnswer + Send + Sync>);
+
+impl std::fmt::Debug for HostFn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("HostFn")
+    }
+}
+
+/// `HOST` iors: it worked; it failed (the reply is the message); the
+/// host refused (a capability not granted); no such service here; the
+/// reply was cut to the buffer.
+pub const HOST_OK: u32 = 0;
+pub const HOST_FAILED: u32 = 1;
+pub const HOST_DENIED: u32 = 2;
+pub const HOST_UNSUPPORTED: u32 = 3;
+pub const HOST_TRUNCATED: u32 = 4;
+
 /// The machine.
 #[derive(Debug, Clone)]
 pub struct Vm {
@@ -164,6 +187,9 @@ pub struct Vm {
     quit_body: Option<u32>,
     /// How `INCLUDE` finds a file's text (set by the host).
     pub include: fn(&str) -> Option<Vec<u8>>,
+    /// How `HOST` asks the host program (set by the host; `None`: every
+    /// request gets [`HOST_UNSUPPORTED`]). See docs/host-calls.md.
+    pub host: Option<HostFn>,
     /// Open files (`fileid` is index + 1).
     files: Vec<Option<files::OpenFile>>,
     /// Files written and closed, for the host to store.
@@ -208,6 +234,7 @@ impl Vm {
             more: false,
             quit_body: None,
             include: |_| None,
+            host: None,
             files: Vec::new(),
             written: Vec::new(),
             saved: Default::default(),

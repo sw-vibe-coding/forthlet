@@ -1,6 +1,6 @@
 number = 26
 slug = "host-calls-and-desktop"
-status = "pending"
+status = "in-progress"
 description = "User request (2026-12-14): 2D syntax demos for fetching web content and makin..."
 role = "production"
 context_files = []

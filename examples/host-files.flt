@@ -1,0 +1,14 @@
+# Write a file and read it back, with Forth's file words in inline Forth
+# (docs/host-calls.md). Without forthlet --allow fs, the file is kept in
+# the session only and never reaches the disk.
+     ▪ text ───‣ ⎛addr len⎠
+
+# Save: create (or replace) the file and write the text; ior 0 when it
+# worked.
+     ▪ Save ⎛nameːtext  bodyːtext⎠ ───‣ ⎛iorːℤ⎠  ⟵ forth ⟦ 2SWAP W/O CREATE-FILE ?DUP IF NIP NIP NIP ELSE >R R@ WRITE-FILE R> CLOSE-FILE OR THEN ⟧
+
+# Cat: print a file (up to 64 KiB); ior 0 when it worked.
+     ▪ Cat ⎛nameːtext⎠ ───‣ ⎛iorːℤ⎠  ⟵ forth ⟦ R/O OPEN-FILE ?DUP IF NIP ELSE >R HOST-BUF DUP HOST-MAX R@ READ-FILE R> CLOSE-FILE DROP >R TYPE CR R> THEN ⟧
+
+Save("forthlet-notes.txt", "Forthlet wrote this.")
+Cat("forthlet-notes.txt")

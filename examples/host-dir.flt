@@ -1,0 +1,13 @@
+# List a directory, like ls or dir (docs/host-calls.md). Run with
+# forthlet --allow fs.
+     ▪ text ───‣ ⎛addr len⎠
+
+# The bridge: DIR ( path u -- addr u ior ), the names sorted, one per
+# line; directories end in /.
+     ▪ Dir ⎛pathːtext⎠ ───‣ ⎛namesːtext  iorːℤ⎠  ⟵ prim/forth "DIR"
+
+# Ls prints the listing and gives the number of names (−1, and the
+# host's message, if it was refused).
+     ▪ Ls ⎛pathːtext⎠ ───‣ ⎛nːℤ⎠  ⟵ forth ⟦ DIR IF TYPE CR -1 ELSE 2DUP TYPE LINES THEN ⟧
+
+Ls("images")

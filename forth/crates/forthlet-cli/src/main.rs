@@ -8,6 +8,7 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
 mod glyphs;
+mod host;
 mod rows;
 mod tui;
 
@@ -27,6 +28,8 @@ const USAGE: &str = "usage: forthlet [options] [file ...]
       --stages FILE  show a .flt file's stages (source, lowered Forth, compiled) and exit
       --no-glyphs    do not expand aliases in lines typed at the REPL
       --tui [FILE]   the 2D editor over a REPL, one VM (FILE: a .flt to edit)
+      --allow LIST   grant host calls: net, fs, exec, env, or all (comma-separated;
+                     nothing by default; fs also covers writing files)
   -V, --version      print the version and exit
   -h, --help         print this help and exit";
 
@@ -40,6 +43,7 @@ struct Args {
     stage_a: bool,
     no_glyphs: bool,
     tui: bool,
+    caps: host::Caps,
 }
 
 fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
@@ -60,6 +64,7 @@ fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
             "--stage-a" => a.stage_a = true,
             "--no-glyphs" => a.no_glyphs = true,
             "--tui" => a.tui = true,
+            "--allow" => a.caps.allow(&it.next().ok_or("--allow needs LIST")?)?,
             "--glyphs" => {
                 print!("{}", glyphs::listing());
                 return Ok(None);
@@ -107,7 +112,7 @@ fn main() -> ExitCode {
             eprintln!("forthlet: --tui takes one FILE to edit\n{USAGE}");
             return ExitCode::from(2);
         }
-        return match tui::run(args.files.first().cloned(), &args.evals) {
+        return match tui::run(args.files.first().cloned(), &args.evals, args.caps) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("forthlet: {e}");
@@ -134,6 +139,7 @@ fn main() -> ExitCode {
         return ExitCode::from(1);
     }
     vm.include = resolve;
+    vm.host = Some(host::host_fn(args.caps));
     if !args.bare {
         vm.feed(b"INCLUDE boot.fth\n");
     }
@@ -173,7 +179,9 @@ fn main() -> ExitCode {
         used += vm.steps - before;
         let _ = stdout.write_all(&vm.take_output());
         for (name, data) in vm.take_written_files() {
-            if let Err(e) = std::fs::write(&name, &data) {
+            if !args.caps.fs {
+                eprintln!("forthlet: not writing {name}: start forthlet with --allow fs");
+            } else if let Err(e) = std::fs::write(&name, &data) {
                 eprintln!("forthlet: {name}: {e}");
             }
         }

@@ -91,7 +91,7 @@ pub fn compile_text(block: &str) -> String {
 
 /// The Forth that runs a call row.
 pub fn call_text(call: &str) -> String {
-    format!("S\" {call}\" TUPLET\n")
+    format!("{}\n", crate::tui::session::call_forth(call))
 }
 
 #[cfg(test)]

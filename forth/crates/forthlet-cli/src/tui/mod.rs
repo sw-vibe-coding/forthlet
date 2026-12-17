@@ -702,7 +702,7 @@ fn sample_call(verb: &str, lowered: &str) -> String {
 }
 
 /// Run the app in the terminal until Ctrl-Q.
-pub fn run(path: Option<String>, evals: &[String]) -> Result<(), String> {
+pub fn run(path: Option<String>, evals: &[String], caps: crate::host::Caps) -> Result<(), String> {
     use ratatui::crossterm::{
         event::{KeyboardEnhancementFlags, PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags},
         execute,
@@ -712,6 +712,7 @@ pub fn run(path: Option<String>, evals: &[String]) -> Result<(), String> {
         Some(p) => App::open(p)?,
         None => App::new(DEFAULT, None)?,
     };
+    app.session.allow(caps);
     for e in evals {
         app.eval(e);
     }

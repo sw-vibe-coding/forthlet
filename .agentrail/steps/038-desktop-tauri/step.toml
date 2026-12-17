@@ -1,0 +1,9 @@
+number = 38
+slug = "desktop-tauri"
+status = "pending"
+description = "Read docs/host-calls.md (Desktop app, Still to do). Build forthlet as a deskt..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T17:28:09"
+task_type = "design"
+commits = []
