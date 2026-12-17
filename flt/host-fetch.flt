@@ -1,0 +1,27 @@
+# Fetch a web page and count its lines (docs/host-calls.md). The host
+# fetches: run with forthlet --allow net. Text is two cells, an address
+# and a length, so it is a tuple, and a string in a call row splices in
+# as both.
+     ▪ text ───‣ ⎛addr len⎠
+
+# The bridge: HTTP-GET ( url u -- addr u ior ), ior 0 when it worked.
+     ▪ Fetch ⎛urlːtext⎠ ───‣ ⎛bodyːtext  iorːℤ⎠  ⟵ prim/forth "HTTP-GET"
+
+# Count the newlines in a text, one byte at a time.
+                                                    ╭
+                                                    ┊ 0 ⟶
+     ▪ Lines ⎛sːtext⎠ ───‣ ⎛nːℤ⎠  ⟵                 ┊ loop i over 1‥s.len
+                                                    ┊    forth ⟦ {s.addr} {i} + 1- C@ 10 = NEGATE ⟧ ❪+❫⟶
+                                                    ╰
+# Fetch and count in one verb; −1 if the fetch failed or was refused.
+     ▪ PageLines ⎛urlːtext⎠ ───‣ ⎛nːℤ⎠  ⟵ forth ⟦ HTTP-GET IF 2DROP -1 ELSE LINES THEN ⟧
+
+PageLines("https://example.com")
+
+# To come: PageLines in rows that call Fetch and Lines (calls inside a
+# rail are not compiled yet).
+#                                                   ╭
+#                                                   ┊ body , ior ⟵ Fetch(url)
+#    ▪ PageLines ⎛urlːtext⎠ ───‣ ⎛nːℤ⎠  ⟵           ┊ Lines(body) ⟶     iff ior is zero
+#                                                   ┊ −1 ⟶              otherwise
+#                                                   ╰

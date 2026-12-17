@@ -1,0 +1,16 @@
+# Run a command through the shell (docs/host-calls.md). Run with
+# forthlet --allow exec.
+     ▪ text ───‣ ⎛addr len⎠
+
+# The bridge: RUN ( cmd u -- addr u status ), the output (stdout, then
+# stderr) and the exit status (−1 if the host refused).
+     ▪ Run ⎛cmdːtext⎠ ───‣ ⎛outːtext  statusːℤ⎠  ⟵ prim/forth "RUN"
+
+# Sh prints the output and gives the exit status; Succeeds is ⊤ when the
+# command exits 0.
+     ▪ Sh ⎛cmdːtext⎠ ───‣ ⎛statusːℤ⎠  ⟵ forth ⟦ RUN DUP 0< IF >R TYPE CR R> ELSE >R TYPE R> THEN ⟧
+     ▪ Succeeds ⎛cmdːtext⎠ ───‣ ⎛okː𝔹⎠  ⟵ forth ⟦ RUN NIP NIP 0= ⟧
+
+Sh("echo hello from the shell; exit 3")
+Succeeds("true")
+Succeeds("false")
