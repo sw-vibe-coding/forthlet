@@ -1,6 +1,7 @@
 # Macros: Tuplet code that writes Tuplet code
 
-Status: design, decisions recorded (2026-12-09). The examples in `examples/macro-*.flt`
+Status: design, final (step 30, 2026-12-16; first recorded 2026-12-09).
+The language reference has the summary (Macros). The examples in `examples/macro-*.flt`
 use the syntax proposed here; the live demo's "Macros" example runs each
 one lowered by hand to Forth, with the expansion shown. Nothing parses
 these yet: the plan at the end says when.
@@ -11,14 +12,14 @@ A macro runs at **compile time** and produces code. It removes
 boilerplate the way Rust's `macro_rules!` and procedural macros, and
 Lisp's `defmacro`, do:
 
-- **Templating:** one template, many definitions (`Fields?` makes an
+- **Templating:** one template, many definitions (`Fields!` makes an
   accessor per field).
-- **Code generation:** definitions computed from data (`Enum?` makes
+- **Code generation:** definitions computed from data (`Enum!` makes
   constants, a count, and a printer with one case per name).
 - **Higher-order code:** verbs that take verbs, specialised at compile
-  time (`Fold? Sum + 0` makes a summing verb with `+` inlined).
+  time (`Fold! Sum + 0` makes a summing verb with `+` inlined).
 - **Tables to code:** a 2D block of rows becomes checks or dispatch
-  (`Examples?` turns a table into tests).
+  (`Examples!` turns a table into tests).
 
 The macro language is Tuplet itself, 2D layout and inline Forth
 included. There is no second, smaller language for macros.
@@ -27,13 +28,14 @@ included. There is no second, smaller language for macros.
 
 ### Minting and calling
 
-A macro is minted like any verb, and its name ends in `?`, both where it
-is minted and where it is used, so compile-time code is always visible (a call reads as a question to
-the compiler: "Fields? point x y color", what code is that?):
+A macro is minted like any verb, and its name ends in `!`, both where it
+is minted and where it is used, so compile-time code is always visible.
+This is Rust's convention (`println!`, `vec!`). `?` stays free for
+predicates (`Even?`, whose output is `𝔹`):
 
 ```
-▪ Fields? ⎛shapeːname  fieldsːname…⎠ ───‣ ⎛code⎠ ⟵ …
-Fields? point x y color
+▪ Fields! ⎛shapeːname  fieldsːname…⎠ ───‣ ⎛code⎠ ⟵ …
+Fields! point x y color
 ```
 
 Its signature is a mapping, as for every verb. The difference is the
@@ -44,7 +46,7 @@ kinds of its slots: a macro takes **syntax** and gives **code**.
 | `name` | one identifier | `point` |
 | `verb` | a verb or operator, as a value | `+`, `×`, `Square` |
 | `ℤ`, `ℝ`, … | a compile-time constant | `0`, `−2` |
-| `block` | the 2D block hanging off the call (rows on a rail) | the table in `Examples?` |
+| `block` | the 2D block hanging off the call (rows on a rail) | the table in `Examples!` |
 | `code` | a quote | `⌜ … ⌝` |
 | `kind…` | zero or more of that kind, to the end of the row | `fieldsːname…` |
 
@@ -61,10 +63,18 @@ whole 2D definition, rails included, with its layout intact
 it produces, so a quote can be placed anywhere and its rails still line
 up.
 
+The ASCII spelling is `quote … end quote`. `quote` stands where `⌜`
+would, and the last letter of the closing `quote` where `⌝` would, so
+the two words mark the same rectangle. The input method types the
+glyphs with `:q(` and `:q)`.
+
 Inside a quote, `{x}` is a **hole**, filled with the value of slot or
 local `x` at expansion time. `{xs…}` splices a sequence. This is the same
 `{slot}` that inline Forth's `gen` blocks use (step 13), so there is one
-substitution rule. A computed hole such as `{count of names}` is any
+substitution rule. Inside a quote, a brace that names one of the
+macro's slots or locals is a hole, filled at expansion; any other brace,
+and every `{x!}`, is left in the output for the lowering, where it is
+an inline Forth slot of the generated verb. A computed hole such as `{count of names}` is any
 compile-time expression.
 
 ### Emitting
@@ -82,13 +92,17 @@ read 2D source ─▶ lex ─▶ parse ─▶ EXPAND ─▶ check ─▶ compile
                                      └──┘  until no macro calls are left
 ```
 
-1. **Parse** finds `Name?` calls; their argument rows (and any block on
+1. **Parse** finds `Name!` calls; their argument rows (and any block on
    their rail) are kept as syntax, not evaluated.
 2. **Expand** runs the macro's body at compile time: ordinary Tuplet and
    inline Forth, with the macro's arguments as values. The output
    replaces the call and is parsed in turn. Expansion repeats until no
-   calls are left, with a depth limit (64) that names the macro chain
-   when it is hit.
+   calls are left. Two limits stop a runaway macro, and the error names
+   the macro chain (`Fold! at 9:6 → Compose! at 3:1 → …`): depth 64,
+   and 64 KiB of generated text per top-level call. They are Forth
+   `VALUE`s, `MACRO-DEPTH` and `MACRO-BYTES`, so a file can raise them
+   (`1000 TO MACRO-DEPTH`). Loops inside a body are bounded by
+   `--max-steps`, as all Forth is.
 3. **Check and compile** see only expanded code, so the arity checker,
    registry and compiler need nothing new.
 
@@ -105,12 +119,20 @@ Rust's mixed-site hygiene. Hygiene is the default; `{!x}` is the escape
 hatch, for a macro that means to define or capture a name the caller
 didn't pass.
 
+### Host calls during expansion
+
+A macro body may make host calls (docs/host-calls.md): embed a file,
+or mint a verb per name in a directory. They pass the same gate as at
+run time, refused unless forthlet was started with `--allow`, so
+expanding untrusted source reaches nothing by default. `Expand!` lists
+each host call an expansion made (`| host fs.dir images`).
+
 ### Seeing what a macro did
 
-- `Expand? ⟦ … ⟧` (and `EXPAND` in the REPL) prints the expansion of
+- `Expand! ⟦ … ⟧` (and `EXPAND` in the REPL) prints the expansion of
   one call without running it, like `cargo expand` or `macroexpand-1`.
 - Errors in expanded code name both places: `error: arity mismatch …
-  at 6:14 in the expansion of Fields? at 9:6`. Every generated token
+  at 6:14 in the expansion of Fields! at 9:6`. Every generated token
   carries the position of the quote it came from and the call that used
   it.
 
@@ -122,8 +144,8 @@ the same four stages, and each one can be shown:
 | Stage | What it is | Shown by |
 |---|---|---|
 | 1. Source | the 2D code you write: macro calls, verbs, inline Forth | the `.flt` file |
-| 2. Expanded | every macro call replaced by the code it generates: 2D Forthlet (a filled-in quote, positioned at the call), or Forth for a pure-Forth macro body | `Expand?` (Tuplet), `EXPAND` (Forth), `--stages` |
-| 3. Lowered | the Forth source each 2D definition becomes; inline Forth (`forth ⟦ ⟧`, `gen`) is copied in as it is, with `{slots}` filled | `Lower?`, `--stages` |
+| 2. Expanded | every macro call replaced by the code it generates: 2D Forthlet (a filled-in quote, positioned at the call), or Forth for a pure-Forth macro body | `Expand!` (Tuplet), `EXPAND` (Forth), `--stages` |
+| 3. Lowered | the Forth source each 2D definition becomes; inline Forth (`forth ⟦ ⟧`, `gen`) is copied in as it is, with `{slots}` filled | `Lower!`, `--stages` |
 | 4. Compiled | the threaded code in the dictionary | `SEE name`, `--stages` |
 
 A definition with no macro calls has the same stage 1 and stage 2; a
@@ -134,8 +156,8 @@ source row in stage 1.
 
 Worked example (the live demo's "Stages" example):
 
-1. Source (`examples/stages-1-source.flt`): `Fold? Total + 0` and
-   `Fold? Squares ⟦ DUP * + ⟧ 0`, one with an operator and one with
+1. Source (`examples/stages-1-source.flt`): `Fold! Total + 0` and
+   `Fold! Squares ⟦ DUP * + ⟧ 0`, one with an operator and one with
    inline Forth as the operator.
 2. Expanded (`examples/stages-2-expanded.flt`): two 2D verbs on rails,
    `▪ Total ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠`, whose loop variable became `x·1` and
@@ -152,10 +174,10 @@ implementation step adds its own stage view, with a fixture:
 
 | Step | Adds |
 |---|---|
-| 12 power-compiled | stages 3 and 4 for 2D verbs: `LOWER-FLT` and `SEE Power`; `forthlet --stages file.flt` (done; the Tuplet-level `Lower?` comes with the macro steps) |
+| 12 power-compiled | stages 3 and 4 for 2D verbs: `LOWER-FLT` and `SEE Power`; `forthlet --stages file.flt` (done; the Tuplet-level `Lower!` comes with the macro steps) |
 | 14 inline-forth-impl | inline Forth in stage 3, copied in with `{slots}` filled |
 | 15 browser-demo-and-docs | a Stages view on the live page: the four stages side by side, rows linked across them |
-| 31 macro-templates | stage 2: `Expand?`, with call and quote positions; `stages-2-expanded.flt` parses and equals the expander's output |
+| 31 macro-templates | stage 2: `Expand!`, with call and quote positions; `stages-2-expanded.flt` parses and equals the expander's output |
 | 32 macro-procedural | stage 2 for procedural macros and hygiene renames |
 
 ## How it lowers to Forth
@@ -169,8 +191,8 @@ Forth already has compile-time execution, so the lowering is direct:
 | `⌜ … {x} … ⌝ ⟶` | `GEN{ S" … {0} …" +TEMPLATE` |
 | computed text | `+GEN`, `+GEN-N`, `+GEN-C`, `+GEN-Q` |
 | the expansion replaces the call | `GEN-EVAL`: `EVALUATE` the generated text |
-| `Expand?` | `SHOW-GEN` on: print each `| generated line` first |
-| `Expand? Fold? Sum + 0` | `EXPAND FOLD: SUM + 0`: run the generator dry, print only |
+| `Expand!` | `SHOW-GEN` on: print each `| generated line` first |
+| `Expand! Fold! Sum + 0` | `EXPAND FOLD: SUM + 0`: run the generator dry, print only |
 
 This turn added the standard words these need: `EVALUATE` (a new
 `(EVALUATE)` primitive), `POSTPONE`, `COMPILE,`, `LITERAL`, `CHAR`,
@@ -187,9 +209,9 @@ other source, so it goes through the same 2D rules.
 |---|---|
 | `examples/macro-fields.flt` | templating: one accessor per field |
 | `examples/macro-enum.flt` | code generation: constants, count, and a printer with generated cases |
-| `examples/macro-fold.flt` | higher-order: `Fold` takes a verb; `Fold?` inlines it; `Compose?` |
-| `examples/enum-app.flt` | apps using `Enum?`: a traffic light, rock paper scissors (live demo: "Macros: Enum?") |
-| `examples/fold-app.flt` | an app using `Fold?`: a class report, with inline-Forth operators (live demo: "Macros: Fold?") |
+| `examples/macro-fold.flt` | higher-order: `Fold` takes a verb; `Fold!` inlines it; `Compose!` |
+| `examples/enum-app.flt` | apps using `Enum!`: a traffic light, rock paper scissors (live demo: "Macros: Enum!") |
+| `examples/fold-app.flt` | an app using `Fold!`: a class report, with inline-Forth operators (live demo: "Macros: Fold!") |
 | `examples/macro-examples.flt` | a 2D block argument: a table of examples becomes tests |
 
 ## Demo app
@@ -198,7 +220,7 @@ For a sizeable program that uses everything at once, the source's own 2D
 grid should carry the data:
 
 - **Life** (the cellular automaton). Patterns are drawn in the source as
-  2D blocks, and `Pattern?` turns a drawing into data. A macro unrolls
+  2D blocks, and `Pattern!` turns a drawing into data. A macro unrolls
   the neighbour count, and inline Forth does the bit work (`LSHIFT`,
   `RSHIFT`). It animates in the browser terminal. Recommended first: it
   is visual and small.
@@ -214,10 +236,10 @@ Steps follow the inline Forth steps (13 and 14), because quotes share
 
 1. **macro-forth-foundations.** Done with this design: `EVALUATE`,
    `POSTPONE`, `LITERAL` and the rest, plus `meta.fth`.
-2. **macro-design-final.** Fold the decisions below into
-   docs/language-reference.md.
-3. **macro-templates.** `Name?` calls, `⌜ ⌝` quotes with `{holes}`,
-   `name`, `verb` and variadic slots, the expansion loop, `Expand?`,
+2. **macro-design-final.** Done (step 30): the decisions below are
+   final and in docs/language-reference.md (Macros).
+3. **macro-templates.** `Name!` calls, `⌜ ⌝` quotes with `{holes}`,
+   `name`, `verb` and variadic slots, the expansion loop, `Expand!`,
    and positions in errors. Make `macro-fields.flt` and `macro-fold.flt`
    run from source.
 4. **macro-procedural.** Compile-time bodies with loops and locals,
@@ -227,13 +249,20 @@ Steps follow the inline Forth steps (13 and 14), because quotes share
    live page.
 6. **sudoku-demo.** Later.
 
-## Decisions (2026-12-09)
+## Decisions
 
-1. **Marker:** a macro's name ends in `?`, where it is minted and where
-   it is called (`Fields? point x y color`). A `?` suffix therefore
-   means a macro; Tuplet predicates use another spelling.
-2. **Quotes:** `⌜ ⌝` (typed `:q(` `:q)`), for now.
-3. **Hygiene:** on by default, with `{!x}` as the escape hatch.
+Recorded 2026-12-09 and made final in step 30 (2026-12-16):
+
+1. **Marker:** a macro's name ends in `!`, where it is minted and where
+   it is called (`Fields! point x y color`), as in Rust. The first
+   choice, `?`, moved to predicates (`Even?`).
+2. **Quotes:** `⌜ ⌝` rectangles, final, typed `:q(` `:q)`; the ASCII
+   spelling is `quote … end quote`.
+3. **Hygiene:** on by default, with `{!x}` as the escape hatch. A brace
+   naming a macro slot or local is a hole; other braces pass through.
 4. **Bodies:** a macro body may be pure Forth (a `gen` block, with
    Forth's full compile-time power) or 2D Forthlet with inline Forth.
-5. **Limits:** expansion depth 64, for now.
+5. **Limits:** depth 64 and 64 KiB of generated text per top-level
+   call (`MACRO-DEPTH`, `MACRO-BYTES`); the error names the chain.
+6. **Host calls:** allowed while expanding, behind the same `--allow`
+   gate as at run time; `Expand!` lists them.

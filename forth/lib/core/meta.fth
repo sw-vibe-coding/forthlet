@@ -50,7 +50,7 @@ VARIABLE DRY  0 DRY !
   SHOW-GEN @ IF ." | " OVER OVER TYPE CR THEN EVALUATE ;
 \ EXPAND ( "generator" "args..." -- ) show what a code generator (a
 \ macro, lowered) would generate, without defining anything: the
-\ Forth form of Tuplet's Expand?, like cargo expand or macroexpand-1.
+\ Forth form of Tuplet's Expand!, like cargo expand or macroexpand-1.
 : EXPAND  -1 DRY !  ' EXECUTE  0 DRY ! ;
 
 \ ---- Templates: text with {0}..{9} holes --------------------------------------

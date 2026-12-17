@@ -1,6 +1,6 @@
 number = 30
 slug = "macro-design-final"
-status = "pending"
+status = "in-progress"
 description = "Read docs/macros.md. Settle its open questions with the user (macro marker !,..."
 role = "production"
 context_files = []

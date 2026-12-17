@@ -106,6 +106,8 @@ name and code point here; the literal rendered examples live in
 | Separator | `,` | same | same |
 | Slot | `_` | same | same |
 | Comment | `#` | same | same |
+| Quote (macros) | TOP LEFT CORNER U+231C, TOP RIGHT CORNER U+231D | `:q(` `:q)` to type; `quote … end quote` in source | none |
+| Macro name | a name ending in `!` (`Fold!`) | same | none |
 
 Useful language glyphs are also expected to fold into canonical names:
 
@@ -643,6 +645,9 @@ Examples:
 The extensibility target is that a Tuplet user can grow a readable DSL
 without leaving Tuplet.
 
+The templates above are the motivating sketch; the mechanism is macros
+(next section), whose templates are quotes with holes.
+
 ## Inline Forth
 
 Status: implemented (step 16; designed in step 15). The worked
@@ -752,6 +757,91 @@ Square (x:Z) maps (y:Z) <- forth [[ DUP * ]]
 
 `GEN(` records the depth it is given; `k )GEN` checks that the depth is
 the recorded one plus `k`.
+
+## Macros
+
+Status: design, final (step 30). Implemented in steps 31 (templates)
+and 32 (procedural). The full design, with the phases, the stages view
+and the Forth lowering, is docs/macros.md; the sketches are
+`examples/macro-*.flt`, `enum-app.flt` and `fold-app.flt`.
+
+A macro is a verb that runs at compile time: it takes syntax and gives
+code, which replaces the call before the checker and compiler see it.
+
+```text
+     ▪ Fields! ⎛shapeːname  fieldsːname…⎠ ───‣ ⎛code⎠  ⟵ …
+Fields! point x y color
+```
+
+### Names end in `!`
+
+A macro's name ends in `!` where it is minted and at every call
+(`Fields!`, `Fold!`, `Expand!`), as in Rust, so compile-time code is
+always visible. A name ending in `?` is an ordinary verb, by convention
+a predicate whose output is `𝔹` (`Even?`).
+
+### Slots take syntax
+
+| Slot kind | Matches at the call | Example |
+|---|---|---|
+| `name` | one identifier | `point` |
+| `verb` | a verb or operator, as a value | `+`, `×`, `Square` |
+| `ℤ`, `ℝ`, … | a compile-time constant | `0`, `−2` |
+| `block` | the 2D block hanging off the call (rows on a rail) | a table of examples |
+| `code` | a quote | `⌜ … ⌝` |
+| `kind…` | zero or more of that kind, to the end of the row | `fieldsːname…` |
+
+### Quotes are rectangles
+
+`⌜` is a quote's top-left corner and `⌝` its bottom-right, so a quote
+holds 2D code with its rails intact; its own column is the origin of the
+code it produces. The ASCII spelling is `quote … end quote`: `quote`
+stands at `⌜`, and the last letter of the closing `quote` at `⌝`.
+
+Inside a quote, `{x}` is a hole filled with slot or local `x` at
+expansion, and `{xs…}` splices a sequence. A brace that names none of
+the macro's slots or locals, and every `{x!}`, passes through to the
+generated code as an inline Forth slot. In a macro body, `⌜ … ⌝ ⟶` adds
+the quote to the output, and `⟶ cases` adds to a local that a later
+quote splices with `{cases…}`.
+
+### Bodies
+
+A body is 2D Tuplet with inline Forth, or pure Forth (a `gen` block),
+which has Forth's whole compile-time power (`EVALUATE`, `POSTPONE`,
+`lib/core/meta.fth`). A macro can be called from the line after its
+mint, as a Forth word exists once its `;` has run.
+
+### Hygiene
+
+Holes filled from arguments are the caller's names: `{shape}.{f}`
+makes `point.x` on purpose. A name the quote itself introduces (a loop
+variable, a temporary) is renamed per expansion (`x` becomes `x·12`), so
+it cannot capture or shadow the caller's names (Rust's mixed-site
+hygiene). `{!x}` opts out, for a macro that means to define or capture
+a name the caller did not pass.
+
+### Expansion
+
+Parse keeps a macro call's argument rows (and its block) as syntax;
+expansion runs the body, the output replaces the call and is parsed in
+turn, until no macro calls are left. Two limits stop a runaway macro:
+depth 64 and 64 KiB of generated text per top-level call, the Forth
+values `MACRO-DEPTH` and `MACRO-BYTES`, which a file can raise. The
+error names the chain (`Fold! at 9:6 → Compose! at 3:1`). Loops in a
+body are bounded by `--max-steps`, like all Forth.
+
+A body may make host calls (docs/host-calls.md), to embed a file or
+mint a verb per directory entry. They pass the same `--allow` gate as at
+run time, so expanding untrusted source reaches nothing by default.
+
+### Seeing an expansion
+
+`Expand! ⟦ … ⟧` (and `EXPAND` at the Forth prompt) prints the expansion
+of a call without running it, including any host calls it made;
+`forthlet --stages` shows source, expanded, lowered and compiled side
+by side. Errors in generated code name both places: `error: arity
+mismatch … at 6:14 in the expansion of Fields! at 9:6`.
 
 ## Examples Beyond Power
 
@@ -892,7 +982,6 @@ failure path.
 - Should `:=` be distinct from `<-` as a definitional binding operator?
 - Is zero exponent valid for Power, or is `e > 0` part of the canonical
   example's precondition?
-- How should syntax expansion hygiene work?
 - Should recoverable errors be standardized as Result tuples, effects,
   or both?
 

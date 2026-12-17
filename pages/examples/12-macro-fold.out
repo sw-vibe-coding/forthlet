@@ -3,7 +3,7 @@ Compile time: 14
 : FOLD ROT LIT 0 (?DO) 60 LIT 2 PICK I CELLS + @ SWAP DUP >R EXECUTE R> (LOOP) -52 DROP SWAP DROP ;
 : SUM LIT 0 SWAP LIT 0 (?DO) 36 OVER I CELLS + @ + (LOOP) -28 SWAP DROP ;
 
-What each Fold? call becomes:
+What each Fold! call becomes:
 | : PRODUCT ( a n -- r ) 1 SWAP 0 ?DO OVER I CELLS + @ * LOOP SWAP DROP ;
 | : BIGGEST ( a n -- r ) -1000000 SWAP 0 ?DO OVER I CELLS + @ MAX LOOP SWAP DROP ;
 | : SMALLEST ( a n -- r ) 1000000 SWAP 0 ?DO OVER I CELLS + @ MIN LOOP SWAP DROP ;

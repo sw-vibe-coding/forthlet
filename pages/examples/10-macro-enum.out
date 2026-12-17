@@ -1,4 +1,4 @@
-What Enum? light red green yellow expands to:
+What Enum! light red green yellow expands to:
 | 0 CONSTANT RED
 | 1 CONSTANT GREEN
 | 2 CONSTANT YELLOW
