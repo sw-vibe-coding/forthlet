@@ -196,9 +196,9 @@ const WAITING = {
   "macro-enum.flt": "macros: steps 30–32",
   "macro-fold.flt": "macros: steps 30–32",
   "macro-examples.flt": "macros: steps 30–32",
-  "enum-app.flt": "macros (Enum?): steps 30–32",
-  "fold-app.flt": "macros (Fold?): steps 30–32",
-  "stages-1-source.flt": "macros (Fold?): steps 30–32",
+  "enum-app.flt": "macros (Enum!): steps 30–32",
+  "fold-app.flt": "macros (Fold!): steps 30–32",
+  "stages-1-source.flt": "macros (Fold!): steps 30–32",
   "stages-2-expanded.flt": "variadic slots (xsːℤ…): step 31",
 };
 // Examples that compile but whose host calls only the CLI answers.

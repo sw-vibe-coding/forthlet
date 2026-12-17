@@ -1,4 +1,4 @@
-\ Fold? -- higher-order code generation. Fold? name op init makes a
+\ Fold! -- higher-order code generation. Fold! name op init makes a
 \ verb that combines the numbers in an array with op, starting at init.
 \ op is an operator or inline Forth between the bracket glyphs; it sees
 \ ( acc x ) and leaves the new acc. The .flt sources above show the
@@ -21,7 +21,7 @@ CREATE XS 3 , 1 , 4 , 1 , 5 ,
 \ it for every element ...
 : FOLD ( a n init xt -- r ) ROT 0 ?DO 2 PICK I CELLS + @ SWAP DUP >R EXECUTE R> LOOP DROP SWAP DROP ;
 ." Run time:     " XS 5 0 ' + FOLD . CR
-\ ... Fold? writes a verb with the operator inlined: no EXECUTE.
+\ ... Fold! writes a verb with the operator inlined: no EXECUTE.
 FOLD: SUM + 0
 ." Compile time: " XS 5 SUM . CR
 SEE FOLD
@@ -29,7 +29,7 @@ SEE SUM
 CR
 
 \ ---- A family of folds -------------------------------------------------
-." What each Fold? call becomes:" CR
+." What each Fold! call becomes:" CR
 1 SHOW-GEN !
 FOLD: PRODUCT * 1
 FOLD: BIGGEST MAX -1000000
@@ -44,7 +44,7 @@ FOLD: DIGITS ⟦ SWAP 10 * + ⟧ 0
 CR
 
 \ ---- App: a class report -----------------------------------------------
-\ Every statistic is one Fold? call; the report just runs them.
+\ Every statistic is one Fold! call; the report just runs them.
 CREATE SCORES  72 , 95 , 58 , 81 , 66 , 90 , 47 , 88 ,
 8 CONSTANT #SCORES
 FOLD: TOTAL + 0
@@ -62,11 +62,11 @@ REPORT
 CR
 
 \ ---- Composing and testing ----------------------------------------------
-\ Compose? name f g: a verb that runs f, then g.
+\ Compose! name f g: a verb that runs f, then g.
 : COMPOSE: ( "name" "f" "g" -- )
   WORD COUNT 0 ARG  WORD COUNT 1 ARG  WORD COUNT 2 ARG
   GEN{ S" : {0} {1} {2} ;" +TEMPLATE GEN-EVAL ;
-\ Examples? verb in out ...: a test word that checks each pair.
+\ Examples! verb in out ...: a test word that checks each pair.
 : CHECK ( got want -- ) = IF ." ok " ELSE ." FAIL " THEN ;
 : EXAMPLES: ( "verb" "in" "out" ... -- )
   WORD COUNT 0 ARG

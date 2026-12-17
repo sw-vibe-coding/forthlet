@@ -1,10 +1,10 @@
-\ Enum? -- code generation. One macro call writes a family of words.
+\ Enum! -- code generation. One macro call writes a family of words.
 \ The .flt sources above show the Tuplet macros (proposed syntax); here
 \ each is lowered by hand to Forth: a word that builds source text and
 \ EVALUATEs it. EXPAND prints what a call would generate without
 \ defining anything; SHOW-GEN prints each expansion as it runs.
 
-\ ---- The macro: Enum? type name ... -----------------------------------
+\ ---- The macro: Enum! type name ... -----------------------------------
 \ For each name a constant (0, 1, 2 ...); then #type (how many),
 \ .type (print a value by name) and type.next (the next one, wrapping).
 : ENUM: ( "type" "name..." -- )
@@ -24,7 +24,7 @@
   GEN{ DUP +GEN-N S"  CONSTANT #{0}" +TEMPLATE GEN-EVAL
   GEN{ S" : {0}.NEXT ( n -- n' ) 1+ DUP " +TEMPLATE +GEN-N S"  = IF DROP 0 THEN ;" +GEN GEN-EVAL ;
 
-." What Enum? light red green yellow expands to:" CR
+." What Enum! light red green yellow expands to:" CR
 EXPAND ENUM: LIGHT RED GREEN YELLOW
 ENUM: LIGHT RED GREEN YELLOW
 CR
@@ -49,7 +49,7 @@ DAYS
 CR
 
 \ ---- App 3: rock, paper, scissors ------------------------------------
-\ Enum? names the moves; Fields? (another macro) lays out a player record.
+\ Enum! names the moves; Fields! (another macro) lays out a player record.
 : FIELDS: ( "shape" "field..." -- )
   WORD COUNT 0 ARG  0
   BEGIN WORD DUP C@ WHILE

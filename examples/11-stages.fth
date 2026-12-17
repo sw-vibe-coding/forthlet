@@ -1,12 +1,12 @@
 \ One macro call, stage by stage (docs/macros.md, "Stages"):
-\   (1) Source     the Fold? calls you write              .flt block above
+\   (1) Source     the Fold! calls you write              .flt block above
 \   (2) Expanded   each call replaced by 2D Forthlet      .flt block above
 \   (3) Lowered    the Forth that 2D code becomes         EXPAND, below
 \   (4) Compiled   the threaded code in the dictionary    SEE, below
 \ (1) and (2) are written by hand until the macro steps (31-32) make
 \ them; (3) and (4) are produced by the Forth below.
 
-\ How Fold? lowers: name, an operator or inline Forth between the
+\ How Fold! lowers: name, an operator or inline Forth between the
 \ bracket glyphs, then the starting value. The element pushed for each
 \ step, x, becomes the fetch OVER I CELLS + @; inline Forth is copied
 \ as it is.
