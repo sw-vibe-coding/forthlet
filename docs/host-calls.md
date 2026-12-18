@@ -205,9 +205,9 @@ macOS first: `cargo tauri build --features app` produces
 `target/release/bundle/macos/Forthlet.app` (add `dmg` for a disk image;
 the conf's bundle targets are `["app", "dmg"]`). The page ships with
 the app: `tauri.conf.json` embeds `pages/` through `frontendDist`, so a
-page change means a rebuild. The icons in `icons/` are placeholders;
-`cargo tauri icon ../../images/forthlet-dragon.jpg` regenerates the
-full set from the dragon. Linux needs `libwebkit2gtk-4.1-dev` (Debian/
+page change means a rebuild. The icons in `icons/` are generated from
+the dragon; `cargo tauri icon ../../../images/forthlet-dragon.jpg`
+(run from `forth/crates/forthlet-desktop`) regenerates the full set. Linux needs `libwebkit2gtk-4.1-dev` (Debian/
 Ubuntu) or the equivalent before `--features app` links; this keeps
 headless machines (and `cargo test`) green without it.
 
