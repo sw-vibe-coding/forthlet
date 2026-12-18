@@ -1,0 +1,1 @@
+User request: ./target/release/forthlet-desktop panicked in gdk-pixbuf (data.len must fit width/height/row_stride) because icons/ held placeholder icons. Regenerated the icon set with cargo tauri icon from images/forthlet-dragon.jpg, rebuilt, verified the window stays up; fixed the icon command path in docs/host-calls.md.
