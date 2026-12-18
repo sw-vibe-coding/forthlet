@@ -102,13 +102,17 @@ function ensureTuplet() {
 // hold a quote.
 // A row that starts with a macro name (Fold! Sum + 0: a letter, a lower
 // case letter somewhere, a final !) expands and compiles the same way;
-// Forth words such as C! are upper case.
+// Forth words such as C! are upper case. A row that starts with ▪ is a
+// one-row definition (▪ foo ⎛a⎠ ───‣ ⎛b⎠ ⟵ body): the CLI's REPL takes
+// those at the prompt too, as 2D source; the rail form stays in the
+// editor (Ctrl-Enter).
 const CALL = /^\s*\p{L}[^\s()"]*\(.*\)\s*$/u;
 const MACRO_ROW = /^\s*(?=\S*\p{Ll})\p{L}[^\s()"]*!(\s|$)/u;
+const MINT_ROW = /^\s*▪/u;
 function sendLine(line) {
-  if (CALL.test(line) || MACRO_ROW.test(line)) {
+  if (CALL.test(line) || MACRO_ROW.test(line) || MINT_ROW.test(line)) {
     ensureTuplet();
-    if (line.includes('"') || MACRO_ROW.test(line)) {
+    if (line.includes('"') || MACRO_ROW.test(line) || MINT_ROW.test(line)) {
       send(`FLT{\n${line.trim()}\n}FLT`, true);
       send("FLT-SRC TUPLET");
     } else {
