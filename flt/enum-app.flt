@@ -1,15 +1,31 @@
-# Apps that use Enum! (proposed syntax). One call mints the names and
-# the words that go with them; the rest is ordinary 2D code.
+# Apps that use Enum! (examples/macro-enum.flt explains it). One call
+# mints the names and the words that go with them; the rest is ordinary
+# 2D code.
+                                                     ╭
+                                                     ┊ for each n , i in names
+                                                     ┊    ⌜ ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧ ⌟ ⟶
+                                                     ┊    ⌜ gen do "{v} {i} = IF ."" {n}"" THEN" end ⌟ ⟶ cases
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧ ⌟ ⟶
+                                                     ┊ ⌜                                  ╭
+                                                     ┊    ▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                                     ┊                                    ╰           ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧ ⌟ ⟶
+                                                     ╰
+
      Enum! light red green yellow
      Enum! move rock paper scissors
 
 # A traffic light: print each light, then move on to the next.
                                                     ╭
-                                                    ┊ red ⟶ l
+                                                    ┊ l ⟵ forth ⟦ red ⟧
      ▪ Cycle ⎛stepsːℤ⎠ ───‣ ⎛⎠ ⟵                    ┊ loop steps times
-                                                    ┊    print l
-                                                    ┊    light.next(l) ⟶ l
+                                                    ┊    gen do "{l} light.print SPACE" end
+                                                    ┊    l ⟵ forth ⟦ {l} light.next ⟧
                                                     ╰
 
 # Rock, paper, scissors: each move beats the one before it.
-     ▪ Beats ⎛aːmove  bːmove⎠ ───‣ ⎛fːbool⎠ ⟵ a = move.next(b)
+     ▪ Beats ⎛aːℤ  bːℤ⎠ ───‣ ⎛fː𝔹⎠ ⟵ forth ⟦ move.next = ⟧
+
+Cycle(5)
+Beats(1, 0)
+Beats(0, 1)

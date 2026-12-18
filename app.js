@@ -196,10 +196,6 @@ const WAITING = {
   "tuple-operators.flt": "the tuple operators ⋏ ⋎ (vectors.flt has ÷₂): a later step",
   "plot-splicing.flt": "splicing names and percents into calls (vectors.flt splices numbers): a later step",
   "approx-predicate.flt": "the approx predicate: step 39",
-  "macro-enum.flt": "procedural macros (Enum!): step 32",
-  "macro-examples.flt": "block arguments (Examples!): step 32",
-  "enum-app.flt": "procedural macros (Enum!): step 32",
-  "fold-app.flt": "macros (Fold!): step 32",
 };
 // Examples that compile but whose host calls only the CLI answers.
 const HOSTED = Object.fromEntries(

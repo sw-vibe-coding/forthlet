@@ -1,14 +1,21 @@
-# Code generation. Enum! mints one constant per name, a count, a
-# printer whose cases are generated, and a successor that wraps. The
-# printer's quote holds a rail, and {cases} splices in the rows the loop
-# built.
+# Code generation. Enum! mints one constant per name, a count, a printer
+# whose cases the macro builds in a loop, and a successor that wraps.
+# ⟶ cases adds a filled quote's rows to the list cases; {cases…} in the
+# printer's quote splices them in, one row each, on the printer's rail.
                                                      ╭
                                                      ┊ for each n , i in names
-     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊    ⌜ ▪ {n} ⟵ {i} ⌟ ⟶
-                                                     ┊    ⌜ print "{n}"   iff v = {i} ⌟ ⟶ cases
-                                                     ┊ ⌜ ▪ #{t} ⟵ {count of names} ⌟ ⟶
-                                                     ┊ ⌜ ▪ .{t} ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵ ┊ {cases…} ⌟ ⟶
-                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛ℤ⎠ ⟵ v ❪+❫ 1 wrapping at {count of names} ⌟ ⟶
+                                                     ┊    ⌜ ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧ ⌟ ⟶
+                                                     ┊    ⌜ gen do "{v} {i} = IF ."" {n}"" THEN" end ⌟ ⟶ cases
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧ ⌟ ⟶
+                                                     ┊ ⌜                                  ╭
+                                                     ┊    ▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                                     ┊                                    ╰           ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧ ⌟ ⟶
                                                      ╰
 
      Enum! color red green blue
+
+green()
+color.count()
+color.next(2)
+color.print(1)

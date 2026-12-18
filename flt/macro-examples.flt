@@ -1,11 +1,20 @@
 # Tests from a table. A macro argument can be a 2D block: here the rows
-# hanging off the rail. Examples! turns each row into a checked call.
-                                                          ╭
-     ▪ Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵    ┊ for each in , out in rows
-                                                          ┊    ⌜ check {verb} {in} = {out} ⌟ ⟶
-                                                          ╰
+# hanging off the call, on a rail. Examples! turns each row into a check,
+# gathers the checks in a verb, and calls it. for each in , out in rows
+# takes each row's two sides of ⟶.
+                                                       ╭
+                                                       ┊ for each in , out in rows
+                                                       ┊    ⌜ gen do "{in} {verb} {out} = IF ."" ok: {verb}({in}) = {out}"" ELSE ."" FAIL: {verb}({in}) is not {out}"" THEN CR" end ⌟ ⟶ checks
+     ▪ Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵ ┊ ⌜                                     ╭
+                                                       ┊    ▪ {verb}.examples ⎛⎠ ───‣ ⎛⎠ ⟵     ┊ {checks…}
+                                                       ┊                                       ╰           ⌟ ⟶
+                                                       ┊ ⌜ {verb}.examples() ⌟ ⟶
+                                                       ╰
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
 
      Examples! Square
         ┊ 3   ⟶ 9
         ┊ 4   ⟶ 16
         ┊ −2  ⟶ 4
+        ┊ 5   ⟶ 24
