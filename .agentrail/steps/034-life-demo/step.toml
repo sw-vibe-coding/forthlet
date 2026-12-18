@@ -1,4 +1,4 @@
-number = 33
+number = 34
 slug = "life-demo"
 status = "pending"
 description = "Life (the cellular automaton) written in Tuplet as the showcase app: patterns..."

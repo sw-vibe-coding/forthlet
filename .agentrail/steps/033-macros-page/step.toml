@@ -1,0 +1,8 @@
+number = 33
+slug = "macros-page"
+status = "pending"
+description = "A Macros page (tab) in the live demo: a table of contents on the left listing..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T13:23:41"
+commits = []
