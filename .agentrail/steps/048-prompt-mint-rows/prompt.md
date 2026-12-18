@@ -1,0 +1,1 @@
+User request: the desktop/live-demo terminal rejected ▪ one-row definitions (sent them to Forth). sendLine now routes ▪ rows through FLT{ }FLT + FLT-SRC TUPLET like macro rows; CLI REPL already accepted them. Rebuilt the desktop app with the embedded page.
