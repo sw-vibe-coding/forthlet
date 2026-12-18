@@ -1,0 +1,43 @@
+/* life.css: the Life page, on top of style.css. */
+body.life {
+  --life-bg: #0d1117;
+  --life-grid: #1b222a;
+  --life-cell: #7ee0a1;
+}
+.lifemain {
+  display: grid;
+  grid-template-columns: minmax(320px, 620px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding: 0 1rem 2rem;
+}
+.board canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  cursor: crosshair;
+  display: block;
+}
+.board .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+.board .controls button { min-width: 5rem; }
+.board .status { margin: 0.5rem 0 0.2rem; font-variant-numeric: tabular-nums; }
+.board .hint { margin: 0; opacity: 0.7; font-size: 0.9em; }
+.source h2 { font-size: 1rem; margin: 0 0 0.4rem; }
+.source pre {
+  margin: 0;
+  max-height: 80vh;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre;
+}
+@media (max-width: 900px) {
+  .lifemain { grid-template-columns: 1fr; }
+}

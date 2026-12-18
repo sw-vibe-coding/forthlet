@@ -1,0 +1,104 @@
+# Life (Conway's cellular automaton) in Tuplet: the showcase app.
+#  - Patterns are drawn in the source, as 2D blocks under Pattern! calls.
+#  - The neighbour count is drawn too (Stencil!) and macro-unrolled: one
+#    line of bit work per drawn row, its mask worked out while compiling.
+#  - Each board row is one cell of bits; inline Forth does the bit work
+#    (LSHIFT, RSHIFT, AND, OR). The board wraps around at its edges.
+# The live demo animates it (pages/life.html): it calls Step() and Show().
+
+# Storage and two helpers, run as the file compiles: a gen block at the
+# left margin is plain Forth. BITS turns a drawn row (# alive) into bits.
+gen do "16 CONSTANT H  30 CONSTANT W"
+       "CREATE BOARD H CELLS ALLOT  CREATE NEW H CELLS ALLOT"
+       ": BITS ( addr u -- bits ) 0 SWAP 0 ?DO OVER I + C@ 35 = IF 1 I LSHIFT OR THEN LOOP NIP ;"
+       ": ROWADDR ( r -- a ) H + H MOD CELLS BOARD + ;"
+     end
+
+# Bits: a row, a cell of it, three cells around a column, how many are set.
+     ▪ Row ⎛rːℤ⎠ ───‣ ⎛bitsːℤ⎠ ⟵ forth ⟦ ROWADDR @ ⟧
+     ▪ Cell ⎛bitsːℤ  cːℤ⎠ ───‣ ⎛bːℤ⎠ ⟵ forth ⟦ W + W MOD RSHIFT 1 AND ⟧
+     ▪ Window ⎛bitsːℤ  cːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 2DUP 1- Cell >R 2DUP Cell 1 LSHIFT >R 1+ Cell 2 LSHIFT R> OR R> OR ⟧
+     ▪ Pop ⎛wːℤ⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ DUP 1 AND OVER 1 RSHIFT 1 AND + SWAP 2 RSHIFT 1 AND + ⟧
+     ▪ Place ⎛rːℤ  cːℤ  bitsːℤ⎠ ───‣ ⎛⎠ ⟵ forth ⟦ SWAP LSHIFT SWAP ROWADDR DUP @ ROT OR SWAP ! ⟧
+     ▪ Clear ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ H 0 DO 0 I CELLS BOARD + ! LOOP ⟧
+
+# Pattern! name, with the pattern drawn under the call, each row after
+# its offset from the top (0 ⟶ .#.): mints name(r, c), which sets the
+# pattern's live cells with its top-left corner at r, c. Each drawn row
+# becomes one line, its bits worked out while compiling (BITS).
+                                                       ╭
+                                                       ┊ for each dr , cells in rows
+                                                       ┊    ⌜ gen do "{r} {dr} + {c} [ S"" {cells}"" BITS ] LITERAL Place" end ⌟ ⟶ places
+     ▪ Pattern! ⎛nameːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵  ┊ ⌜                                         ╭
+                                                       ┊    ▪ {name} ⎛rːℤ cːℤ⎠ ───‣ ⎛⎠ ⟵           ┊ {places…}
+                                                       ┊                                           ╰           ⌟ ⟶
+                                                       ╰
+
+# Stencil! name, with the neighbourhood drawn under the call, each row
+# after its offset from the centre row (-1 ⟶ ###): mints name(r, c), how
+# many live cells the drawing's # marks around r, c. The count starts
+# at 0, then is unrolled, one term per drawn row: that board row's 3 cells around c,
+# masked by the drawn row (bits worked out while compiling), counted.
+                                                       ╭
+                                                       ┊ ⌜ 0 ⟶ ⌟ ⟶ terms
+                                                       ┊ for each dr , cells in rows
+                                                       ┊    ⌜ forth ⟦ {r} {dr} + Row {c} Window [ S" {cells}" BITS ] LITERAL AND Pop ⟧ ❪+❫⟶ ⌟ ⟶ terms
+     ▪ Stencil! ⎛nameːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵  ┊ ⌜                                         ╭
+                                                       ┊    ▪ {name} ⎛rːℤ cːℤ⎠ ───‣ ⎛nːℤ⎠ ⟵        ┊ {terms…}
+                                                       ┊                                           ╰           ⌟ ⟶
+                                                       ╰
+
+     Stencil! Neighbours
+        ┊ -1 ⟶ ###
+        ┊  0 ⟶ #.#
+        ┊  1 ⟶ ###
+
+# The rule (B3/S23): born with 3 neighbours, survives with 2 or 3.
+                                          ╭
+     ▪ Rule ⎛aliveːℤ  nːℤ⎠ ───‣ ⎛bːℤ⎠ ⟵   ┊ 1 ⟶         iff n = 3
+                                          ┊ alive ⟶     iff n = 2
+                                          ┊ 0 ⟶         otherwise
+                                          ╰
+
+# One generation: each cell's next state into NEW, then NEW is the board.
+     ▪ Next ⎛rːℤ  cːℤ⎠ ───‣ ⎛bːℤ⎠ ⟵ forth ⟦ 2DUP SWAP Row SWAP Cell -ROT Neighbours Rule ⟧
+                                          ╭
+                                          ┊ loop r over 1‥16
+     ▪ Step ⎛⎠ ───‣ ⎛⎠ ⟵                  ┊    gen do "0 {r} 1- CELLS NEW + !" end
+                                          ┊    loop c over 1‥30
+                                          ┊       gen do "{r} 1- {c} 1- Next {c} 1- LSHIFT {r} 1- CELLS NEW + DUP @ ROT OR SWAP !" end
+                                          ┊ gen do "NEW BOARD H CELLS CMOVE" end
+                                          ╰
+
+# Show: the board, # for alive, between two marker rows the demo looks for.
+     ▪ Show ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ." @life" CR H 0 DO W 0 DO J Row I Cell IF [CHAR] # ELSE [CHAR] . THEN EMIT LOOP CR LOOP ." @end" CR ⟧
+
+# Patterns, drawn.
+     Pattern! Glider
+        ┊ 0 ⟶ .#.
+        ┊ 1 ⟶ ..#
+        ┊ 2 ⟶ ###
+
+     Pattern! Blinker
+        ┊ 0 ⟶ ###
+
+     Pattern! Lwss
+        ┊ 0 ⟶ .#..#
+        ┊ 1 ⟶ #....
+        ┊ 2 ⟶ #...#
+        ┊ 3 ⟶ ####.
+
+     Pattern! Rpentomino
+        ┊ 0 ⟶ .##
+        ┊ 1 ⟶ ##.
+        ┊ 2 ⟶ .#.
+
+     ▪ Gliders ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ Clear 1 1 Glider 2 12 Blinker 8 20 Lwss ⟧
+
+Gliders()
+Show()
+Step()
+Step()
+Step()
+Step()
+Show()

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forthlet: Life in Tuplet</title>
+<link rel="icon" href="forthlet-dragon.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" crossorigin
+  href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.63.2/webfonts/JuliaMono-Regular.woff2">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="life.css">
+</head>
+<body class="life">
+<header>
+  <img src="forthlet-dragon.jpg" alt="The Forthlet Dragon" width="72" height="72">
+  <div>
+    <h1>Life, in Tuplet</h1>
+    <p>Conway's Game of Life, written in Tuplet and running in Forthlet's own
+    Forth, compiled from the source on the right when this page loads. The
+    patterns are drawn in that source and turned into code by the
+    <code>Pattern!</code> macro. The neighbour count is drawn too
+    (<code>Stencil!</code>), and the macro unrolls it into one term per
+    drawn row. Inline Forth does the bit work. Every frame is the output of
+    <code>Step</code> and <code>Show</code>.
+    <a href="index.html">Back to the live demo</a>.</p>
+  </div>
+</header>
+<main class="lifemain">
+  <section class="board">
+    <div class="controls">
+      <button id="play" disabled>Play</button>
+      <button id="step" disabled>Step</button>
+      <label>Start with
+        <select id="pattern" disabled>
+          <option value="Gliders">Gliders()</option>
+          <option value="Clear 6 13 Rpentomino">Rpentomino(6, 13)</option>
+          <option value="Clear 7 13 Blinker 2 2 Glider 2 8 Glider">Blinker and two gliders</option>
+          <option value="Clear">an empty board</option>
+        </select>
+      </label>
+      <label>Speed <input id="speed" type="range" min="1" max="20" value="8"></label>
+    </div>
+    <canvas id="grid" width="600" height="320" aria-label="The Life board"></canvas>
+    <p class="status"><span id="gen">generation 0</span> · <span id="msg">booting Forthlet…</span></p>
+    <p class="hint">Click a cell to flip it. The board wraps around at its edges.</p>
+  </section>
+  <section class="source">
+    <h2><a href="https://github.com/sw-vibe-coding/forthlet/blob/main/examples/life.flt">examples/life.flt</a></h2>
+    <pre id="src">loading…</pre>
+  </section>
+</main>
+<script type="module" src="life.js"></script>
+</body>
+</html>
