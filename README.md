@@ -27,7 +27,7 @@ The mapping `⎛nːℤ eːℤ⎠ ───‣ ⎛pːℤ⎠` is also a Forth stac
 Tuplet's tuples live on the data stack, minted verbs are dictionary
 entries, and Tuplet source can drop into Forth where it needs to.
 
-**Why Forthlet?** [docs/rationale.md](docs/rationale.md) explains why it exists, what it adds to Forth, where it breaks with Forth's traditions, and where its claims stop.
+**Why Forthlet?** [docs/rationale.md](docs/rationale.md) explains why it exists, what it adds to Forth, where it breaks with Forth's traditions, and where its claims stop. For where Forth itself came from, see the [Forth Timeline](https://sw-embed.github.io/web-sw-cor24-forth/forth-timeline/).
 
 **Try it live:** <https://sw-vibe-coding.github.io/forthlet/> runs Forthlet's
 Forth in your browser, with examples (Power, loops, and the kernel
@@ -312,6 +312,8 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
 
 ## Documentation
 
+- [`docs/rationale.md`](docs/rationale.md): why Forthlet exists, what it
+  adds to Forth, and where it breaks with tradition
 - [`docs/language-reference.md`](docs/language-reference.md): Tuplet as
   Forthlet implements it
 - [`docs/forth-first-plan.md`](docs/forth-first-plan.md): the current plan
@@ -328,6 +330,8 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
   the COR24 CPU, with Forth-in-Forth and Forth-from-Forth kernels
 - [web-sw-cor24-forth](https://github.com/sw-embed/web-sw-cor24-forth):
   those Forths in the browser
+- [Forth Timeline](https://sw-embed.github.io/web-sw-cor24-forth/forth-timeline/):
+  a timeline of Forth's history
 - [sw-cor24-plsw](https://github.com/sw-embed/sw-cor24-plsw): PL/SW, whose
   `GEN DO` inspired inline Forth
 
