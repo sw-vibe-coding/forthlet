@@ -104,7 +104,7 @@ mod desktop {
         text: String,
     }
 
-    pub fn run() {
+    pub fn launch() {
         tauri::Builder::default()
             .manage(Mutex::new(None::<Session>))
             .invoke_handler(tauri::generate_handler![
@@ -117,7 +117,7 @@ mod desktop {
 
 #[cfg(feature = "app")]
 fn main() {
-    desktop::run();
+    desktop::launch();
 }
 
 #[cfg(not(feature = "app"))]
