@@ -1,0 +1,63 @@
+=== source
+# Fold! name op init mints a verb that folds op over its inputs, with the
+# operator written in: no verb passed at run time. The quote is a whole 2D
+# definition, rails and all.
+# == macro
+     ▪ Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠ ⟵
+          ⌜                                        ╭
+                                                   ┊ {init} ⟶
+             ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x over xs
+                                                   ┊    x ❪{op}❫⟶
+                                                   ╰                ⌟
+# == uses
+     Fold! Sum + 0
+     Fold! Product × 1
+Sum(1, 2, 3, 4)
+Product(1, 2, 3, 4)
+=== trace
+call Fold! 12:6
+bind name = Sum
+bind op = +
+bind init = 0
+emit 6
+rename x -> x·1
+row                                            ╭
+row                                            ┊ 0 ⟶
+row      ▪ Sum ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵            ┊ loop x·1 over xs
+row                                            ┊    x·1 ❪+❫⟶
+row                                            ╰
+end
+call Fold! 13:6
+bind name = Product
+bind op = ×
+bind init = 1
+emit 6
+rename x -> x·2
+row                                            ╭
+row                                            ┊ 1 ⟶
+row      ▪ Product ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵        ┊ loop x·2 over xs
+row                                            ┊    x·2 ❪×❫⟶
+row                                            ╰
+end
+=== expanded
+# Fold! name op init mints a verb that folds op over its inputs, with the
+# operator written in: no verb passed at run time. The quote is a whole 2D
+# definition, rails and all.
+# == macro
+
+# == uses
+                                           ╭
+                                           ┊ 0 ⟶
+     ▪ Sum ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵            ┊ loop x·1 over xs
+                                           ┊    x·1 ❪+❫⟶
+                                           ╰
+                                           ╭
+                                           ┊ 1 ⟶
+     ▪ Product ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵        ┊ loop x·2 over xs
+                                           ┊    x·2 ❪×❫⟶
+                                           ╰
+Sum(1, 2, 3, 4)
+Product(1, 2, 3, 4)
+=== output
+10 
+24 

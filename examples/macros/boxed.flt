@@ -1,0 +1,13 @@
+# Boxed! "text" prints the text in a border of asterisks. {length of t}
+# counts the text while expanding; the code it writes repeats the stars.
+# == macro
+                                                    ╭
+                                                    ┊ ⌜ gen do "[ {length of t} 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end ⌟ ⟶
+     ▪ Boxed! ⎛tːtext⎠ ───‣ ⎛code⎠ ⟵                ┊ ⌜ gen do "."" * {t} *"" CR" end ⌟ ⟶
+                                                    ┊ ⌜ gen do "[ {length of t} 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end ⌟ ⟶
+                                                    ╰
+# == uses
+                                    ╭
+     ▪ Greet ⎛⎠ ───‣ ⎛⎠ ⟵           ┊ Boxed! "Hello, Forthlet"
+                                    ╰
+Greet()

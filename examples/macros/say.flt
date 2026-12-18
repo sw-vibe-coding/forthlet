@@ -1,0 +1,9 @@
+# Say! "text" prints a line, like Rust's println!("text").
+# == macro
+     ▪ Say! ⎛msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" {msg}"" CR" end ⌟
+# == uses
+                                          ╭
+     ▪ Hello ⎛⎠ ───‣ ⎛⎠  ⟵                ┊ Say! "Hello"
+                                          ┊ Say! "from a macro"
+                                          ╰
+Hello()

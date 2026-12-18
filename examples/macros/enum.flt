@@ -1,0 +1,20 @@
+# Enum! t names… mints a constant per name, a count, a printer whose cases
+# the macro builds in a loop (a list, spliced with {cases…}), and a
+# successor that wraps.
+# == macro
+                                                     ╭
+                                                     ┊ for each n , i in names
+                                                     ┊    ⌜ ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧ ⌟ ⟶
+                                                     ┊    ⌜ gen do "{v} {i} = IF ."" {n}"" THEN" end ⌟ ⟶ cases
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧ ⌟ ⟶
+                                                     ┊ ⌜                                  ╭
+                                                     ┊    ▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                                     ┊                                    ╰           ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧ ⌟ ⟶
+                                                     ╰
+# == uses
+     Enum! color red green blue
+green()
+color.count()
+color.next(2)
+color.print(1)

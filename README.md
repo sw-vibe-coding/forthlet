@@ -192,7 +192,9 @@ reads it:
   [docs/macros-user-guide.md](docs/macros-user-guide.md), Rust's macros
   done in Forthlet and in Forth in
   [docs/macro-examples.md](docs/macro-examples.md), and
-  `examples/macro-*.flt`.
+  `examples/macro-*.flt`. The live demo's
+  [Macros page](https://sw-vibe-coding.github.io/forthlet/macros.html)
+  steps through each macro, in Tuplet 2D and in Forth.
 - **Self-hosting.** Later, the VM bootstraps from Forth, and Forthlet is
   written in Forthlet.
 - **Two hosts.** The same Forth layers also run on the COR24 emulator and

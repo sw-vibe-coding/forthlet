@@ -1,0 +1,46 @@
+/* The Macros page (macros.html): a contents list, the source, and a stepper. */
+body.macros main { grid-template-columns: 16rem 1fr; }
+#toc h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--dim);
+  margin: 1rem 0 .35rem; }
+#toc h3:first-child { margin-top: 0; }
+#toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+#toc button { width: 100%; text-align: left; display: flex; justify-content: space-between;
+  gap: .5rem; padding: .3rem .55rem; }
+#toc button small { color: var(--dim); font-family: var(--mono); font-size: .75rem; }
+#toc button.on { border-color: var(--accent); background: #2a2113; }
+.mwork { min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
+.mhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.mhead h2 { margin: 0; font-family: var(--mono); color: var(--accent); }
+.kinds { display: flex; gap: .3rem; }
+.kinds button.on { border-color: var(--accent); color: var(--accent); }
+#intro { margin: 0; color: var(--fg); max-width: 60rem; }
+.mgrid { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.stepbody { display: grid; grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr); gap: 1.2rem; }
+.stepbody > div { min-width: 0; }
+.srcs { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.box, .stepper { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); min-width: 0; }
+.box h3 { margin: 0; padding: .35rem .7rem; font-size: .85rem; color: var(--dim);
+  border-bottom: 1px solid var(--line); }
+pre.code { margin: 0; padding: .5rem 0; overflow: auto; font: 13px/1.5 var(--mono); max-height: 28rem; }
+pre.code .line { display: block; padding: 0 .7rem 0 0; white-space: pre; }
+pre.code .no { display: inline-block; width: 2.6rem; padding-right: .6rem; text-align: right;
+  color: var(--dim); opacity: .6; user-select: none; }
+pre.code .hl { background: #3a2a10; box-shadow: inset 3px 0 0 var(--accent); }
+pre.code .call { background: #102a3a; box-shadow: inset 3px 0 0 var(--echo); }
+.stepper { padding: .7rem .9rem; }
+.stepbar { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.stepbar .buttons { display: flex; gap: .3rem; }
+.stepbar button:disabled { opacity: .4; cursor: default; }
+#step-no { color: var(--dim); font-size: .85rem; }
+#step-title { margin: .6rem 0 .3rem; font-size: 1.05rem; }
+#step-text { margin: 0 0 .6rem; }
+.stepper h4 { margin: .7rem 0 .3rem; font-size: .8rem; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+#binds { border-collapse: collapse; font: 13px var(--mono); }
+#binds th { text-align: left; color: var(--echo); padding: .1rem .8rem .1rem 0; font-weight: normal; vertical-align: top; }
+#binds td { padding: .1rem 0; white-space: pre-wrap; }
+#lists .list b { font: 13px var(--mono); color: var(--echo); }
+#lists pre, #made { margin: .2rem 0 0; padding: .4rem .6rem; background: var(--bg); border-radius: 6px;
+  font: 13px/1.5 var(--mono); overflow: auto; white-space: pre; max-height: 22rem; }
+#made .fresh { background: #1d3a1d; }
+@media (max-width: 1000px) { .stepbody { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { body.macros main { grid-template-columns: 1fr; } }

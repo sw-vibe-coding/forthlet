@@ -1,0 +1,40 @@
+=== source
+# Awhile! "expr" loops while expr is not 0, with it bound to expr's value.
+# The rows indented under the call are the loop's body.
+# == macro
+                                          ╭
+                                          ┊ ⌜ it ⟵ 0 ⌟ ⟶
+     ▪ Awhile! ⎛exprːtext⎠ ───‣ ⎛code⎠ ⟵  ┊ ⌜ loop while forth ⟦ {expr} DUP {it!} ⟧ ≠ 0 ⌟ ⟶
+                                          ╰
+# == uses
+                                          ╭
+                                          ┊ 0 ⟶
+     ▪ Halves ⎛nːℤ⎠ ───‣ ⎛cːℤ⎠  ⟵         ┊ Awhile! "{n} 2/ DUP {n!}"
+                                          ┊    gen do "{it} . " end
+                                          ┊    1 ❪+❫⟶
+                                          ╰
+Halves(100)
+=== trace
+call Awhile! 11:45
+bind expr = {n} 2/ DUP {n!}
+emit 5
+row      ▪ Halves ⎛nːℤ⎠ ───‣ ⎛cːℤ⎠  ⟵         ┊ it ⟵ 0
+emit 6
+row                                           ┊ loop while forth ⟦ {n} 2/ DUP {n!} DUP {it!} ⟧ ≠ 0
+end
+=== expanded
+# Awhile! "expr" loops while expr is not 0, with it bound to expr's value.
+# The rows indented under the call are the loop's body.
+# == macro
+
+# == uses
+                                          ╭
+                                          ┊ 0 ⟶
+     ▪ Halves ⎛nːℤ⎠ ───‣ ⎛cːℤ⎠  ⟵         ┊ it ⟵ 0
+                                          ┊ loop while forth ⟦ {n} 2/ DUP {n!} DUP {it!} ⟧ ≠ 0
+                                          ┊    gen do "{it} . " end
+                                          ┊    1 ❪+❫⟶
+                                          ╰
+Halves(100)
+=== output
+50 25 12 6 3 1 6 

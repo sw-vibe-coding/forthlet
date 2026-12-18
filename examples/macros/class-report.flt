@@ -1,0 +1,23 @@
+# Fold! name "op" init with the operator as inline Forth text that sees
+# ( acc x ): a class report, every statistic one call.
+# == macro
+                                                           ╭
+                                                           ┊ ⌜                                      ╭
+                                                           ┊                                        ┊ a ⟵ forth ⟦ {init} ⟧
+     ▪ Fold! ⎛nameːname  opːtext  initːℤ⎠ ───‣ ⎛code⎠ ⟵    ┊    ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵       ┊ loop x over xs
+                                                           ┊                                        ┊    a ⟵ forth ⟦ {a} {x} {op} ⟧
+                                                           ┊                                        ┊ a ⟶
+                                                           ┊                                        ╰                                  ⌟ ⟶
+                                                           ╰
+# == uses
+     Fold! Total "+" 0
+     Fold! Best "MAX" −1000000
+     Fold! Worst "MIN" 1000000
+     Fold! Passed "60 < 0= -" 0
+     Fold! Honours "90 < 0= -" 0
+
+Total(72, 95, 58, 81, 64)
+Best(72, 95, 58, 81, 64)
+Worst(72, 95, 58, 81, 64)
+Passed(72, 95, 58, 81, 64)
+Honours(72, 95, 58, 81, 64)

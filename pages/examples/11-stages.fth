@@ -3,8 +3,9 @@
 \   (2) Expanded   each call replaced by 2D Forthlet      .flt block above
 \   (3) Lowered    the Forth that 2D code becomes         EXPAND, below
 \   (4) Compiled   the threaded code in the dictionary    SEE, below
-\ (1) and (2) are written by hand until the macro steps (31-32) make
-\ them; (3) and (4) are produced by the Forth below.
+\ (1) is in the editor: Ctrl-Enter mints Fold! and expands its calls,
+\ and (2) is what the expander makes (at the prompt, Expand! Fold! Cube
+\ ⟦ DUP DUP * * + ⟧ 0 shows one call). (3) and (4) come from the Forth below.
 
 \ How Fold! lowers: name, an operator or inline Forth between the
 \ bracket glyphs, then the starting value. The element pushed for each

@@ -144,6 +144,11 @@ each host call an expansion made (`| host fs.dir images`).
   like `cargo expand` or `macroexpand-1`. `EXPAND-FLT ( addr len -- )`
   prints a whole source expanded, and `forthlet --stages` shows it as
   stage 2.
+- `MACROS` lists the 2D macros known in the session, with their
+  signatures. `1 MTRACE !` (2D) and `1 GEN-TRACE !` (Forth) print each
+  step a macro takes; the live demo's Macros page
+  (`pages/macros.html`) steps through those traces, one macro at a
+  time, in Tuplet 2D and in Forth.
 - Errors in expanded code name both places: `error: arity mismatch …
   at 6:14 in the expansion of Fields! at 9:6`. Every generated token
   carries the position of the quote it came from and the call that used

@@ -1,0 +1,23 @@
+# Table! name verb n… mints one constant per n, computed while compiling.
+# == macro
+                                                       ╭
+     ▪ Table! ⎛nameːname  fːverb  nsːℤ…⎠ ───‣ ⎛code⎠ ⟵ ┊ for each n in ns
+                                                       ┊    ⌜ ▪ {name}{n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ [ {n} {f} ] LITERAL ⟧ ⌟ ⟶
+                                                       ╰
+# == support
+                                          ╭
+                                          ┊ 1 ⟶
+     ▪ Factorial ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵      ┊ loop i over 1‥n    iff n is not negative
+                                          ┊    i ❪×❫⟶
+                                          ╰
+                                          ╭
+                                          ┊ a , b ⟵ 0 , 1
+     ▪ Fib ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵            ┊ loop n times
+                                          ┊    a , b ⟵ b , a ❪+❫ b
+                                          ┊ a ⟶
+                                          ╰
+# == uses
+     Table! fact Factorial 5 10
+     Table! fib Fib 10 30
+fact10()
+fib30()

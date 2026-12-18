@@ -1,0 +1,29 @@
+# Apps on Enum!: a traffic light (Cycle) and rock, paper, scissors (Beats).
+# One call mints the names and the words that go with them.
+# == macro
+                                                     ╭
+                                                     ┊ for each n , i in names
+                                                     ┊    ⌜ ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧ ⌟ ⟶
+                                                     ┊    ⌜ gen do "{v} {i} = IF ."" {n}"" THEN" end ⌟ ⟶ cases
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧ ⌟ ⟶
+                                                     ┊ ⌜                                  ╭
+                                                     ┊    ▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                                     ┊                                    ╰           ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧ ⌟ ⟶
+                                                     ╰
+# == uses
+     Enum! light red green yellow
+     Enum! move rock paper scissors
+
+                                                    ╭
+                                                    ┊ l ⟵ forth ⟦ red ⟧
+     ▪ Cycle ⎛stepsːℤ⎠ ───‣ ⎛⎠ ⟵                    ┊ loop steps times
+                                                    ┊    gen do "{l} light.print SPACE" end
+                                                    ┊    l ⟵ forth ⟦ {l} light.next ⟧
+                                                    ╰
+
+     ▪ Beats ⎛aːℤ  bːℤ⎠ ───‣ ⎛fː𝔹⎠ ⟵ forth ⟦ move.next = ⟧
+
+Cycle(5)
+Beats(1, 0)
+Beats(0, 1)

@@ -1001,7 +1001,7 @@ new_only "forthlet host run allowed" && check_command "forthlet host run allowed
 # compile and run from source; errors name the call (and the quote).
 new_only "forthlet macro calls" && check_fixture "forthlet macro calls" \
   "${ROOT_DIR}/fixtures/macro-calls.fth" \
-  "1000 1004 1008 | ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧ 10 24 81 error: unknown word: Eighth 6 14 0 7 42 0"
+  "1000 1004 1008 | ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧ 10 24 81 error: unknown word: Eighth 14 52 6 14 0 7 42 0"
 new_only "forthlet macro errors" && check_fixture "forthlet macro errors" \
   "${ROOT_DIR}/fixtures/macro-wrong.fth" \
   "PERR MACRO 15:42 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 17:11 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 7:6 unknown macro Nope! PERR MACRO 8:13 Twice! wants a name for name PERR MACRO 9:end Twice! wants a verb for f PERR MACRO 10:25 Twice! has too many arguments PERR MACRO 21:11 Say! wants a string for msg PERR MACRO 24:29 unknown macro Nope! PERR MACRO 12:6 macro calls nested deeper than 64 (MACRO-DEPTH): Again! at 12:6 → Again! at 5:43 → Again! at 5:43 → … PERR BODY 4:69 in the expansion of Bad! at 11:6 42 0"
@@ -1059,6 +1059,36 @@ if new_only "forthlet macro anaphors"; then
     echo "FAIL: forthlet macro anaphors"; echo "2D: $got2"; echo "Forth: $gotf"; exit 1
   fi
   echo "PASS: forthlet macro anaphors"
+fi
+# The Macros page (pages/macros.html): its data is forthlet's real trace
+# of examples/macros/, so regenerate it and compare. Every contents entry
+# has both variations, and every example has an entry.
+if new_only "forthlet macros page data"; then
+  mp_tmp="$(mktemp -d)"
+  "${ROOT_DIR}/scripts/macro-pages.sh" "$mp_tmp" >/dev/null
+  if ! diff -r "$mp_tmp" "${ROOT_DIR}/pages/macros" -x index.json >/dev/null; then
+    echo "FAIL: forthlet macros page data (run scripts/macro-pages.sh)"
+    diff -r "$mp_tmp" "${ROOT_DIR}/pages/macros" -x index.json | head -20; rm -rf "$mp_tmp"; exit 1
+  fi
+  rm -rf "$mp_tmp"
+  ids="$(grep -o '"id": "[^"]*"' "${ROOT_DIR}/pages/macros/index.json" | cut -d'"' -f4 | sort)"
+  files="$(ls "${ROOT_DIR}/examples/macros" | sed 's/\.[^.]*$//' | sort -u)"
+  if [ "$ids" != "$files" ]; then echo "FAIL: forthlet macros page data (index.json and examples/macros differ)"; exit 1; fi
+  for id in $ids; do
+    for k in 2d fth; do
+      [ -s "${ROOT_DIR}/pages/macros/$id.$k.txt" ] || { echo "FAIL: forthlet macros page data ($id.$k.txt missing)"; exit 1; }
+      if grep -q "PERR\|error:" "${ROOT_DIR}/pages/macros/$id.$k.txt"; then echo "FAIL: forthlet macros page data ($id.$k has an error)"; exit 1; fi
+    done
+  done
+  echo "PASS: forthlet macros page data"
+fi
+# MACROS lists the 2D macros known in the session, with their signatures.
+if new_only "forthlet MACROS"; then
+  got="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e 'INCLUDE tuplet.fth' -e MACROS -e 'FLT examples/macro-examples.flt TUPLET' -e MACROS -e BYE </dev/null 2>&1)"
+  case "$got" in
+    *"no macros yet"*"Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠"*) echo "PASS: forthlet MACROS" ;;
+    *) echo "FAIL: forthlet MACROS"; echo "$got"; exit 1 ;;
+  esac
 fi
 # Procedural macros (step 32): lists (⌜ … ⌟ ⟶ name, {name…}), {count of
 # xs}, block arguments, and the apps built on them.

@@ -1,0 +1,15 @@
+# Fold! name op init mints a verb that folds op over its inputs, with the
+# operator written in: no verb passed at run time. The quote is a whole 2D
+# definition, rails and all.
+# == macro
+     ▪ Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠ ⟵
+          ⌜                                        ╭
+                                                   ┊ {init} ⟶
+             ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x over xs
+                                                   ┊    x ❪{op}❫⟶
+                                                   ╰                ⌟
+# == uses
+     Fold! Sum + 0
+     Fold! Product × 1
+Sum(1, 2, 3, 4)
+Product(1, 2, 3, 4)

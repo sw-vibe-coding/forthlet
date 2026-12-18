@@ -539,6 +539,14 @@ which is why the compiled check reads
 | `addr len EXPAND-FLT` | Forth | the whole source, expanded |
 | `forthlet --stages file.flt` | shell | 1 source, 2 expanded, 3 lowered Forth, 4 compiled |
 | `addr len STAGES` | Forth | the same |
+| `MACROS` | Forth, or the browser's prompt | every 2D macro known now, with its signature: `Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠`. Macros stay known across compiles, so this is what `Expand!` and a call can use. Forth macros are ordinary words: `WORDS` lists them |
+| `1 MTRACE !` | Forth, before compiling | each call's steps, one per line after `§`: `call`, `bind`, `seq`, `each`, `emit` (with the quote's row), `to`, `fn`, `splice`, `rename`, `row` (each row made), `end` |
+| `1 GEN-TRACE !` | Forth | a Forth macro's steps: `bind {i}` (`ARG`), `template`, `eval` (the text `GEN-EVAL` runs), and `compile` / `run` for each word a macro `POSTPONE`s |
+
+The two traces are the data of the **Macros page** of the live demo
+(`pages/macros.html`, from the files in `examples/macros/` by
+`scripts/macro-pages.sh`): each macro in Tuplet 2D and in Forth, with its
+definition, its call sites and every step, highlighted as you step.
 
 ### 3.11 At the prompt
 
@@ -549,7 +557,10 @@ which is why the compiled check reads
 | `C!`, `SLOT!` (all upper case) | Forth, as before |
 
 Macros stay defined across lines: mint at one prompt and call at the
-next.
+next. They also stay defined across compiles: a macro minted by a file
+you compiled can be called, or `Expand!`ed, at the prompt. A call to a
+macro nobody minted is `PERR MACRO … unknown macro Name!`; `MACROS`
+shows the ones there are.
 
 ---
 

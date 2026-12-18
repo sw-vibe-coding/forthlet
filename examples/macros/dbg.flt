@@ -1,0 +1,16 @@
+# Dbg! a b prints each variable's name and its value, like Rust's dbg!(a, b).
+# == macro
+                                          ╭
+                                          ┊ ⌜ gen do ⌟ ⟶
+     ▪ Dbg! ⎛varsːname…⎠ ───‣ ⎛code⎠ ⟵    ┊ for each v in vars
+                                          ┊    ⌜    "."" {v} = "" {{v}} . CR" ⌟ ⟶
+                                          ┊ ⌜ end ⌟ ⟶
+                                          ╰
+# == uses
+                                          ╭
+     ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵       ┊ loop while b ≠ 0
+                                          ┊    Dbg! a b
+                                          ┊    a , b ⟵ b , a ❪mod❫ b
+                                          ┊ a ⟶
+                                          ╰
+Gcd(48, 18)

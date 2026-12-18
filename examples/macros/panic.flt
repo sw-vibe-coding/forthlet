@@ -1,0 +1,8 @@
+# Panic! status "text" prints the text and stops the program with that exit status.
+# == macro
+     ▪ Panic! ⎛statusːℤ  msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" panic: {msg}"" CR {status} HALT" end ⌟
+# == uses
+                                          ╭
+     ▪ Fail ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ Panic! 3 "out of cheese"
+                                          ╰
+Fail()

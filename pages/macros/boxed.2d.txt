@@ -1,0 +1,43 @@
+=== source
+# Boxed! "text" prints the text in a border of asterisks. {length of t}
+# counts the text while expanding; the code it writes repeats the stars.
+# == macro
+                                                    ╭
+                                                    ┊ ⌜ gen do "[ {length of t} 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end ⌟ ⟶
+     ▪ Boxed! ⎛tːtext⎠ ───‣ ⎛code⎠ ⟵                ┊ ⌜ gen do "."" * {t} *"" CR" end ⌟ ⟶
+                                                    ┊ ⌜ gen do "[ {length of t} 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end ⌟ ⟶
+                                                    ╰
+# == uses
+                                    ╭
+     ▪ Greet ⎛⎠ ───‣ ⎛⎠ ⟵           ┊ Boxed! "Hello, Forthlet"
+                                    ╰
+Greet()
+=== trace
+call Boxed! 11:39
+bind t = Hello, Forthlet
+emit 5
+fn {length of t} = 15
+row      ▪ Greet ⎛⎠ ───‣ ⎛⎠ ⟵           ┊ gen do "[ 15 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end
+emit 6
+row                                     ┊ gen do "."" * Hello, Forthlet *"" CR" end
+emit 7
+fn {length of t} = 15
+row                                     ┊ gen do "[ 15 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end
+end
+=== expanded
+# Boxed! "text" prints the text in a border of asterisks. {length of t}
+# counts the text while expanding; the code it writes repeats the stars.
+# == macro
+
+# == uses
+                                    ╭
+     ▪ Greet ⎛⎠ ───‣ ⎛⎠ ⟵           ┊ gen do "[ 15 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end
+                                    ┊ gen do "."" * Hello, Forthlet *"" CR" end
+                                    ┊ gen do "[ 15 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end
+                                    ╰
+Greet()
+=== output
+*******************
+* Hello, Forthlet *
+*******************
+

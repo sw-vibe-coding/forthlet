@@ -1,0 +1,44 @@
+=== source
+# Aif! "expr" runs the rows under it once if expr is not 0, with it bound
+# to expr's value (On Lisp's aif and awhen).
+# == macro
+                                          ╭
+                                          ┊ ⌜ it ⟵ 0 ⌟ ⟶
+     ▪ Aif! ⎛exprːtext⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ it·once ⟵ 1 ⌟ ⟶
+                                          ┊ ⌜ loop while forth ⟦ {it·once} IF {expr} ELSE 0 THEN DUP {it!} 0 {it·once!} ⟧ ≠ 0 ⌟ ⟶
+                                          ╰
+# == uses
+                                          ╭
+     ▪ Leftover ⎛nːℤ  dːℤ⎠ ───‣ ⎛⎠  ⟵     ┊ Aif! "{n} {d} MOD"
+                                          ┊    gen do "."" leftover "" {it} . CR" end
+                                          ╰
+Leftover(17, 5)
+Leftover(15, 5)
+=== trace
+call Aif! 11:45
+bind expr = {n} {d} MOD
+emit 5
+row      ▪ Leftover ⎛nːℤ  dːℤ⎠ ───‣ ⎛⎠  ⟵     ┊ it ⟵ 0
+emit 6
+row                                           ┊ it·once ⟵ 1
+emit 7
+row                                           ┊ loop while forth ⟦ {it·once} IF {n} {d} MOD ELSE 0 THEN DUP {it!} 0 {it·once!} ⟧ ≠ 0
+end
+=== expanded
+# Aif! "expr" runs the rows under it once if expr is not 0, with it bound
+# to expr's value (On Lisp's aif and awhen).
+# == macro
+
+# == uses
+                                          ╭
+     ▪ Leftover ⎛nːℤ  dːℤ⎠ ───‣ ⎛⎠  ⟵     ┊ it ⟵ 0
+                                          ┊ it·once ⟵ 1
+                                          ┊ loop while forth ⟦ {it·once} IF {n} {d} MOD ELSE 0 THEN DUP {it!} 0 {it·once!} ⟧ ≠ 0
+                                          ┊    gen do "."" leftover "" {it} . CR" end
+                                          ╰
+Leftover(17, 5)
+Leftover(15, 5)
+=== output
+leftover 2 
+
+

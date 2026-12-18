@@ -1,0 +1,15 @@
+# Awhile! "expr" loops while expr is not 0, with it bound to expr's value.
+# The rows indented under the call are the loop's body.
+# == macro
+                                          ╭
+                                          ┊ ⌜ it ⟵ 0 ⌟ ⟶
+     ▪ Awhile! ⎛exprːtext⎠ ───‣ ⎛code⎠ ⟵  ┊ ⌜ loop while forth ⟦ {expr} DUP {it!} ⟧ ≠ 0 ⌟ ⟶
+                                          ╰
+# == uses
+                                          ╭
+                                          ┊ 0 ⟶
+     ▪ Halves ⎛nːℤ⎠ ───‣ ⎛cːℤ⎠  ⟵         ┊ Awhile! "{n} 2/ DUP {n!}"
+                                          ┊    gen do "{it} . " end
+                                          ┊    1 ❪+❫⟶
+                                          ╰
+Halves(100)

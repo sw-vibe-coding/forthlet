@@ -1,0 +1,13 @@
+# Fields! shape f… mints an accessor per field: point.y(p) is the address
+# of p's y cell.
+# == macro
+                                                        ╭
+     ▪ Fields! ⎛shapeːname  fieldsːname…⎠ ───‣ ⎛code⎠ ⟵ ┊ for each f , i in fields
+                                                        ┊    ⌜ ▪ {shape}.{f} ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ {i} CELLS + ⟧ ⌟ ⟶
+                                                        ╰
+# == uses
+     Fields! point x y color
+
+point.x(1000)
+point.y(1000)
+point.color(1000)

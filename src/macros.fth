@@ -168,6 +168,10 @@ CREATE MACS 64 CELLS ALLOT  VARIABLE #MACS  0 #MACS !
 \ ---- Minting a macro -------------------------------------------------------------
 : MERR ( addr u -- )
   ." PERR MACRO " HERE-ROW? IF CUR T.ROW CUR T.COL ELSE PROW @ 0 THEN .POS SPACE TYPE CR 1 XERRS +! ;
+\ MTRACE on: each call prints its steps, one per line, each starting with §
+\ (call, bind, seq, each, emit, to, splice, fn, rename, row, end): the data
+\ the Macros page steps through (scripts/macro-pages.sh).
+VARIABLE MTRACE  0 MTRACE !
 \ The slots and the program, while a mint is read (token indices).
 CREATE TSL 16 3 * CELLS ALLOT  VARIABLE #TSL
 CREATE MOPS 32 5 * CELLS ALLOT  VARIABLE #MOPS
@@ -394,6 +398,7 @@ CREATE NUMB 32 12 * ALLOT
 \ BIND ( vaddr vu naddr nu -- ) name means value, until #BINDS goes back.
 : BIND
   #BINDS @ 32 < 0= IF 2DROP 2DROP EXIT THEN
+  MTRACE @ IF ." §bind " 2DUP TYPE ."  = " 2OVER TYPE CR THEN
   #BINDS @ 4 * CELLS BINDS + >R  R@ CELL+ ! R@ ! R@ 3 CELLS + ! R> 2 CELLS + !  1 #BINDS +! ;
 : LOOKUP ( addr u -- vaddr vu -1 | 0 )
   #BINDS @ BEGIN DUP WHILE 1-
@@ -416,7 +421,8 @@ VARIABLE W1A  VARIABLE W1U  VARIABLE W2A  VARIABLE W2U  VARIABLE QREC
   BEGIN DUP WHILE
     NEXT-WORD
     2DUP S" over" S= W1A @ W1U @ S" loop" S= AND IF #REN @ 8 < IF
-      W2A @ #REN @ 2* CELLS REN + !  W2U @ #REN @ 2* CELLS REN + CELL+ !  1 #REN +! THEN THEN
+      W2A @ #REN @ 2* CELLS REN + !  W2U @ #REN @ 2* CELLS REN + CELL+ !  1 #REN +!
+      MTRACE @ IF ." §rename " W2A @ W2U @ TYPE ."  -> " W2A @ W2U @ TYPE ." ·" HYG @ N. CR THEN THEN THEN
     W2A @ W1A !  W2U @ W1U !  W2U ! W2A !
   REPEAT 2DROP ;
 : RENAMED? ( addr u -- f )
@@ -473,6 +479,7 @@ VARIABLE RAILROW  0 RAILROW !  VARIABLE PRE1
 \ later one on a row of its own, under it, with the rails (┊) left of it.
 VARIABLE LS-D  VARIABLE LS-P  VARIABLE LS-N  VARIABLE LS-1
 : LSPLICE
+  MTRACE @ IF ." §splice " 2DUP TYPE CR THEN
   DRIFT @ LS-D !  QSTART @ LS-P !  #XOUT @ QSTART @ - LS-N !  -1 LS-1 !
   #LEL @ 0 ?DO
     2DUP I LEL @ COUNT S= IF
@@ -485,10 +492,11 @@ VARIABLE LS-D  VARIABLE LS-P  VARIABLE LS-N  VARIABLE LS-1
 : COUNT-OF ( addr u -- n | -1 )
   2DUP VSNAME @ ?DUP IF COUNT S= ELSE 2DROP 0 THEN IF 2DROP VSN @ EXIT THEN
   2DUP LIST? IF LIST-COUNT EXIT THEN 2DROP -1 ;
+: TRFN ( addr u v vu -- v vu )  MTRACE @ IF ." §fn {" 2OVER TYPE ." } = " 2DUP TYPE CR THEN 2SWAP 2DROP ;
 : HOLE-FN
   2DUP S" count of " STARTS? IF 2DUP 9 /STRING COUNT-OF DUP 0< IF DROP 0 EXIT THEN
-    NIP NIP NUM$ XV+ -1 EXIT THEN
-  2DUP S" length of " STARTS? IF 2DUP 10 /STRING LOOKUP IF CHARS# NIP NIP NUM$ XV+ -1 EXIT THEN THEN
+    NUM$ TRFN XV+ -1 EXIT THEN
+  2DUP S" length of " STARTS? IF 2DUP 10 /STRING LOOKUP IF CHARS# NUM$ TRFN XV+ -1 EXIT THEN THEN
   0 ;
 \ XHOLE ( addr u -- addr' u' -1 | addr u 0 ) at {: a hole whose name is
 \ bound (a slot or a for-each name) is filled; other braces stay.
@@ -525,8 +533,12 @@ VARIABLE LS-D  VARIABLE LS-P  VARIABLE LS-N  VARIABLE LS-1
     DRIFT @ DRIFT0 @ = 0= IF CCOL @ TCOL @ + DRIFT @ + DRIFT @ ANCH+ THEN
   REPEAT 2DROP ;
 \ EMIT-QUOTE ( q -- ) the quote's rows, filled in, at the call's column.
+VARIABLE TSTART
+\ .ROWS ( start -- ) the output rows made since start, as §row lines.
+: .ROWS  XOUT @ + XOUT @ #XOUT @ + OVER - BEGIN DUP WHILE SPLIT ." §row " TYPE CR REPEAT 2DROP ;
 : EMIT-QUOTE
-  QREC !  RENAMES  0 QROW#  !
+  QREC !  MTRACE @ IF ." §emit " QREC @ 2 CELLS + @ N. CR THEN  #XOUT @ TSTART !
+  RENAMES  0 QROW#  !
   QREC @ @ QREC @ CELL+ @
   BEGIN DUP WHILE
     SPLIT
@@ -540,11 +552,13 @@ VARIABLE LS-D  VARIABLE LS-P  VARIABLE LS-N  VARIABLE LS-1
       CORIG @ NEGATE  QREC @ 2 CELLS + @ QROW# @ +  QREC @ 3 CELLS + @ CCOL @ -  ROW-END
     THEN
     1 QROW# +!
-  REPEAT 2DROP ;
+  REPEAT 2DROP
+  MTRACE @ IF TSTART @ .ROWS THEN ;
 \ EMIT-TO ( q name$ -- ) fill the quote, and add its rows to the list.
 VARIABLE LNAME  VARIABLE LX  VARIABLE LR  VARIABLE LA  VARIABLE LRR
 : EMIT-TO
   LNAME !  #XOUT @ LX !  XROW @ LR !  #OAP @ LA !  RAILROW @ LRR !  0 RAILROW !
+  MTRACE @ IF ." §to " LNAME @ COUNT TYPE CR THEN
   EMIT-QUOTE
   XOUT @ LX @ + #XOUT @ LX @ - BEGIN DUP WHILE SPLIT CCOL @ 1- OVER MIN /STRING LNAME @ LIST-ADD REPEAT 2DROP
   LX @ #XOUT !  LR @ XROW !  LA @ DUP #OAP ! RANCH0 !  LRR @ RAILROW ! ;
@@ -561,7 +575,11 @@ VARIABLE EPC
   VS0 @ + ARGT@
   EPC @ BLOCK-LOOP? EPC @ OP-B AND IF SPLIT-ARROW EPC @ OP-B COUNT BIND THEN
   EPC @ OP-A COUNT BIND ;
+: .EACH ( pc -- )
+  ." §each " DUP OP-A COUNT TYPE  OP-B ?DUP IF ."  , " COUNT TYPE THEN
+  ."  in " VSNAME @ COUNT TYPE CR ;
 : EACH-OP
+  MTRACE @ IF OVER .EACH THEN
   SWAP VSN @ 0 ?DO
     #BINDS @ SWAP
     DUP EPC !  I BIND-ELEM
@@ -607,9 +625,12 @@ CREATE CHAIN 80 CELLS ALLOT
   OVER CCOL @ ORIGIN+ DUP CORIG ! 0= IF DROP BLANK-ROW EXIT THEN
   CORIG @ O.DEPTH MACRO-DEPTH > IF DROP CORIG @ TOO-DEEP BLANK-ROW EXIT THEN
   DROP CALL-ARGS 0= IF BLANK-ROW EXIT THEN
+  MTRACE @ IF ." §call " CMAC @ M.NAME $TYPE SPACE PROW @ N. ." :" CCOL @ N. CR
+    VSNAME @ IF ." §seq " VSNAME @ COUNT TYPE ."  =" VSN @ 0 ?DO ."  | " VS0 @ I + ARGT@ TYPE LOOP CR THEN THEN
   0 #BINDS !
   CMAC @ M.#SL 0 ?DO CMAC @ I M.SL DUP 2 CELLS + @ 0= IF I ARGT@ ROT @ COUNT BIND ELSE DROP THEN LOOP
   1 HYG +!  0 #LEL !  0 #LTXT !  XROW @ >R  0 CMAC @ M.#OPS RUN-OPS  0 #BINDS !
+  MTRACE @ IF ." §end" CR THEN
   XROW @ R> = IF BLANK-ROW ELSE DROP THEN ;   \ it made nothing: an empty row (or the rail)
 \ Expand! Name! args: print the expansion of one call (| rows); define nothing.
 VARIABLE ES-X  VARIABLE ES-R  VARIABLE ES-A
@@ -669,6 +690,21 @@ VARIABLE FOUND
 ' (EXPAND-SRC) IS EXPAND-SRC
 
 \ ---- Views ---------------------------------------------------------------------------
+\ MACROS ( -- ) list the 2D macros known now (minted by any compile in this
+\ session), each with its signature: what Expand! and a call can use.
+\ Forth macros are ordinary words: WORDS lists them with the rest.
+: .KIND-SHORT ( k -- )
+  DUP KIND-NAME = IF DROP ." name" EXIT THEN  DUP KIND-VERB = IF DROP ." verb" EXIT THEN
+  DUP KIND-INT = IF DROP ." ℤ" EXIT THEN  DUP KIND-TEXT = IF DROP ." text" EXIT THEN
+  KIND-BLOCK = IF ." block" ELSE ." code" THEN ;
+: .MACRO ( m -- )
+  DUP M.NAME $TYPE ."  ⎛"
+  DUP M.#SL 0 ?DO I IF ."   " THEN DUP I M.SL DUP @ $TYPE ." ː" DUP CELL+ @ DUP .KIND-SHORT
+    KIND-BLOCK = IF DROP ELSE 2 CELLS + @ IF ." …" THEN THEN LOOP
+  DROP ." ⎠ ───‣ ⎛code⎠" ;
+: MACROS
+  #MACS @ 0= IF ." no macros yet: compile a file that mints one (▪ Name! …)" CR EXIT THEN
+  #MACS @ 0 ?DO I CELLS MACS + @ .MACRO CR LOOP ;
 VARIABLE LB
 \ .EXPANDED ( addr u -- ) a text, with at most one blank row in a row.
 : .EXPANDED

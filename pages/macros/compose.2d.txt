@@ -1,0 +1,40 @@
+=== source
+# Compose! name f g mints name, which runs f and then g.
+# == macro
+     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {g} ⟧ ⌟
+# == support
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+# == uses
+     Compose! Fourth Square Square
+     Compose! Eighth Fourth Square
+Fourth(3)
+Eighth(2)
+=== trace
+call Compose! 7:6
+bind name = Fourth
+bind f = Square
+bind g = Square
+emit 3
+row      ▪ Fourth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Square Square ⟧
+end
+call Compose! 8:6
+bind name = Eighth
+bind f = Fourth
+bind g = Square
+emit 3
+row      ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧
+end
+=== expanded
+# Compose! name f g mints name, which runs f and then g.
+# == macro
+
+# == support
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+# == uses
+     ▪ Fourth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Square Square ⟧
+     ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧
+Fourth(3)
+Eighth(2)
+=== output
+81 
+256 

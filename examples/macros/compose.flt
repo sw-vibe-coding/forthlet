@@ -1,0 +1,10 @@
+# Compose! name f g mints name, which runs f and then g.
+# == macro
+     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {g} ⟧ ⌟
+# == support
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+# == uses
+     Compose! Fourth Square Square
+     Compose! Eighth Fourth Square
+Fourth(3)
+Eighth(2)

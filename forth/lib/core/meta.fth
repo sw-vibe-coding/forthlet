@@ -7,11 +7,19 @@
 : COMPILE,  , ;
 \ LITERAL ( x -- ) compile x as a literal.
 : LITERAL  ['] LIT , , ; IMMEDIATE
+\ GEN-TRACE on: macros print their steps, one per line, each starting
+\ with § (bind, template, eval, compile, run): the Macros page's data.
+VARIABLE GEN-TRACE  0 GEN-TRACE !
+: .XT ( xt -- )  >NAME DUP IF TYPE ELSE 2DROP ." ?" THEN ;
+\ (POSTPONED) ( xt -- ) compile xt; (POSTPONED-RUN) ( xt -- ) run it.
+: (POSTPONED)  GEN-TRACE @ IF ." §compile " DUP .XT CR THEN , ;
+: (POSTPONED-RUN)  GEN-TRACE @ IF ." §run " DUP .XT CR THEN EXECUTE ;
 \ POSTPONE ( "name" -- ) compile name's compilation behavior: an
 \ IMMEDIATE word is called; any other word is compiled when this runs.
 : POSTPONE
   WORD FIND DUP 0= IF DROP (UNDEFINED) THEN
-  1 = IF , ELSE ['] LIT , , ['] , , THEN ; IMMEDIATE
+  1 = IF ['] LIT , , ['] (POSTPONED-RUN) ,
+  ELSE ['] LIT , , ['] (POSTPONED) , THEN ; IMMEDIATE
 \ CHAR ( "c" -- c ) and [CHAR] the first character of the next word.
 : CHAR  WORD 1+ C@ ;
 : [CHAR]  CHAR ['] LIT , , ; IMMEDIATE
@@ -47,6 +55,7 @@ VARIABLE SHOW-GEN  0 SHOW-GEN !
 VARIABLE DRY  0 DRY !
 : GEN-EVAL ( -- )
   }GEN DRY @ IF ." | " TYPE CR EXIT THEN
+  GEN-TRACE @ IF ." §eval " OVER OVER TYPE CR THEN
   SHOW-GEN @ IF ." | " OVER OVER TYPE CR THEN EVALUATE ;
 \ EXPAND ( "generator" "args..." -- ) show what a code generator (a
 \ macro, lowered) would generate, without defining anything: the
@@ -60,13 +69,16 @@ VARIABLE DRY  0 DRY !
 \ Each hole keeps its own copy (up to 63 bytes): arguments often come from
 \ WORD or S", whose buffers are reused.
 VARIABLE ARGS 639 ALLOT
-: ARG ( addr u i -- )  64 * ARGS + >R  63 MIN DUP R@ C!  R> 1+ SWAP CMOVE ;
+: ARG ( addr u i -- )
+  GEN-TRACE @ IF ." §bind {" DUP 48 + EMIT ." } = " >R OVER OVER 63 MIN TYPE CR R> THEN
+  64 * ARGS + >R  63 MIN DUP R@ C!  R> 1+ SWAP CMOVE ;
 : ARG@ ( i -- addr u )  64 * ARGS + COUNT ;
 : HOLE? ( addr -- i -1 | 0 )  \ addr points at "{d}"?
   DUP C@ 123 = IF DUP 2 + C@ 125 = IF
     1+ C@ 48 - DUP 0 < OVER 9 > OR IF DROP 0 ELSE -1 THEN EXIT
   THEN THEN DROP 0 ;
 : +TEMPLATE ( addr u -- )
+  GEN-TRACE @ IF ." §template " OVER OVER TYPE CR THEN
   BEGIN DUP 0 > WHILE
     OVER HOLE? IF ARG@ +GEN  3 - SWAP 3 + SWAP
     ELSE OVER C@ +GEN-C  1- SWAP 1+ SWAP THEN

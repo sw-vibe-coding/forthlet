@@ -1,0 +1,35 @@
+=== source
+# Assert! x 6 checks a variable, like Rust's assert_eq!(x, 6), but reports and carries on.
+# == macro
+     ▪ Assert! ⎛xːname  wantːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "{{x}} {want} <> IF ."" assert failed: {x} is not {want}"" CR THEN" end ⌟
+# == uses
+                                          ╭
+     ▪ Twice ⎛aːℤ⎠ ───‣ ⎛bːℤ⎠  ⟵          ┊ a ⟵ a ❪+❫ a
+                                          ┊ Assert! a 6
+                                          ┊ a ⟶
+                                          ╰
+Twice(3)
+Twice(4)
+=== trace
+call Assert! 7:45
+bind x = a
+bind want = 6
+emit 3
+row                                           ┊ gen do "{a} 6 <> IF ."" assert failed: a is not 6"" CR THEN" end
+end
+=== expanded
+# Assert! x 6 checks a variable, like Rust's assert_eq!(x, 6), but reports and carries on.
+# == macro
+
+# == uses
+                                          ╭
+     ▪ Twice ⎛aːℤ⎠ ───‣ ⎛bːℤ⎠  ⟵          ┊ a ⟵ a ❪+❫ a
+                                          ┊ gen do "{a} 6 <> IF ."" assert failed: a is not 6"" CR THEN" end
+                                          ┊ a ⟶
+                                          ╰
+Twice(3)
+Twice(4)
+=== output
+6 
+assert failed: a is not 6
+8 

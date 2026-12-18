@@ -1,0 +1,19 @@
+# Examples! verb, with a block of rows (in ⟶ out) under the call, turns
+# each row into a check, gathers the checks in a verb, and calls it.
+# == macro
+                                                       ╭
+                                                       ┊ for each in , out in rows
+                                                       ┊    ⌜ gen do "{in} {verb} {out} = IF ."" ok: {verb}({in}) = {out}"" ELSE ."" FAIL: {verb}({in}) is not {out}"" THEN CR" end ⌟ ⟶ checks
+     ▪ Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵ ┊ ⌜                                     ╭
+                                                       ┊    ▪ {verb}.examples ⎛⎠ ───‣ ⎛⎠ ⟵     ┊ {checks…}
+                                                       ┊                                       ╰           ⌟ ⟶
+                                                       ┊ ⌜ {verb}.examples() ⌟ ⟶
+                                                       ╰
+# == support
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+# == uses
+     Examples! Square
+        ┊ 3   ⟶ 9
+        ┊ 4   ⟶ 16
+        ┊ −2  ⟶ 4
+        ┊ 5   ⟶ 24

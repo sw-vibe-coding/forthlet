@@ -1,0 +1,11 @@
+# Assert! x 6 checks a variable, like Rust's assert_eq!(x, 6), but reports and carries on.
+# == macro
+     ▪ Assert! ⎛xːname  wantːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "{{x}} {want} <> IF ."" assert failed: {x} is not {want}"" CR THEN" end ⌟
+# == uses
+                                          ╭
+     ▪ Twice ⎛aːℤ⎠ ───‣ ⎛bːℤ⎠  ⟵          ┊ a ⟵ a ❪+❫ a
+                                          ┊ Assert! a 6
+                                          ┊ a ⟶
+                                          ╰
+Twice(3)
+Twice(4)

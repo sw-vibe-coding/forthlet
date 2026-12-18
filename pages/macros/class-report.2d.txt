@@ -1,0 +1,138 @@
+=== source
+# Fold! name "op" init with the operator as inline Forth text that sees
+# ( acc x ): a class report, every statistic one call.
+# == macro
+                                                           ╭
+                                                           ┊ ⌜                                      ╭
+                                                           ┊                                        ┊ a ⟵ forth ⟦ {init} ⟧
+     ▪ Fold! ⎛nameːname  opːtext  initːℤ⎠ ───‣ ⎛code⎠ ⟵    ┊    ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵       ┊ loop x over xs
+                                                           ┊                                        ┊    a ⟵ forth ⟦ {a} {x} {op} ⟧
+                                                           ┊                                        ┊ a ⟶
+                                                           ┊                                        ╰                                  ⌟ ⟶
+                                                           ╰
+# == uses
+     Fold! Total "+" 0
+     Fold! Best "MAX" −1000000
+     Fold! Worst "MIN" 1000000
+     Fold! Passed "60 < 0= -" 0
+     Fold! Honours "90 < 0= -" 0
+
+Total(72, 95, 58, 81, 64)
+Best(72, 95, 58, 81, 64)
+Worst(72, 95, 58, 81, 64)
+Passed(72, 95, 58, 81, 64)
+Honours(72, 95, 58, 81, 64)
+=== trace
+call Fold! 13:6
+bind name = Total
+bind op = +
+bind init = 0
+emit 5
+rename x -> x·1
+row                                          ╭
+row                                          ┊ a ⟵ forth ⟦ 0 ⟧
+row      ▪ Total ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵        ┊ loop x·1 over xs
+row                                          ┊    a ⟵ forth ⟦ {a} {x·1} + ⟧
+row                                          ┊ a ⟶
+row                                          ╰
+end
+call Fold! 14:6
+bind name = Best
+bind op = MAX
+bind init = −1000000
+emit 5
+rename x -> x·2
+row                                          ╭
+row                                          ┊ a ⟵ forth ⟦ −1000000 ⟧
+row      ▪ Best ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x·2 over xs
+row                                          ┊    a ⟵ forth ⟦ {a} {x·2} MAX ⟧
+row                                          ┊ a ⟶
+row                                          ╰
+end
+call Fold! 15:6
+bind name = Worst
+bind op = MIN
+bind init = 1000000
+emit 5
+rename x -> x·3
+row                                          ╭
+row                                          ┊ a ⟵ forth ⟦ 1000000 ⟧
+row      ▪ Worst ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵        ┊ loop x·3 over xs
+row                                          ┊    a ⟵ forth ⟦ {a} {x·3} MIN ⟧
+row                                          ┊ a ⟶
+row                                          ╰
+end
+call Fold! 16:6
+bind name = Passed
+bind op = 60 < 0= -
+bind init = 0
+emit 5
+rename x -> x·4
+row                                          ╭
+row                                          ┊ a ⟵ forth ⟦ 0 ⟧
+row      ▪ Passed ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵       ┊ loop x·4 over xs
+row                                          ┊    a ⟵ forth ⟦ {a} {x·4} 60 < 0= - ⟧
+row                                          ┊ a ⟶
+row                                          ╰
+end
+call Fold! 17:6
+bind name = Honours
+bind op = 90 < 0= -
+bind init = 0
+emit 5
+rename x -> x·5
+row                                          ╭
+row                                          ┊ a ⟵ forth ⟦ 0 ⟧
+row      ▪ Honours ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵      ┊ loop x·5 over xs
+row                                          ┊    a ⟵ forth ⟦ {a} {x·5} 90 < 0= - ⟧
+row                                          ┊ a ⟶
+row                                          ╰
+end
+=== expanded
+# Fold! name "op" init with the operator as inline Forth text that sees
+# ( acc x ): a class report, every statistic one call.
+# == macro
+
+# == uses
+                                         ╭
+                                         ┊ a ⟵ forth ⟦ 0 ⟧
+     ▪ Total ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵        ┊ loop x·1 over xs
+                                         ┊    a ⟵ forth ⟦ {a} {x·1} + ⟧
+                                         ┊ a ⟶
+                                         ╰
+                                         ╭
+                                         ┊ a ⟵ forth ⟦ −1000000 ⟧
+     ▪ Best ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x·2 over xs
+                                         ┊    a ⟵ forth ⟦ {a} {x·2} MAX ⟧
+                                         ┊ a ⟶
+                                         ╰
+                                         ╭
+                                         ┊ a ⟵ forth ⟦ 1000000 ⟧
+     ▪ Worst ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵        ┊ loop x·3 over xs
+                                         ┊    a ⟵ forth ⟦ {a} {x·3} MIN ⟧
+                                         ┊ a ⟶
+                                         ╰
+                                         ╭
+                                         ┊ a ⟵ forth ⟦ 0 ⟧
+     ▪ Passed ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵       ┊ loop x·4 over xs
+                                         ┊    a ⟵ forth ⟦ {a} {x·4} 60 < 0= - ⟧
+                                         ┊ a ⟶
+                                         ╰
+                                         ╭
+                                         ┊ a ⟵ forth ⟦ 0 ⟧
+     ▪ Honours ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵      ┊ loop x·5 over xs
+                                         ┊    a ⟵ forth ⟦ {a} {x·5} 90 < 0= - ⟧
+                                         ┊ a ⟶
+                                         ╰
+
+Total(72, 95, 58, 81, 64)
+Best(72, 95, 58, 81, 64)
+Worst(72, 95, 58, 81, 64)
+Passed(72, 95, 58, 81, 64)
+Honours(72, 95, 58, 81, 64)
+=== output
+370 
+95 
+58 
+4 
+1 
