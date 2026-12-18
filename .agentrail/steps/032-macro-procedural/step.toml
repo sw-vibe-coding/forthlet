@@ -1,6 +1,6 @@
 number = 32
 slug = "macro-procedural"
-status = "pending"
+status = "in-progress"
 description = "Procedural macros: compile-time bodies with loops and locals, block arguments..."
 role = "production"
 context_files = []
