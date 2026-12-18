@@ -1,0 +1,8 @@
+number = 49
+slug = "macro-listing-words"
+status = "pending"
+description = "User request: how to list macros / dump one by name. Added MACROS and .MACRO ..."
+role = "meta"
+context_files = []
+created_at = "2026-12-18T12:29:13"
+commits = ["5652df001a934db5a0eb01fec7bf89eeb1ab07ad"]

@@ -1,0 +1,1 @@
+User request: how to list macros / dump one by name. Added MACROS and .MACRO (plus $./.KIND helpers) to src/macros.fth Views; verified against EMIT and EACH macros; full test suite green (169 PASS). Rebuilt the desktop app with the new embedded sources.
