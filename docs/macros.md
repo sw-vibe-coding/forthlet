@@ -1,14 +1,14 @@
 # Macros: Tuplet code that writes Tuplet code
 
-Status: template macros are implemented (step 31: `src/macros.fth`);
-procedural macros (compile-time loops and locals beyond `for each`,
-`block` and `code` arguments, pure-Forth `gen` bodies, host calls while
-expanding) are step 32. The design is final (step 30, 2026-12-16;
-first recorded 2026-12-09).
-The language reference has the summary (Macros). The examples in `examples/macro-*.flt`
-use the syntax proposed here; the live demo's "Macros" example runs each
-one lowered by hand to Forth, with the expansion shown. Nothing parses
-these yet: the plan at the end says when.
+Status: template macros (step 31) and procedural macros (step 32) are
+implemented in `src/macros.fth`: `for each` loops, lists (`⌜ … ⌟ ⟶ L`,
+spliced with `{L…}`), hole functions (`{count of xs}`, `{length of x}`),
+and `text` and `block` arguments. Still to come: `code` arguments,
+pure-Forth `gen` bodies, and host calls while expanding. The design is
+final (step 30, 2026-12-16; first recorded 2026-12-09). The language
+reference has the summary (Macros); docs/macros-user-guide.md has the
+full specification, with worked examples. Every `examples/macro-*.flt`
+runs from source (`macro-wrong.flt` shows the errors).
 
 ## Goal
 
@@ -50,8 +50,9 @@ kinds of its slots: a macro takes **syntax** and gives **code**.
 | `name` | one identifier | `point` |
 | `verb` | a verb or operator, as a value | `+`, `×`, `Square` |
 | `ℤ`, `ℝ`, … | a compile-time constant | `0`, `−2` |
+| `text` | a string; the hole gets the text inside the quotes | `"done"` |
 | `block` | the 2D block hanging off the call (rows on a rail) | the table in `Examples!` |
-| `code` | a quote | `⌜ … ⌟` |
+| `code` | a quote (not yet) | `⌜ … ⌟` |
 | `kind…` | zero or more of that kind, to the end of the row | `fieldsːname…` |
 
 The output is `⎛code⎠`: a sequence of definitions and rows that replaces
@@ -87,9 +88,11 @@ compile-time expression.
 ### Emitting
 
 In a macro body, `quote ⟶` adds the quote to the macro's output, the way
-`n ❪×❫⟶` accumulates into Power's output. `⟶ cases` adds to a named
-local instead, which a later quote splices with `{cases…}`
-(`macro-enum.flt`).
+`n ❪×❫⟶` accumulates into Power's output. `⟶ cases` adds the filled rows to
+a list instead, which a later quote splices with `{cases…}`: the first
+row where the hole is, the rest on rows of their own under it
+(`macro-enum.flt`). `{count of names}` is the number of elements of a
+sequence or block slot, or of rows in a list.
 
 ### Phases
 
@@ -252,9 +255,10 @@ Steps follow the inline Forth steps (13 and 14), because quotes share
    `name`, `verb` and variadic slots, the expansion loop, `Expand!`,
    and positions in errors. Make `macro-fields.flt` and `macro-fold.flt`
    run from source.
-4. **macro-procedural.** Compile-time bodies with loops and locals,
-   `block` arguments, splicing, hygiene. Make `macro-enum.flt` and
-   `macro-examples.flt` run.
+4. **macro-procedural.** Done (step 32). Lists and row splices,
+   `{count of xs}` and `{length of x}`, `block` arguments, Forth numbers
+   that accept `−`. `macro-enum.flt`, `macro-examples.flt`, `enum-app.flt`
+   and `fold-app.flt` run.
 5. **life-demo.** Life in Tuplet, with macros and inline Forth, on the
    live page.
 6. **sudoku-demo.** Later.

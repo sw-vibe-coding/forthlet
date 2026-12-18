@@ -1004,7 +1004,7 @@ new_only "forthlet macro calls" && check_fixture "forthlet macro calls" \
   "1000 1004 1008 | ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧ 10 24 81 error: unknown word: Eighth 6 14 0 7 42 0"
 new_only "forthlet macro errors" && check_fixture "forthlet macro errors" \
   "${ROOT_DIR}/fixtures/macro-wrong.fth" \
-  "PERR MACRO 15:42 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 17:11 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 7:6 unknown macro Nope! PERR MACRO 8:13 Twice! wants a name for name PERR MACRO 9:end Twice! wants a verb for f PERR MACRO 10:25 Twice! has too many arguments PERR MACRO 21:11 Say! wants a string for msg PERR MACRO 12:6 macro calls nested deeper than 64 (MACRO-DEPTH): Again! at 12:6 → Again! at 5:43 → Again! at 5:43 → … PERR BODY 4:69 in the expansion of Bad! at 11:6 42 0"
+  "PERR MACRO 15:42 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 17:11 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 7:6 unknown macro Nope! PERR MACRO 8:13 Twice! wants a name for name PERR MACRO 9:end Twice! wants a verb for f PERR MACRO 10:25 Twice! has too many arguments PERR MACRO 21:11 Say! wants a string for msg PERR MACRO 24:29 unknown macro Nope! PERR MACRO 12:6 macro calls nested deeper than 64 (MACRO-DEPTH): Again! at 12:6 → Again! at 5:43 → Again! at 5:43 → … PERR BODY 4:69 in the expansion of Bad! at 11:6 42 0"
 # Stage 2: the expander's output for stages-1-source.flt is
 # stages-2-expanded.flt (rows other than comments).
 stage2_rows() { grep -v '^#' | grep -v '^ *$'; }
@@ -1016,7 +1016,7 @@ if new_only "forthlet stage 2 expanded"; then
   fi
   echo "PASS: forthlet stage 2 expanded"
 fi
-for f in macro-fields macro-fold; do
+for f in macro-fields macro-fold macro-enum macro-examples; do
   if new_only "forthlet stages $f"; then
     if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/$f.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-$f.out"; then
       echo "FAIL: forthlet stages $f (fixtures/stages-$f.out)"; exit 1
@@ -1060,3 +1060,16 @@ if new_only "forthlet macro anaphors"; then
   fi
   echo "PASS: forthlet macro anaphors"
 fi
+# Procedural macros (step 32): lists (⌜ … ⌟ ⟶ name, {name…}), {count of
+# xs}, block arguments, and the apps built on them.
+for pair in "macro-enum|1 3 0 green" \
+            "macro-examples|ok: Square(3) = 9 ok: Square(4) = 16 ok: Square(−2) = 4 FAIL: Square(5) is not 24" \
+            "enum-app|red green yellow red green -1 0" \
+            "fold-app|370 95 58 4 1 14 2 4096"; do
+  f="${pair%%|*}"; want="${pair#*|}"
+  if new_only "forthlet $f"; then
+    got="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e 'INCLUDE tuplet.fth' -e "FLT examples/$f.flt TUPLET" -e BYE </dev/null 2>&1)"
+    if [ "$(echo $got)" != "$want" ]; then echo "FAIL: forthlet $f"; echo "got: $got"; exit 1; fi
+    echo "PASS: forthlet $f"
+  fi
+done

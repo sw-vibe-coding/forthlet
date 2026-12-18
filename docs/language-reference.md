@@ -688,6 +688,8 @@ Tuplet lexer does not read it, except for `{...}` (below). In a quoted
 line, `""` is one `"`, so Forth's `S" ..."` can be written. A block's
 rows must be to the right of the row that opens it, like a loop body,
 and its lines are joined with newlines.
+Forth numbers accept Tuplet's minus sign `−` (U+2212) as well as `-`, so
+a number pasted from Tuplet code (`−2`) means the same in Forth.
 
 ### Where it goes, and its stack effect
 
@@ -777,9 +779,10 @@ the recorded one plus `k`.
 
 ## Macros
 
-Status: template macros are implemented (step 31, `src/macros.fth`);
-procedural macros are step 32. The design is final (step 30). The full design, with the phases, the stages view
-and the Forth lowering, is docs/macros.md; the sketches are
+Status: template macros (step 31) and procedural macros (step 32) are
+implemented (`src/macros.fth`). The full design, with the phases, the
+stages view and the Forth lowering, is docs/macros.md; the specification
+with worked examples is docs/macros-user-guide.md. The examples are
 `examples/macro-*.flt`, `enum-app.flt` and `fold-app.flt`.
 
 A macro is a verb that runs at compile time: it takes syntax and gives
@@ -804,8 +807,9 @@ a predicate whose output is `𝔹` (`Even?`).
 | `name` | one identifier | `point` |
 | `verb` | a verb or operator, as a value | `+`, `×`, `Square` |
 | `ℤ`, `ℝ`, … | a compile-time constant | `0`, `−2` |
-| `block` | the 2D block hanging off the call (rows on a rail) | a table of examples |
-| `code` | a quote | `⌜ … ⌟` |
+| `text` | a string; the hole gets the text inside the quotes | `"done"` |
+| `block` | the rows under the call that begin with a rail `┊` right of its column | a table of examples |
+| `code` | a quote (not yet) | `⌜ … ⌟` |
 | `kind…` | zero or more of that kind, to the end of the row | `fieldsːname…` |
 
 ### Quotes are rectangles
@@ -820,13 +824,18 @@ Inside a quote, `{x}` is a hole filled with slot or local `x` at
 expansion, and `{xs…}` splices a sequence. A brace that names none of
 the macro's slots or locals, and every `{x!}`, passes through to the
 generated code as an inline Forth slot. In a macro body, `⌜ … ⌟ ⟶` adds
-the quote to the output, and `⟶ cases` adds to a local that a later
-quote splices with `{cases…}`.
+the quote to the output, and `⌜ … ⌟ ⟶ cases` adds its rows to a list
+that a later quote splices with `{cases…}`, one row each. Two hole
+functions compute while expanding: `{count of xs}` (elements of a
+sequence or block slot, or rows of a list) and `{length of x}`
+(characters). `for each in , out in rows` over a block slot binds each
+row's two sides of `⟶`.
 
 A macro call is a row of its own: at the left margin, where it makes
 definitions, or first after a rail `┊`, where it makes statements inside
 a verb (`Dbg! a b`). Slot kinds are `name`, `verb`, `ℤ`, `text` (a
-string; the hole gets the text inside the quotes) and `code` (step 32);
+string; the hole gets the text inside the quotes), `block` and `code`
+(not yet);
 `kind…` takes the rest of the row. Rust's macros done this way, and in
 Forth: docs/macro-examples.md.
 

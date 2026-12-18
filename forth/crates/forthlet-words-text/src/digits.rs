@@ -24,8 +24,12 @@ pub fn digit_value(c: u32, base: u32) -> Option<u32> {
     (v < base).then_some(v)
 }
 
-/// A leading `-` and the rest; `None` for an empty number or a lone `-`.
+/// A leading `-` (or `−`) and the rest; `None` for an empty number or a lone sign.
 pub fn sign_split(s: &[u8]) -> Option<(bool, &[u8])> {
+    // Tuplet's minus sign, U+2212 (UTF-8 E2 88 92), counts as `-`.
+    if let Some(rest) = s.strip_prefix(&[0xE2, 0x88, 0x92]) {
+        return (!rest.is_empty()).then_some((true, rest));
+    }
     match s.split_first()? {
         (b'-', []) => None,
         (b'-', rest) => Some((true, rest)),

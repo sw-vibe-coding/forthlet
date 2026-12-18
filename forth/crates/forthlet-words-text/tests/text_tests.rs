@@ -20,6 +20,8 @@ fn singles() {
     assert_eq!(parse_single(b"'A", 10), Some(65));
     assert_eq!(parse_single(b"'", 10), None);
     assert_eq!(parse_single(b"-", 10), None);
+    assert_eq!(parse_single("\u{2212}2".as_bytes(), 10), Some(2u32.wrapping_neg()));
+    assert_eq!(parse_single("\u{2212}".as_bytes(), 10), None);
     assert_eq!(parse_single(b"#", 16), None);
     assert_eq!(parse_single(b"2147483648", 10), None);
     assert_eq!(parse_single(b"12x", 10), None);

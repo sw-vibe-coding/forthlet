@@ -19,3 +19,8 @@
 # A text slot wants a string.
      ▪ Say! ⎛msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" {msg}"" CR" end ⌟
      Say! 12
+# An unknown macro on a rail row: the error, and the rail goes on.
+                          ╭
+     ▪ Odd ⎛⎠ ───‣ ⎛⎠ ⟵   ┊ Nope! "x"
+                          ┊ gen do "1 DROP" end
+                          ╰

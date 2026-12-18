@@ -27,6 +27,8 @@ The mapping `⎛nːℤ eːℤ⎠ ───‣ ⎛pːℤ⎠` is also a Forth stac
 Tuplet's tuples live on the data stack, minted verbs are dictionary
 entries, and Tuplet source can drop into Forth where it needs to.
 
+**Why Forthlet?** [docs/rationale.md](docs/rationale.md) explains why it exists, what it adds to Forth, where it breaks with Forth's traditions, and where its claims stop.
+
 **Try it live:** <https://sw-vibe-coding.github.io/forthlet/> runs Forthlet's
 Forth in your browser, with examples (Power, loops, and the kernel
 rebuilding itself from Forth source). Forthlet programs (`.flt`) join
@@ -183,7 +185,9 @@ reads it:
   verb's signature is the stack contract.
 - **Macros.** Compile-time Tuplet that writes Tuplet: templates whose
   quotes are 2D rectangles (`⌜ … ⌟`) with `{holes}`, code generation, and
-  higher-order verbs specialised at compile time. See
+  higher-order verbs specialised at compile time; lists of generated
+  rows, `block` arguments (rows on a rail) and hole functions
+  (`{count of xs}`). See
   [docs/macros.md](docs/macros.md), the user guide
   [docs/macros-user-guide.md](docs/macros-user-guide.md), Rust's macros
   done in Forthlet and in Forth in

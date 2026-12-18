@@ -32,7 +32,7 @@ stops the program, as Rust's `panic!` does.
 | `?`, `catch_unwind`; try/catch/finally | `Throw! 42`, `Try! …` | `42 THROW`, `TRY: …` | [6](#6-try-catch-finally) |
 | a `const` table | `Table! fact Factorial 5 10` | `TABLE: FACT FACTORIAL 5 10` | [7](#7-factorial-and-fibonacci-tables-computed-while-compiling) |
 | (a function) | `Boxed("…")`, a verb | `BOXED" …"` | [8](#8-a-border-of-asterisks) |
-| `include_str!("file")` | step 32 | `INCLUDE-STR: NAME file` | [9](#9-include_str-and-include_bytes) |
+| `include_str!("file")` | a later step | `INCLUDE-STR: NAME file` | [9](#9-include_str-and-include_bytes) |
 | Lisp's `aif`, `awhen`, `awhile` | `Aif! "…"`, `Awhile! "…"` | `AIF`, `AWHILE` | [10](#10-anaphoric-macros-aif-awhen-awhile) |
 
 Then: [what a call becomes](#how-to-read-each-example),
@@ -293,8 +293,8 @@ Call: `┊ Say! "done"`. Expanded: `┊ gen do "."" done"" CR" end`. Lowered:
 
 Both paste the text into `." … " CR`. Neither interpolates `{x}` inside
 the string the way Rust's `println!("{x}")` does: that needs the macro to
-take the string apart while expanding, which comes with procedural
-macros (step 32). `Dbg!` covers the common case of showing a value.
+take the string apart while expanding, which needs a hole function
+that splits text, a later step. `Dbg!` covers the common case of showing a value.
 
 ---
 
@@ -488,9 +488,9 @@ the same as the 2D version's. `THROW` needs no macro: it is a word.
 ### Compared
 
 Both are **template macros**: four names in, one definition out, from the
-same one-line template. Neither takes blocks of code yet, as
-`try { … }` does. The parts are named verbs. Passing a block to a macro
-(`block` slots) comes with step 32.
+same one-line template. A `block` slot now takes rows of
+data (`Examples!`, docs/macros-user-guide.md 4.7), but not yet a block of
+code to run, as `try { … }` does, so the parts are named verbs.
 
 ---
 
@@ -595,10 +595,20 @@ anything itself: it writes code that the compiler runs while compiling.
 Boxed("Hello, Forthlet")
 ```
 
-The border's width depends on the text's length. A template macro can
-paste text but can't count it (that is step 32's procedural macros), so
-in 2D this is a function. A function is also the right tool when the
-text is only known at run time.
+The border's width depends on the text's length. A function is the right
+tool when the text is only known at run time. For a text fixed in the
+source, a 2D macro can count it while expanding with `{length of t}`
+and leave the repeating to the code it writes:
+
+```
+                                                    ╭
+                                                    ┊ ⌜ gen do "[ {length of t} 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end ⌟ ⟶
+     ▪ Boxed! ⎛tːtext⎠ ───‣ ⎛code⎠ ⟵                ┊ ⌜ gen do "."" * {t} *"" CR" end ⌟ ⟶
+                                                    ┊ ⌜ gen do "[ {length of t} 4 + ] LITERAL 0 DO 42 EMIT LOOP CR" end ⌟ ⟶
+                                                    ╰
+```
+
+A call on a rail, `┊ Boxed! "Hello, Forthlet"`, prints the same box.
 
 ### Forth: a macro that works out the border while compiling
 
@@ -654,10 +664,10 @@ MOTD TYPE
 The text is stored with the program, and the file isn't read again.
 `include_bytes!` is the same: the bytes are stored either way.
 
-### 2D: step 32
+### 2D: a later step
 
 A 2D macro would need to read the file *while expanding*. That is
-"host calls during expansion", planned for step 32, behind the same
+"host calls during expansion", planned for a later step, behind the same
 `--allow` gate as other host calls. Until then, use the Forth word
 from a Forth line in the same session.
 
@@ -677,8 +687,8 @@ Files: [examples/macro-anaphors.flt](../examples/macro-anaphors.flt) and
 
 ### 2D: the call opens a loop, and your rows below are its body
 
-A 2D macro can't take a block of code as an argument yet (`block` slots
-come with step 32). But its call can be the **opening row** of a
+A 2D macro can't take a block of code as an argument yet (a `block`
+slot takes rows of data, not code to run). But its call can be the **opening row** of a
 structure, and the rows indented under the call become the body. A C
 macro such as `#define forever for(;;)` works the same way.
 
@@ -703,7 +713,7 @@ macro such as `#define forever for(;;)` works the same way.
   after the first test. The `·` keeps that name away from yours, as
   hygiene does, while `it` is shared on purpose.
 - **`awhen`** is `aif` with no else: in 2D, `Aif!` is both. An else
-  branch needs a second block, which is step 32.
+  branch needs a second block of code, a later step.
 
 **In use:**
 
@@ -781,7 +791,7 @@ Output: `50 25 12 6 3 1 6`, `leftover 2`, `none`.
 | How | writes rows: `it ⟵ 0`, `loop while …` | compiles code: `POSTPONE` |
 | The body | the rows indented under the call | the words up to `THEN` / `REPEAT` |
 | `it` | a local of the verb | one global variable |
-| Else | not yet (step 32) | yes, `ELSE` |
+| Else | not yet | yes, `ELSE` |
 | Nesting | an inner one reuses the same `it` | the same |
 
 Lisp's anaphors have the same nesting rule: an inner `aif` hides the
@@ -802,7 +812,7 @@ macro only when something should happen **before the program runs**:
 | code that knows a variable's **name** | a macro | `Dbg!`, `Assert!` |
 | new control structure | a macro | `Try!` |
 | print a border around any text | a verb | `Boxed("…")` |
-| a border fixed in the source, worked out while compiling | a macro that computes (Forth today; 2D in step 32) | `BOXED" Hello"` |
+| a border fixed in the source, worked out while compiling | a macro that computes (Forth `BOXED"`, or 2D with `{length of t}`) | `BOXED" Hello"` |
 
 ---
 
@@ -815,7 +825,7 @@ macro only when something should happen **before the program runs**:
 | Template | a quote `⌜ … ⌟` (one row), or a rectangle `⌜ … ⌟` | a string, `S" … {0} …"` |
 | Holes | named: `{v}`, `{msg}`; `{{v}}` writes `{v}` | numbered: `{0}` … `{9}` |
 | Repetition | `for each v , i in vars` | Forth loops |
-| Computation while expanding | none yet (step 32), but the code it writes can compute while compiling (`[ … ] LITERAL`) | any Forth |
+| Computation while expanding | `{count of xs}`, `{length of x}`; the code it writes can compute while compiling (`[ … ] LITERAL`) | any Forth |
 | Makes | 2D rows: definitions, or statements inside a rail | Forth text |
 | Hygiene | loop variables renamed (`x·1`) | none |
 | Errors | name the quote's position and the call | Forth's own |

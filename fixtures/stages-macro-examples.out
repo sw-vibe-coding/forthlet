@@ -1,0 +1,59 @@
+== 1. Source
+# Tests from a table. A macro argument can be a 2D block: here the rows
+# hanging off the call, on a rail. Examples! turns each row into a check,
+# gathers the checks in a verb, and calls it. for each in , out in rows
+# takes each row's two sides of ⟶.
+                                                       ╭
+                                                       ┊ for each in , out in rows
+                                                       ┊    ⌜ gen do "{in} {verb} {out} = IF ."" ok: {verb}({in}) = {out}"" ELSE ."" FAIL: {verb}({in}) is not {out}"" THEN CR" end ⌟ ⟶ checks
+     ▪ Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵ ┊ ⌜                                     ╭
+                                                       ┊    ▪ {verb}.examples ⎛⎠ ───‣ ⎛⎠ ⟵     ┊ {checks…}
+                                                       ┊                                       ╰           ⌟ ⟶
+                                                       ┊ ⌜ {verb}.examples() ⌟ ⟶
+                                                       ╰
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+
+     Examples! Square
+        ┊ 3   ⟶ 9
+        ┊ 4   ⟶ 16
+        ┊ −2  ⟶ 4
+        ┊ 5   ⟶ 24
+
+== 2. Expanded: each macro call replaced by the code it makes
+# Tests from a table. A macro argument can be a 2D block: here the rows
+# hanging off the call, on a rail. Examples! turns each row into a check,
+# gathers the checks in a verb, and calls it. for each in , out in rows
+# takes each row's two sides of ⟶.
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+
+                                        ╭
+     ▪ Square.examples ⎛⎠ ───‣ ⎛⎠ ⟵     ┊ gen do "3 Square 9 = IF ."" ok: Square(3) = 9"" ELSE ."" FAIL: Square(3) is not 9"" THEN CR" end
+                                        ┊ gen do "4 Square 16 = IF ."" ok: Square(4) = 16"" ELSE ."" FAIL: Square(4) is not 16"" THEN CR" end
+                                        ┊ gen do "−2 Square 4 = IF ."" ok: Square(−2) = 4"" ELSE ."" FAIL: Square(−2) is not 4"" THEN CR" end
+                                        ┊ gen do "5 Square 24 = IF ."" ok: Square(5) = 24"" ELSE ."" FAIL: Square(5) is not 24"" THEN CR" end
+                                        ╰
+     Square.examples()
+
+
+== 3. Lowered: the Forth each definition becomes
+: Square ( x -- y )   ( 14:6 ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ )
+  DEPTH 1 - GEN(  DUP *  1 )GEN IF S" Square 14:34 forth" GEN-ABORT THEN ;   ( 14:34 forth ⟦ DUP * ⟧ )
+
+: Square.examples ( -- )   ( 16:6 ▪ Square.examples ⎛⎠ ───‣ ⎛⎠ ⟵ )
+  0 FRAME
+  DEPTH GEN( 3 Square 9 = IF ." ok: Square(3) = 9" ELSE ." FAIL: Square(3) is not 9" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN
+  DEPTH GEN( 4 Square 16 = IF ." ok: Square(4) = 16" ELSE ." FAIL: Square(4) is not 16" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN
+  DEPTH GEN( −2 Square 4 = IF ." ok: Square(−2) = 4" ELSE ." FAIL: Square(−2) is not 4" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN
+  DEPTH GEN( 5 Square 24 = IF ." ok: Square(5) = 24" ELSE ." FAIL: Square(5) is not 24" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "3 Square 9 = IF ."" ok: Square(3] = 9"" ELSE ."" FAIL: Square(3] is not 9"" THEN CR" end )
+  UNFRAME ;
+
+== 4. Compiled: the threaded code in the dictionary
+ok: Square(3) = 9
+ok: Square(4) = 16
+ok: Square(−2) = 4
+FAIL: Square(5) is not 24
+
+: Square DEPTH LIT 1 - GEN( DUP * LIT 1 )GEN 0BRANCH 34 S" Square 14:34 forth" GEN-ABORT ;
+: Square.examples LIT 0 FRAME DEPTH GEN( LIT 3 Square LIT 9 = 0BRANCH 41 S" ok: Square(3) = 9" TYPE BRANCH 40 S" FAIL: Square(3) is not 9" TYPE CR LIT 0 )GEN 0BRANCH 78 S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT DEPTH GEN( LIT 4 Square LIT 16 = 0BRANCH 42 S" ok: Square(4) = 16" TYPE BRANCH 41 S" FAIL: Square(4) is not 16" TYPE CR LIT 0 )GEN 0BRANCH 78 S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT DEPTH GEN( LIT -2 Square LIT 4 = 0BRANCH 44 S" ok: Square(−2) = 4" TYPE BRANCH 43 S" FAIL: Square(−2) is not 4" TYPE CR LIT 0 )GEN 0BRANCH 78 S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT DEPTH GEN( LIT 5 Square LIT 24 = 0BRANCH 42 S" ok: Square(5) = 24" TYPE BRANCH 41 S" FAIL: Square(5) is not 24" TYPE CR LIT 0 )GEN 0BRANCH 78 S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT UNFRAME ;

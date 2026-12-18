@@ -1,3 +1,4 @@
+| list rows per call / their text | 256 / 16 KiB | `LELS`, `LTXT` |
 # Macros in Forthlet: a user guide
 
 A macro is code that runs while your program is being compiled, and
@@ -105,7 +106,8 @@ which say which tokens an argument may be. Whatever matches is bound as
 | `verb` | 1 | any one token: an identifier, an operator, inline Forth, a string | its characters, brackets included | `+`, `×`, `MAX`, `Square`, `⟦ DUP * + ⟧` |
 | `ℤ` (or `Z`, `Int`, `int`) | 2 | a number, or `−`/`-` followed by a number on the same row | its characters, sign included | `0`, `−1` |
 | `text` | 4 | a string `"…"` | the text inside the quotes | `Say! "done"` gets `done` |
-| `code` | 3 | accepted in a mint; a call reports "a quote (not yet)" | none yet | step 32 |
+| `block` | 5 | the rows under the call that begin with a rail `┊` to the right of the call's column | a list of texts, one per row: the text after the `┊`, trimmed | `rowsːblock` gets `3 ⟶ 9`, `4 ⟶ 16` |
+| `code` | 3 | accepted in a mint; a call reports "a quote (not yet)" | none yet | a later step |
 | *kind*`…` (any kind, then `…`) | the kind, plus sequence = true | zero or more of that kind, to the end of the row | a list of texts | `fieldsːname…` gets `x y color` |
 
 Inside the macro, two more kinds of text are bound by `for each`:
@@ -114,6 +116,8 @@ Inside the macro, two more kinds of text are bound by `for each`:
 |---|---|---|
 | `for each f , i in fields` | `f` | the current element of the sequence (one argument's text) |
 | | `i` | the element's index, written in decimal: `0`, `1`, `2` |
+| `for each in , out in rows` (over a `block` slot) | `in`, `out` | the row's two sides of `⟶`, trimmed (`3`, `9`). With one name, the whole row |
+| `⌜ … ⌟ ⟶ cases` | `cases` | a **list**: the filled rows of every such quote, in order. `{cases…}` splices them |
 
 ### 2.2 Run time: the types of generated verbs
 
@@ -186,12 +190,12 @@ extra tokenizing pass and nothing else.
 ```
 mint      ::=  ▪  NAME!  ⎛ slot { [,] slot } ⎠  ───‣  ⎛ code ⎠  ⟵  body
 slot      ::=  NAME ː kind [ … ]          (the … slot, if any, comes last)
-kind      ::=  name | verb | ℤ | Z | Int | int | text | code
+kind      ::=  name | verb | ℤ | Z | Int | int | text | block | code
 body      ::=  ⌜ … ⌟                       a one-row quote, on the anchor row
             |  (end of row) then ⌜ … ⌟     a rectangle on the rows below
             |  ┊ rail-rows                 a rail (╭ above, ╰ below)
 rail-row  ::=  for each NAME [ , NAME ] in SEQ-SLOT
-            |  ⌜ … ⌟ [⟶]
+            |  ⌜ … ⌟ [⟶ [LIST]]           ⟶ alone: to the output; ⟶ LIST: to a list
 ```
 
 The pieces of a mint row, labelled:
@@ -399,8 +403,10 @@ The program is a list of ops, run in order:
 
 ```
  EMIT q          fill quote q and add its rows to the output
+ EMIT q ⟶ L      fill quote q and add its rows to list L (not the output)
  EACH f,i in xs  for each element of the sequence:
                    bind f = element text, i = index text ("0", "1", …)
+                   (over a block slot, with two names: f = left of ⟶, i = right)
                    run the ops of the loop's rows
                    unbind f and i
 ```
@@ -423,6 +429,9 @@ Each quote row is copied one piece at a time (`QFILL`):
 |---|---|---|
 | `{x}`, where `x` is bound | a **hole** | the bound text |
 | `{xs…}`, where `xs` is the sequence slot | a **splice** | the elements, separated by single blanks |
+| `{L…}`, where `L` is a list (`⟶ L`) | a **row splice** | the list's first row where the hole is; each later row on a row of its own below it, with the rails (`┊`) to its left copied |
+| `{count of xs}` | a **hole function** | the number of elements of a sequence or block slot, or of rows in a list, in decimal |
+| `{length of x}` | a **hole function** | the number of characters in bound text `x` |
 | `{y}`, where `y` is not bound | left alone | `{y}` as written: an inline-Forth slot of the *generated* verb |
 | an identifier that is the quote's loop variable (`loop x over …`) | **hygiene** | `x·k`, where k is the call's number in this expansion |
 | any other identifier | copied | as written |
@@ -802,6 +811,158 @@ Results: `Total(1, 2, 3)` is 6 and `Tally(10, 20)` is 30.
 has no body it understands. The row map turns the generated position
 back into 4:69, the `x` in `Bad!`'s quote, and names the call.
 
+### 4.6 Enum!: lists, a row splice, `{count of …}` (`examples/macro-enum.flt`)
+
+`Enum! color red green blue` makes a constant per name, a count, a
+printer and a successor. The printer is the new part. It's one verb
+whose body has one row per name, so the macro builds those rows in a
+loop, keeps them in a **list**, and splices the list into the printer's
+quote afterwards.
+
+```
+                                                     ╭
+                                                     ┊ for each n , i in names
+                                                     ┊    ⌜ ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧ ⌟ ⟶
+                                                     ┊    ⌜ gen do "{v} {i} = IF ."" {n}"" THEN" end ⌟ ⟶ cases
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧ ⌟ ⟶
+                                                     ┊ ⌜                                  ╭
+                                                     ┊    ▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                                     ┊                                    ╰           ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧ ⌟ ⟶
+                                                     ╰
+
+     Enum! color red green blue
+```
+
+**Inputs.** `t` = `color`; `names` = `red green blue` (3 elements).
+
+**The program** (one op per rail row; the printer's quote covers 3 rows,
+so its inner rails are not macro rows):
+
+```
+ op 0  EACH n, i in names
+ op 1     EMIT ⌜ ▪ {n} ⎛⎠ … forth ⟦ {i} ⟧ ⌟              → output
+ op 2     EMIT ⌜ gen do "{v} {i} = IF …" end ⌟ ⟶ cases   → list cases
+ op 3  EMIT ⌜ ▪ {t}.count … {count of names} ⌟           → output
+ op 4  EMIT ⌜ ▪ {t}.print … ┊ {cases…} ⌟                 → output
+ op 5  EMIT ⌜ ▪ {t}.next … {count of names} MOD ⌟        → output
+```
+
+**Step by step.**
+
+```
+ EACH  n="red"   i="0" ─▶ output: ▪ red   … ⟦ 0 ⟧
+                        ─▶ cases[0]: gen do "{v} 0 = IF ."" red"" THEN" end
+       n="green" i="1" ─▶ output: ▪ green … ⟦ 1 ⟧
+                        ─▶ cases[1]: gen do "{v} 1 = IF ."" green"" THEN" end
+       n="blue"  i="2" ─▶ output: ▪ blue  … ⟦ 2 ⟧
+                        ─▶ cases[2]: gen do "{v} 2 = IF ."" blue"" THEN" end
+ {count of names}  ─▶ "3"   (the sequence slot has 3 elements)
+ {cases…}          ─▶ cases[0] where the hole is,
+                      cases[1], cases[2] on new rows, under it,
+                      each with the ┊ to its left copied
+```
+
+`{v}` is not a slot or a list of the macro, so it passes through: it
+becomes the printer's own inline-Forth slot. Each `cases` row is the
+filled quote less the quote's left margin, so it starts at the hole's
+column wherever it lands.
+
+**Output** (stage 2):
+
+```
+     ▪ red ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 0 ⟧
+     ▪ green ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 1 ⟧
+     ▪ blue ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 2 ⟧
+     ▪ color.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ 3 ⟧
+                                     ╭
+     ▪ color.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵   ┊ gen do "{v} 0 = IF ."" red"" THEN" end
+                                     ┊ gen do "{v} 1 = IF ."" green"" THEN" end
+                                     ┊ gen do "{v} 2 = IF ."" blue"" THEN" end
+                                     ╰
+     ▪ color.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ 3 MOD ⟧
+```
+
+**Running it:** `green()` prints `1`, `color.count()` prints `3`,
+`color.next(2)` wraps to `0`, `color.print(1)` prints `green`.
+`examples/enum-app.flt` builds a traffic light and rock, paper,
+scissors on it.
+
+A list exists for one call: it starts empty each time the macro runs.
+A name is a list when some `⌜ … ⌟ ⟶ name` row of the macro adds to
+it; `{name…}` only splices once the rows are in, so add before you
+splice.
+
+### 4.7 Examples!: a `block` argument (`examples/macro-examples.flt`)
+
+A `block` slot takes **rows**, not tokens: the rows under the call that
+begin with a rail `┊` to the right of the call's column. They belong to
+the call, so they leave the source (they become blank rows).
+
+```
+                                                       ╭
+                                                       ┊ for each in , out in rows
+                                                       ┊    ⌜ gen do "{in} {verb} {out} = IF ."" ok: {verb}({in}) = {out}"" ELSE ."" FAIL: {verb}({in}) is not {out}"" THEN CR" end ⌟ ⟶ checks
+     ▪ Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵ ┊ ⌜                                     ╭
+                                                       ┊    ▪ {verb}.examples ⎛⎠ ───‣ ⎛⎠ ⟵     ┊ {checks…}
+                                                       ┊                                       ╰           ⌟ ⟶
+                                                       ┊ ⌜ {verb}.examples() ⌟ ⟶
+                                                       ╰
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+
+     Examples! Square
+        ┊ 3   ⟶ 9
+        ┊ 4   ⟶ 16
+        ┊ −2  ⟶ 4
+        ┊ 5   ⟶ 24
+```
+
+**Inputs.**
+
+```
+ verb = "Square"
+ rows = [ "3   ⟶ 9", "4   ⟶ 16", "−2  ⟶ 4", "5   ⟶ 24" ]   (block: 4 rows)
+                 │
+                 └─ for each in , out in rows: two names over a block
+                    split each row at ⟶, both sides trimmed
+                      in="3"  out="9"
+                      in="4"  out="16"
+                      in="−2" out="4"
+                      in="5"  out="24"
+```
+
+With one name (`for each r in rows`) the loop gets the whole row. Over
+a block there is no index: the second name is always the right side.
+
+**The program:** the loop adds one `gen do` check per row to `checks`;
+then one quote makes the verb `Square.examples`, with `{checks…}` as its
+rail, and the last quote calls it.
+
+**Output** (stage 2, shortened):
+
+```
+                                        ╭
+     ▪ Square.examples ⎛⎠ ───‣ ⎛⎠ ⟵     ┊ gen do "3 Square 9 = IF ."" ok: … THEN CR" end
+                                        ┊ gen do "4 Square 16 = IF ."" ok: … THEN CR" end
+                                        ┊ gen do "−2 Square 4 = IF ."" ok: … THEN CR" end
+                                        ┊ gen do "5 Square 24 = IF ."" ok: … THEN CR" end
+                                        ╰
+     Square.examples()
+```
+
+**Running it:**
+
+```
+ok: Square(3) = 9
+ok: Square(4) = 16
+ok: Square(−2) = 4
+FAIL: Square(5) is not 24
+```
+
+The last row is wrong on purpose. `−2` reaches Forth as written: Forth
+numbers accept Tuplet's minus sign `−` as well as `-`.
+
 ---
 
 ## 5. Forth macros: the specification
@@ -970,7 +1131,7 @@ Real `EXPAND ENUM: LIGHT RED GREEN YELLOW`:
 ```
 
 This is what a *procedural* macro does: it loops, counts and computes
-the text it emits. The 2D form, `Enum!`, needs step 32.
+the text it emits. The 2D form, `Enum!`, is section 4.6.
 
 **Types:**
 - In: words of text.
@@ -1023,16 +1184,16 @@ the text it emits. The 2D form, `Enum!`, needs step 32.
 
 ## 9. Not yet built
 
-These are planned for step 32 (macro-procedural):
+Step 32 added lists (`⌜ … ⌟ ⟶ L`, `{L…}`), hole functions
+(`{count of xs}`, `{length of x}`) and `block` slots (4.6, 4.7). Still
+to come:
 
 - A 2D mint whose body is pure Forth, `⟵ gen do "…" end`. It would join
   the two kinds: a 2D call, with a Forth body generating the text.
-- `code` slots (a quote as an argument) and `block` slots (the 2D block
-  hanging off a call, as `Examples!` wants).
-- Compile-time locals and computation in 2D bodies, beyond `for each`
-  (`macro-enum.flt`, `enum-app.flt`).
+- `code` slots (a quote as an argument).
+- Arithmetic while expanding beyond the hole functions (a 2D macro can
+  leave it to the generated code: `forth ⟦ 1+ {count of names} MOD ⟧`).
 - Host calls while expanding, behind `--allow`.
-- Computation while expanding (counting a text, arithmetic), and a
-  guard (`iff …`) after a call's arguments.
+- A guard (`iff …`) after a call's arguments.
 - A tuple slot kind, so a macro can take a tuple value and know its
-  parts. (The `text` kind is done: `msgːtext`.)
+  parts.

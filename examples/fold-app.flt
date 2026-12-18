@@ -1,15 +1,32 @@
-# An app that uses Fold! (proposed syntax): a class report. Every
-# statistic is one Fold! call. An operator inside ⟦ ⟧ is inline Forth
-# that sees ( acc x ) and leaves the new acc.
-     Fold! Total + 0
-     Fold! Best max −1000000
-     Fold! Worst min 1000000
-     Fold! Passed ⟦ 60 < 0= - ⟧ 0
-     Fold! Honours ⟦ 90 < 0= - ⟧ 0
+# An app that uses Fold!: a class report. Every statistic is one Fold!
+# call. The operator is a string of inline Forth that sees ( acc x ) and
+# leaves the new acc.
+                                                           ╭
+                                                           ┊ ⌜                                      ╭
+                                                           ┊                                        ┊ a ⟵ forth ⟦ {init} ⟧
+     ▪ Fold! ⎛nameːname  opːtext  initːℤ⎠ ───‣ ⎛code⎠ ⟵    ┊    ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵       ┊ loop x over xs
+                                                           ┊                                        ┊    a ⟵ forth ⟦ {a} {x} {op} ⟧
+                                                           ┊                                        ┊ a ⟶
+                                                           ┊                                        ╰                                  ⌟ ⟶
+                                                           ╰
 
-     ▪ Mean ⎛xsːℤ…⎠ ───‣ ⎛mːℤ⎠ ⟵ Total(xs) ❪/❫ count(xs)
+     Fold! Total "+" 0
+     Fold! Best "MAX" −1000000
+     Fold! Worst "MIN" 1000000
+     Fold! Passed "60 < 0= -" 0
+     Fold! Honours "90 < 0= -" 0
+
+Total(72, 95, 58, 81, 64)
+Best(72, 95, 58, 81, 64)
+Worst(72, 95, 58, 81, 64)
+Passed(72, 95, 58, 81, 64)
+Honours(72, 95, 58, 81, 64)
 
 # More folds: the operator is the only thing that changes.
-     Fold! Squares ⟦ DUP * + ⟧ 0
-     Fold! Evens ⟦ 1 AND 0= - ⟧ 0
-     Fold! Digits ⟦ SWAP 10 * + ⟧ 0
+     Fold! Squares "DUP * +" 0
+     Fold! Evens "1 AND 0= -" 0
+     Fold! Digits "SWAP 10 * +" 0
+
+Squares(1, 2, 3)
+Evens(1, 2, 3, 4)
+Digits(4, 0, 9, 6)
