@@ -7,3 +7,4 @@ context_files = []
 created_at = "2026-12-16T17:28:09"
 task_type = "design"
 commits = []
+reserved_for = "branch:step-038-desktop-tauri"
