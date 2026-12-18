@@ -12,7 +12,7 @@ pub struct Session {
     vm: Vm,
     pub budget: u64,
     /// The host calls granted (--allow); nothing by default.
-    caps: crate::host::Caps,
+    caps: forthlet_hostcalls::Caps,
 }
 
 /// What compiling a piece of 2D source gave.
@@ -58,7 +58,7 @@ impl Session {
     pub fn new() -> Result<Session, String> {
         let mut vm = crate::boot_vm(None, false)?;
         vm.include = crate::resolve;
-        let mut s = Session { vm, budget: BUDGET, caps: crate::host::Caps::default() };
+        let mut s = Session { vm, budget: BUDGET, caps: forthlet_hostcalls::Caps::default() };
         s.allow(s.caps);
         s.eval("INCLUDE boot.fth");
         let out = s.eval("INCLUDE tuplet.fth");
@@ -70,9 +70,9 @@ impl Session {
 
     /// Grant host calls (docs/host-calls.md); `fs` also lets written files
     /// reach the disk.
-    pub fn allow(&mut self, caps: crate::host::Caps) {
+    pub fn allow(&mut self, caps: forthlet_hostcalls::Caps) {
         self.caps = caps;
-        self.vm.host = Some(crate::host::host_fn(caps));
+        self.vm.host = Some(forthlet_hostcalls::host_fn(caps));
     }
 
     /// Interpret `text` (one or more lines) and return what it printed.
@@ -104,6 +104,9 @@ impl Session {
                     out.extend(format!("*** {f}\n").bytes());
                     break;
                 }
+                // The TUI answers HOST calls in process (defer_host is
+                // never set), so nothing parks here.
+                Status::HostCall => break,
             }
         }
         String::from_utf8_lossy(&out).into_owned()

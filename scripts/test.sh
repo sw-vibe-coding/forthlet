@@ -103,6 +103,8 @@ if command -v node >/dev/null; then
   forth_new_bin >/dev/null
   node "${ROOT_DIR}/pages/glyphs.test.mjs" >/dev/null || { echo "FAIL: pages/glyphs.js"; exit 1; }
   echo "PASS: glyph aliases: browser expander types every example"
+  node "${ROOT_DIR}/pages/transport.test.mjs" >/dev/null || { echo "FAIL: pages/tauri-transport.js"; exit 1; }
+  echo "PASS: desktop transport: the Tauri transport speaks the worker's protocol"
 else
   echo "SKIP: glyph aliases: browser expander (no node)"
 fi

@@ -16,7 +16,11 @@
 //! ```
 //!
 //! Status: 0 halted (BYE), 1 needs input, 2 budget used up (call again),
-//! 3 fatal fault (message in the output).
+//! 3 fatal fault (message in the output), 4 a `HOST` request waits: read
+//! it with `fl_host_request`/`fl_host_request_len`, answer it through
+//! `fl_answer_buf` and `fl_host_answer` (ior, length), then `fl_run`
+//! again. The browser answers `net.get` with `fetch` (CORS applies) and
+//! refuses the rest; see docs/host-calls.md.
 //!
 //! Files: `OPEN-FILE` sees files written in this session
 //! (`CREATE-FILE` ... `CLOSE-FILE`, `SAVE-IMAGE`) first, then the embedded
@@ -38,6 +42,10 @@ struct Session {
     output: Vec<u8>,
     /// The output handed out by the last `fl_output`.
     taken: Vec<u8>,
+    /// The answer bytes the page writes for `fl_host_answer`.
+    answer: Vec<u8>,
+    /// The request handed out by the last `fl_host_request`.
+    taken_request: String,
 }
 
 thread_local! {
@@ -52,11 +60,14 @@ fn resolve(name: &str) -> Option<Vec<u8>> {
 }
 
 /// A booted VM with the boot layers queued (they load on the first run).
+/// Host calls defer to the page: the browser answers `net.get` with
+/// `fetch` and refuses the rest (docs/host-calls.md).
 pub fn boot() -> Result<Vm, String> {
     let image = embedded::lib_file(KERNEL_IMAGE).ok_or("no embedded kernel image")?;
     let mut vm = Vm::default();
     vm.load_image(image).map_err(|e| e.to_string())?;
     vm.include = resolve;
+    vm.defer_host = true;
     vm.feed(b"INCLUDE boot.fth\n");
     Ok(vm)
 }
@@ -71,6 +82,7 @@ pub fn run(vm: &mut Vm, budget: u32) -> (u32, Vec<u8>) {
         Status::Halted => 0,
         Status::NeedInput => 1,
         Status::StepLimit => 2,
+        Status::HostCall => 4,
         Status::Fault(f) => {
             out.extend_from_slice(format!("*** {f}\n").as_bytes());
             3
@@ -172,4 +184,44 @@ pub fn build_stamp() -> String {
 #[unsafe(no_mangle)]
 pub extern "C" fn fl_build() {
     SESSION.with(|s| s.borrow_mut().output = build_stamp().into_bytes());
+}
+
+/// The parked `HOST` request (see status 4), as a pointer valid until the
+/// next export is called; `fl_host_request_len` gives its length. Empty
+/// when nothing waits.
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_host_request() -> *const u8 {
+    SESSION.with(|s| {
+        let mut s = s.borrow_mut();
+        s.taken_request = s.vm.as_mut().and_then(Vm::take_host_request).unwrap_or_default();
+        s.taken_request.as_ptr()
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_host_request_len() -> u32 {
+    SESSION.with(|s| s.borrow().taken_request.len() as u32)
+}
+
+/// A buffer for `len` answer bytes; write them, then `fl_host_answer`.
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_answer_buf(len: u32) -> *mut u8 {
+    SESSION.with(|s| {
+        let mut s = s.borrow_mut();
+        s.answer.resize(len as usize, 0);
+        s.answer.as_mut_ptr()
+    })
+}
+
+/// Answer the parked `HOST` request with `ior` and the `len` bytes at the
+/// answer buffer, then `fl_run` again.
+#[unsafe(no_mangle)]
+pub extern "C" fn fl_host_answer(ior: u32, len: u32) {
+    SESSION.with(|s| {
+        let s = &mut *s.borrow_mut();
+        if let Some(vm) = s.vm.as_mut() {
+            let n = (len as usize).min(s.answer.len());
+            vm.answer_host(ior, s.answer[..n].to_vec());
+        }
+    });
 }

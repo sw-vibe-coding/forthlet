@@ -38,6 +38,12 @@ button:hover { border-color: var(--accent); }
 .bar { display: flex; justify-content: space-between; align-items: center;
   padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
 .bar .buttons { display: flex; gap: .4rem; }
+/* The desktop permission prompt (app.js askAllow); hidden in the browser. */
+#allow-bar { display: flex; justify-content: space-between; align-items: center;
+  gap: .6rem; padding: .4rem .6rem; border-bottom: 1px solid var(--line);
+  background: var(--panel, #f6f2ff); color: var(--accent); }
+#allow-bar .buttons { display: flex; gap: .4rem; }
+#allow-bar[hidden] { display: none; }
 #status { color: var(--dim); font-size: .85rem; }
 #status[data-status="running"] { color: var(--accent); }
 #status[data-status="halted"] { color: var(--err); }

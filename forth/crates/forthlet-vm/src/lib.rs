@@ -66,6 +66,10 @@ pub enum Status {
     NeedInput,
     /// The step budget given to [`Vm::run`] is used up.
     StepLimit,
+    /// A `HOST` request is waiting: take it with [`Vm::take_host_request`],
+    /// answer it with [`Vm::answer_host`], then [`Vm::run`] again. Only
+    /// with [`Vm::defer_host`] set.
+    HostCall,
     /// A fault with no outer interpreter to recover in.
     Fault(Fault),
 }
@@ -119,6 +123,9 @@ impl fmt::Display for Fault {
 pub(crate) enum Trap {
     /// Needs input: undo this step and wait.
     Block,
+    /// A deferred `HOST` request: the step is half done (its arguments
+    /// are in `pending_host`) and [`Vm::answer_host`] finishes it.
+    HostCall,
     /// `BYE` or end of input.
     Halt,
     Fault(Fault),
@@ -136,6 +143,15 @@ pub(crate) type R<T = ()> = Result<T, Trap>;
 /// (`net.get URL`, `fs.dir PATH`, ...) with an ior and reply bytes.
 /// The host's answer to one request: an ior and the reply bytes.
 pub type HostAnswer = (u32, Vec<u8>);
+
+/// A `HOST` request parked between [`Vm::run`] and [`Vm::answer_host`]:
+/// the request line, and where its reply goes (buffer address, capacity).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PendingHost {
+    req: String,
+    buf: u32,
+    max: u32,
+}
 
 #[derive(Clone)]
 pub struct HostFn(pub std::sync::Arc<dyn Fn(&str) -> HostAnswer + Send + Sync>);
@@ -192,6 +208,14 @@ pub struct Vm {
     /// How `HOST` asks the host program (set by the host; `None`: every
     /// request gets [`HOST_UNSUPPORTED`]). See docs/host-calls.md.
     pub host: Option<HostFn>,
+    /// Park `HOST` requests instead of answering them: [`Vm::run`] returns
+    /// [`Status::HostCall`], the driver takes the request with
+    /// [`Vm::take_host_request`], answers it with [`Vm::answer_host`], and
+    /// runs again. For front ends whose answers are async (a browser
+    /// `fetch`, a permission prompt). See docs/host-calls.md.
+    pub defer_host: bool,
+    /// The request parked by [`Vm::defer_host`], until its answer.
+    pending_host: Option<PendingHost>,
     /// Open files (`fileid` is index + 1).
     files: Vec<Option<files::OpenFile>>,
     /// Files written and closed, for the host to store.
@@ -238,6 +262,8 @@ impl Vm {
             quit_body: None,
             include: |_| None,
             host: None,
+            defer_host: false,
+            pending_host: None,
             files: Vec::new(),
             written: Vec::new(),
             saved: Default::default(),
@@ -609,6 +635,7 @@ impl Vm {
                     (self.ip, self.dsp, self.rsp) = saved;
                     return Status::NeedInput;
                 }
+                Err(Trap::HostCall) => return Status::HostCall,
                 Err(Trap::Halt) => return Status::Halted,
                 Err(Trap::Fault(f)) => match self.quit_body {
                     Some(q) => self.abort(&f.to_string(), q),
@@ -619,7 +646,8 @@ impl Vm {
     }
 
     /// Stop the running word (a Stop button, Ctrl-C): drop pending input,
-    /// print "interrupted", and go back to `QUIT`. False before boot.
+    /// drop a parked host request, print "interrupted", and go back to
+    /// `QUIT`. False before boot.
     pub fn interrupt(&mut self) -> bool {
         let Some(q) = self.quit_body else {
             return false;
@@ -627,8 +655,42 @@ impl Vm {
         self.input.clear();
         self.included = 0;
         self.more = false;
+        self.pending_host = None;
         self.abort("interrupted", q);
         true
+    }
+
+    /// The deferred `HOST` request [`Vm::run`] stopped at
+    /// ([`Status::HostCall`]): the request line, still parked until
+    /// [`Vm::answer_host`]. None when nothing waits.
+    pub fn take_host_request(&mut self) -> Option<String> {
+        self.pending_host.as_ref().map(|p| p.req.clone())
+    }
+
+    /// Answer the parked `HOST` request: the reply is cut to the buffer,
+    /// stored, and its length and `ior` pushed, as an immediate `HOST`
+    /// would have. False when no request waits (the answer is dropped).
+    pub fn answer_host(&mut self, ior: u32, reply: Vec<u8>) -> bool {
+        let Some(p) = self.pending_host.take() else {
+            return false;
+        };
+        self.finish_host(ior, reply, p.buf, p.max).is_ok()
+    }
+
+    /// The tail of the `HOST` primitive: cut the reply to the buffer,
+    /// store it, push length and ior.
+    fn finish_host(&mut self, mut ior: u32, mut reply: Vec<u8>, buf: u32, max: u32) -> R<()> {
+        if reply.len() > max as usize {
+            reply.truncate(max as usize);
+            if ior == HOST_OK {
+                ior = HOST_TRUNCATED;
+            }
+        }
+        for (i, b) in reply.iter().enumerate() {
+            self.cstore(buf + i as u32, *b)?;
+        }
+        self.upsh(reply.len() as u32)?;
+        Ok(self.upsh(ior)?)
     }
 
     /// Report `msg`, reset the stacks and state, drop the rest of the

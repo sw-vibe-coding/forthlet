@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The main window talks to the Rust VM. No plugins, no shell, no fs APIs: Forthlet's own host-call gate (the permission prompt) is the only way source reaches the network, the disk, processes or the environment.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

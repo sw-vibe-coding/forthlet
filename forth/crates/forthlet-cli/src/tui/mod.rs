@@ -702,7 +702,7 @@ fn sample_call(verb: &str, lowered: &str) -> String {
 }
 
 /// Run the app in the terminal until Ctrl-Q.
-pub fn run(path: Option<String>, evals: &[String], caps: crate::host::Caps) -> Result<(), String> {
+pub fn run(path: Option<String>, evals: &[String], caps: forthlet_hostcalls::Caps) -> Result<(), String> {
     use ratatui::crossterm::{
         event::{KeyboardEnhancementFlags, PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags},
         execute,

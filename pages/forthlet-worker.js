@@ -2,6 +2,10 @@
 // the page never waits for it. The VM runs in slices of SLICE steps and
 // yields between them, so "stop" is seen within one slice.
 //
+// Host calls defer to this worker (the VM parks them, fl_run gives 4):
+// net.get is answered with fetch (only sites whose CORS allows it answer,
+// docs/host-calls.md); every other service is refused.
+//
 // page -> worker  init  { wasm }         load and boot (wasm: URL)
 //                 lines { text, quiet }  queue text; it is fed a line at a
 //                                        time, each echoed before it runs
@@ -48,6 +52,30 @@ function boot(quiet) {
   pump(quiet);
 }
 
+// A parked HOST request: net.get goes through fetch, the rest are refused.
+async function answerHost() {
+  const rp = x.fl_host_request();
+  const req = dec.decode(new Uint8Array(x.memory.buffer, rp, x.fl_host_request_len()).slice());
+  let ior = 3;
+  let reply = `no host service ${req.split(" ")[0] ?? ""} in the browser`;
+  if (req.startsWith("net.get ")) {
+    const url = req.slice("net.get ".length).trim();
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      reply = await r.arrayBuffer();
+      ior = 0;
+    } catch (e) {
+      ior = 1;
+      reply = `${url}: ${e.message ?? e}`;
+    }
+  }
+  const bytes = ior === 0 ? new Uint8Array(reply) : enc.encode(reply);
+  const ptr = x.fl_answer_buf(bytes.length);
+  new Uint8Array(x.memory.buffer, ptr, bytes.length).set(bytes);
+  x.fl_host_answer(ior, bytes.length);
+}
+
 // Run slices until Forth needs input, then feed the next queued line.
 function pump(quiet = false) {
   if (running) return;
@@ -66,6 +94,13 @@ function pump(quiet = false) {
     quiet = false;
     if (status === 2) {
       setTimeout(slice, 0);
+      return;
+    }
+    if (status === 4) {
+      // A host call waits: answer it (async), then keep running. A stop
+      // while fetching drops the parked request (interrupt cleared it),
+      // and the stray answer is refused by the VM.
+      answerHost().then(() => setTimeout(slice, 0));
       return;
     }
     if (status === 1 && queue.length) {
