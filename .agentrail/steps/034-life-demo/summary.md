@@ -1,0 +1,1 @@
+Life in Tuplet (examples/life.flt): patterns drawn as 2D blocks via Pattern!, neighbour count drawn and macro-unrolled via Stencil!, inline Forth bit work, top-level gen blocks for storage; fixed gen grouping (LAST-END) across rails and loop levels; pages/life.html animates it in the browser.
