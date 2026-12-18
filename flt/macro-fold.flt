@@ -1,6 +1,6 @@
 # Higher-order. Fold takes a verb as a value and calls it for each element.
 # Fold! makes a specialised verb with the operator inlined: the quote is a
-# whole 2D definition, a rectangle from ⌜ to ⌝, rails and all.
+# whole 2D definition, a rectangle from ⌜ to ⌟, rails and all.
                                                       ╭
                                                       ┊ init ⟶
      ▪ Fold ⎛xsːℤ…  initːℤ  opːverb⎠ ───‣ ⎛rːℤ⎠ ⟵     ┊ loop x over xs
@@ -12,10 +12,10 @@
                                                    ┊ {init} ⟶
              ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x over xs
                                                    ┊    x ❪{op}❫⟶
-                                                   ╰                ⌝
+                                                   ╰                ⌟
 
 # Compose! name f g: name runs f, then g, on one number.
-     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {g} ⟧ ⌝
+     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {g} ⟧ ⌟
 
      ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
 

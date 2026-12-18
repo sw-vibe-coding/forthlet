@@ -1,0 +1,96 @@
+# Rust's macros, done the Forthlet way (docs/macro-examples.md). The Forth
+# versions are in macro-rust.fth. Each macro is minted (▪ Name! …) and then
+# called on a row of its own: at the left margin, or after a rail ┊ inside
+# a verb.
+
+# Note! -- a comment macro: it takes anything and makes no code at all.
+     ▪ Note! ⎛wordsːverb…⎠ ───‣ ⎛code⎠ ⟵ ⌜ ⌟
+
+# Dbg! a b -- like dbg!(a, b): print each variable's name and value.
+                                          ╭
+                                          ┊ ⌜ gen do ⌟ ⟶
+     ▪ Dbg! ⎛varsːname…⎠ ───‣ ⎛code⎠ ⟵    ┊ for each v in vars
+                                          ┊    ⌜    "."" {v} = "" {{v}} . CR" ⌟ ⟶
+                                          ┊ ⌜ end ⌟ ⟶
+                                          ╰
+# Say! "text" -- like println!("text").
+     ▪ Say! ⎛msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" {msg}"" CR" end ⌟
+
+# Assert! x 6 -- like assert_eq!(x, 6), but it reports and carries on.
+     ▪ Assert! ⎛xːname  wantːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "{{x}} {want} <> IF ."" assert failed: {x} is not {want}"" CR THEN" end ⌟
+
+# Table! name verb n… -- one constant per n, computed while compiling
+# ([ … ] LITERAL runs the verb at compile time), like a Rust const table.
+                                                       ╭
+     ▪ Table! ⎛nameːname  fːverb  nsːℤ…⎠ ───‣ ⎛code⎠ ⟵ ┊ for each n in ns
+                                                       ┊    ⌜ ▪ {name}{n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ [ {n} {f} ] LITERAL ⟧ ⌟ ⟶
+                                                       ╰
+
+# Panic! status "text" -- like panic!("text"): print it and stop the
+# program with that exit status.
+     ▪ Panic! ⎛statusːℤ  msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" panic: {msg}"" CR {status} HALT" end ⌟
+
+# Throw! n -- raise error n (Forth's THROW), for a Try! to catch.
+     ▪ Throw! ⎛errːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "{err} THROW" end ⌟
+
+# Try! name try catch finally -- mint verb name: run try; if it throws n,
+# run catch with n; then run finally, either way.
+     ▪ Try! ⎛nameːname  tryːverb  catchːverb  finallyːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ['] {try} CATCH ?DUP IF {catch} THEN {finally} ⟧ ⌟
+
+     Note! The verbs below are ordinary functions; the macros only add to them.
+                                          ╭
+                                          ┊ 1 ⟶
+     ▪ Factorial ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵      ┊ loop i over 1‥n    iff n is not negative
+                                          ┊    Note! multiply the output by each i
+                                          ┊    i ❪×❫⟶
+                                          ╰
+                                          ╭
+                                          ┊ a , b ⟵ 0 , 1
+     ▪ Fib ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵            ┊ loop n times
+                                          ┊    a , b ⟵ b , a ❪+❫ b
+                                          ┊ a ⟶
+                                          ╰
+                                          ╭
+     ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵       ┊ loop while b ≠ 0
+                                          ┊    Dbg! a b
+                                          ┊    a , b ⟵ b , a ❪mod❫ b
+                                          ┊ Say! "done"
+                                          ┊ Assert! a 6
+                                          ┊ a ⟶
+                                          ╰
+# A border of asterisks: a verb, not a macro (the text's length is only
+# known when it runs).
+     ▪ text ───‣ ⎛addr len⎠
+     ▪ Boxed ⎛sːtext⎠ ───‣ ⎛⎠ ⟵ forth ⟦ DUP 4 + >R  R@ 0 ?DO 42 EMIT LOOP CR  ." * " TYPE ."  *" CR  R> 0 ?DO 42 EMIT LOOP CR ⟧
+
+# For Try!: Check throws 42 for 0; Risky calls it; the rest report.
+                                          ╭
+                                          ┊ Say! "checking"
+     ▪ Check ⎛nːℤ⎠ ───‣ ⎛rːℤ⎠  ⟵          ┊ gen do "{n} 0= IF 42 THROW THEN" end
+                                          ┊ n ⟶
+                                          ┊ n ❪×❫⟶
+                                          ╰
+                                          ╭
+                                          ┊ Say! "trying"
+     ▪ Risky ⎛⎠ ───‣ ⎛⎠  ⟵                ┊ gen do "5 Check . CR 0 Check . CR" end
+                                          ┊ Say! "not reached"
+                                          ╰
+     ▪ Report ⎛errːℤ⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ." caught error " . CR ⟧
+     ▪ Cleanup ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ." cleanup runs either way" CR ⟧
+                                          ╭
+     ▪ Fail ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ Panic! 3 "out of cheese"
+                                          ╰
+     Try! Attempt Risky Report Cleanup
+
+     Table! fact Factorial 5 10
+     Table! fib Fib 10 30
+
+Gcd(48, 18)
+Gcd(35, 14)
+fact10()
+fib30()
+Boxed("Hello, Forthlet")
+Attempt()
+Check(7)
+Fail()
+Check(8)

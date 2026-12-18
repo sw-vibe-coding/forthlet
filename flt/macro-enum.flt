@@ -4,11 +4,11 @@
 # built.
                                                      ╭
                                                      ┊ for each n , i in names
-     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊    ⌜ ▪ {n} ⟵ {i} ⌝ ⟶
-                                                     ┊    ⌜ print "{n}"   iff v = {i} ⌝ ⟶ cases
-                                                     ┊ ⌜ ▪ #{t} ⟵ {count of names} ⌝ ⟶
-                                                     ┊ ⌜ ▪ .{t} ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵ ┊ {cases…} ⌝ ⟶
-                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛ℤ⎠ ⟵ v ❪+❫ 1 wrapping at {count of names} ⌝ ⟶
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊    ⌜ ▪ {n} ⟵ {i} ⌟ ⟶
+                                                     ┊    ⌜ print "{n}"   iff v = {i} ⌟ ⟶ cases
+                                                     ┊ ⌜ ▪ #{t} ⟵ {count of names} ⌟ ⟶
+                                                     ┊ ⌜ ▪ .{t} ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵ ┊ {cases…} ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛ℤ⎠ ⟵ v ❪+❫ 1 wrapping at {count of names} ⌟ ⟶
                                                      ╰
 
      Enum! color red green blue

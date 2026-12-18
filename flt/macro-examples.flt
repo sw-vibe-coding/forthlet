@@ -2,7 +2,7 @@
 # hanging off the rail. Examples! turns each row into a checked call.
                                                           ╭
      ▪ Examples! ⎛verbːname  rowsːblock⎠ ───‣ ⎛code⎠ ⟵    ┊ for each in , out in rows
-                                                          ┊    ⌜ check {verb} {in} = {out} ⌝ ⟶
+                                                          ┊    ⌜ check {verb} {in} = {out} ⌟ ⟶
                                                           ╰
 
      Examples! Square
