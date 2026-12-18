@@ -1,8 +1,9 @@
 number = 31
 slug = "macro-templates"
-status = "in-progress"
+status = "completed"
 description = "Implement template macros per docs/macros.md: Name! calls, ⌜ ⌝ quote rect..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T13:23:41"
-commits = []
+completed_at = "2026-12-17T17:08:46"
+commits = ["9ed271fdfe721daccac6e1f2d94b12e5224a29da"]
