@@ -8,11 +8,11 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
 mod glyphs;
-mod host;
 mod rows;
 mod tui;
 
 use forthlet_embedded::embedded;
+use forthlet_hostcalls::{host_fn, Caps};
 use forthlet_version::version;
 use forthlet_vm::{Status, Vm};
 
@@ -43,7 +43,7 @@ struct Args {
     stage_a: bool,
     no_glyphs: bool,
     tui: bool,
-    caps: host::Caps,
+    caps: Caps,
 }
 
 fn parse(mut it: impl Iterator<Item = String>) -> Result<Option<Args>, String> {
@@ -139,7 +139,7 @@ fn main() -> ExitCode {
         return ExitCode::from(1);
     }
     vm.include = resolve;
-    vm.host = Some(host::host_fn(args.caps));
+    vm.host = Some(host_fn(args.caps));
     if !args.bare {
         vm.feed(b"INCLUDE boot.fth\n");
     }
@@ -196,6 +196,9 @@ fn main() -> ExitCode {
                 eprintln!("*** {f}");
                 return ExitCode::from(1);
             }
+            // The CLI answers HOST calls in process (defer_host is never
+            // set), so nothing parks here.
+            Status::HostCall => unreachable!("the CLI never defers host calls"),
             Status::NeedInput => {
                 vm.prompt = interactive;
                 if interactive && rows.open() {

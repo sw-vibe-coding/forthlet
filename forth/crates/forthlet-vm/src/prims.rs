@@ -516,21 +516,17 @@ impl Vm {
                 let max = self.upop()?;
                 let buf = self.upop()?;
                 let req = self.string_arg()?;
-                let (mut ior, mut reply) = match &self.host {
+                if self.defer_host {
+                    // The driver answers out of band: park where the
+                    // reply goes, stop, and let `answer_host` finish.
+                    self.pending_host = Some(crate::PendingHost { req, buf, max });
+                    return Err(Trap::HostCall);
+                }
+                let (ior, reply) = match &self.host {
                     Some(h) => (h.0)(&req),
                     None => (crate::HOST_UNSUPPORTED, format!("no host calls here: {req}").into_bytes()),
                 };
-                if reply.len() > max as usize {
-                    reply.truncate(max as usize);
-                    if ior == crate::HOST_OK {
-                        ior = crate::HOST_TRUNCATED;
-                    }
-                }
-                for (i, b) in reply.iter().enumerate() {
-                    self.cstore(buf + i as u32, *b)?;
-                }
-                self.upsh(reply.len() as u32)?;
-                self.upsh(ior)?;
+                self.finish_host(ior, reply, buf, max)?;
             }
             Include => {
                 let a = self.word()?;

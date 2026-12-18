@@ -1,10 +1,10 @@
 number = 38
 slug = "desktop-tauri"
-status = "pending"
+status = "completed"
 description = "Read docs/host-calls.md (Desktop app, Still to do). Build forthlet as a deskt..."
 role = "production"
 context_files = []
 created_at = "2026-12-16T17:28:09"
+completed_at = "2026-12-18T09:58:54"
 task_type = "design"
-commits = []
-reserved_for = "branch:step-038-desktop-tauri"
+commits = ["f3fd872e6d768c4adff1a1b6f73add2abdaed6de"]

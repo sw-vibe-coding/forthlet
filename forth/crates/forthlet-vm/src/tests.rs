@@ -470,3 +470,94 @@ fn host_answers_a_request_into_the_buffer() {
     let (out, _) = with_host(": B HERE @ 200 + ; : Q WORD DUP 1 + SWAP C@ B 64 HOST ; Q ping . B SWAP TYPE", None);
     assert_eq!(out, "3 no host calls here: ping");
 }
+
+/// Boot with `defer_host`, interpret `src`, and drive it: every
+/// `Status::HostCall` is answered by `answer` until the run halts.
+fn with_deferred_host(src: &str, answer: &mut dyn FnMut(String) -> (u32, Vec<u8>)) -> (String, Vec<i32>, u32) {
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    vm.defer_host = true;
+    vm.feed(src.as_bytes());
+    vm.close_input();
+    let mut answers = 0;
+    let status = loop {
+        match vm.run(1_000_000) {
+            Status::HostCall => {
+                let req = vm.take_host_request().expect("a parked request");
+                let (ior, reply) = answer(req);
+                assert!(vm.answer_host(ior, reply));
+                answers += 1;
+            }
+            status => break status,
+        }
+    };
+    assert_eq!(status, Status::Halted, "for {src:?}");
+    (String::from_utf8_lossy(&vm.take_output()).into(), vm.stack(), answers)
+}
+
+#[test]
+fn deferred_host_parks_and_resumes() {
+    // One request parks the VM; the answer completes the primitive and
+    // the run continues as if HOST had answered immediately.
+    let (out, stack, answers) = with_deferred_host(
+        ": B HERE @ 200 + ;
+           : Q WORD DUP 1 + SWAP C@ B 64 HOST ;
+           Q ping . B SWAP TYPE",
+        &mut |req| {
+            assert_eq!(req, "ping");
+            (HOST_OK, b"pong".to_vec())
+        },
+    );
+    assert_eq!(out, "0 pong");
+    assert!(stack.is_empty());
+    assert_eq!(answers, 1);
+
+    // A denial is an ior like any other: Forth sees HOST_DENIED.
+    let (out, _, _) = with_deferred_host(
+        ": B HERE @ 200 + ; : Q WORD DUP 1 + SWAP C@ B 64 HOST ; Q ping . B SWAP TYPE",
+        &mut |_| (HOST_DENIED, "not allowed".into()),
+    );
+    assert_eq!(out, "2 not allowed");
+}
+
+#[test]
+fn deferred_host_truncates_like_an_immediate_host() {
+    // The reply is cut to `max`, and an OK turns into HOST_TRUNCATED.
+    let (out, _, _) = with_deferred_host(
+        ": B HERE @ 200 + ; : Q WORD DUP 1 + SWAP C@ B 2 HOST ; Q ping . B SWAP TYPE",
+        &mut |_| (HOST_OK, b"pong".to_vec()),
+    );
+    assert_eq!(out, "4 po");
+}
+
+#[test]
+fn deferred_host_take_twice_gives_the_same_request() {
+    // The request stays parked until it is answered, so a driver can
+    // look twice (or ask the user before deciding).
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    vm.defer_host = true;
+    vm.feed(b": B HERE @ 200 + ; : Q WORD DUP 1 + SWAP C@ B 64 HOST ; Q ping\n");
+    assert_eq!(vm.run(1_000_000), Status::HostCall);
+    assert_eq!(vm.take_host_request().as_deref(), Some("ping"));
+    assert_eq!(vm.take_host_request().as_deref(), Some("ping"));
+    // An interrupt (Stop button) drops the parked request; a stray
+    // answer is refused.
+    assert!(vm.interrupt());
+    assert_eq!(vm.take_host_request(), None);
+    assert!(!vm.answer_host(HOST_OK, b"late".to_vec()));
+    assert_eq!(vm.run(1_000_000), Status::NeedInput);
+    assert!(String::from_utf8_lossy(&vm.take_output()).contains("interrupted"));
+}
+
+#[test]
+fn without_defer_the_host_hook_answers_immediately() {
+    // defer_host is off by default: the CLI path is unchanged.
+    let mut vm = Vm::new(1 << 18);
+    vm.boot().expect("boot");
+    vm.host = Some(HostFn(std::sync::Arc::new(|_| (HOST_OK, b"now".to_vec()))));
+    vm.feed(b": B HERE @ 200 + ; : Q WORD DUP 1 + SWAP C@ B 64 HOST ; Q ping . B SWAP TYPE\n");
+    vm.close_input();
+    assert_eq!(vm.run(1_000_000), Status::Halted);
+    assert_eq!(String::from_utf8_lossy(&vm.take_output()), "0 now");
+}

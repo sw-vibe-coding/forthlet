@@ -1,0 +1,1 @@
+User request: analyze smartctl -a output for /dev/sda (Crucial BX500 1TB), /dev/sdb (NetApp X438 400GB SAS SSD), /dev/sdc (Seagate ST4000NM0063 4TB SAS HDD) and write drives-report.md with per-drive wear, remaining life, risks, and recommendations.

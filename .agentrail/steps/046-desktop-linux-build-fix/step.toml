@@ -1,0 +1,8 @@
+number = 46
+slug = "desktop-linux-build-fix"
+status = "pending"
+description = "User request: cargo tauri build --features app failed with E0428/E0061 in for..."
+role = "meta"
+context_files = []
+created_at = "2026-12-18T10:39:35"
+commits = ["a4269a2f8e2589698c0381210e0d5681ca8a8ee6"]

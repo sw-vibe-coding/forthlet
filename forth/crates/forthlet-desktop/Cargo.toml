@@ -1,0 +1,30 @@
+[package]
+name = "forthlet-desktop"
+description = "Forthlet as a desktop app: the live demo's pages over forthlet-vm in Rust (Tauri 2)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+# The Tauri app builds behind the `app` feature: `cargo tauri build` needs
+# a system webview (macOS: WebKit, built in) and the tauri-cli. Everywhere
+# else, the session logic still compiles and tests headlessly:
+#
+#   cargo build -p forthlet-desktop            # session only, no webview
+#   cargo build -p forthlet-desktop --features app   # the desktop app
+[features]
+default = []
+app = ["dep:tauri", "dep:tauri-build", "dep:serde", "dep:forthlet-version"]
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true }
+
+[dependencies]
+forthlet-vm = { path = "../forthlet-vm" }
+forthlet-hostcalls = { path = "../forthlet-hostcalls" }
+forthlet-embedded = { path = "../forthlet-embedded" }
+forthlet-version = { path = "../forthlet-version", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+tauri = { version = "2", optional = true }

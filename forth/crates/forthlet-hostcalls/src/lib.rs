@@ -1,11 +1,14 @@
-//! The CLI's answers to `HOST` requests (docs/host-calls.md): the web
-//! (`net.get`, through ureq), directories (`fs.dir`), commands
-//! (`proc.run`, through the shell) and the environment (`env.get`).
+//! Answers to `HOST` requests (docs/host-calls.md), shared by every
+//! native front end: the web (`net.get`, through ureq), directories
+//! (`fs.dir`), commands (`proc.run`, through the shell) and the
+//! environment (`env.get`).
 //!
 //! Inline Forth is trusted code, and a `.flt` file can hold it, so
-//! nothing is granted by default: `--allow net,fs,exec,env` (or `all`)
-//! grants capabilities. `fs` also covers writing files: the CLI puts
-//! files written by Forth on disk only when `fs` is granted.
+//! nothing is granted by default: the CLI's `--allow net,fs,exec,env`
+//! (or `all`) grants capabilities, and the desktop app grants them
+//! through its permission prompt. `fs` also covers writing files: the
+//! front end puts files written by Forth on disk only when `fs` is
+//! granted.
 
 use forthlet_vm::{HostFn, HOST_DENIED, HOST_FAILED, HOST_OK, HOST_UNSUPPORTED};
 use std::io::Read;
@@ -40,7 +43,8 @@ impl Caps {
         Ok(())
     }
 
-    fn has(&self, cap: &str) -> bool {
+    /// Has a capability been granted? (the desktop checks before prompting)
+    pub fn has(&self, cap: &str) -> bool {
         match cap {
             "net" => self.net,
             "fs" => self.fs,

@@ -1,0 +1,8 @@
+number = 48
+slug = "prompt-mint-rows"
+status = "pending"
+description = "User request: the desktop/live-demo terminal rejected ▪ one-row definitions..."
+role = "meta"
+context_files = []
+created_at = "2026-12-18T11:28:50"
+commits = ["d020b497445142f7b1415395b893e47be24f1b01"]

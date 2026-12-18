@@ -8,7 +8,32 @@ const list = document.getElementById("examples");
 // The site version (publish-pages.sh stamps ?v=<sha> on app.js): every
 // file is fetched with it, so a new publish never mixes with cached files.
 const V = new URL(import.meta.url).search;
-const worker = new Worker(`forthlet-worker.js${V}`);
+
+// The permission prompt (desktop only): a host call needs a capability
+// it has not been granted yet. Resolves true on Allow, false on Deny.
+function askAllow(cap) {
+  return new Promise((resolve) => {
+    const bar = document.getElementById("allow-bar");
+    bar.querySelector("span").textContent =
+      `Forthlet asks to ${ { net: "fetch web pages (net)", fs: "list directories and write files (fs)", exec: "run shell commands (exec)", env: "read environment variables (env)" }[cap] }`;
+    bar.hidden = false;
+    const done = (ok) => {
+      bar.hidden = true;
+      for (const b of bar.querySelectorAll("button")) b.onclick = null;
+      resolve(ok);
+    };
+    bar.querySelector(".yes").onclick = () => done(true);
+    bar.querySelector(".no").onclick = () => done(false);
+  });
+}
+
+// The transport: a Web Worker in the browser (net.get answered with
+// fetch); in the desktop app (Tauri), the same messages go to the VM
+// running in the Rust side, which answers host calls behind the
+// permission prompt above. The terminal, editor and picker are the same.
+const worker = window.__TAURI__
+  ? new (await import(`./tauri-transport.js${V}`)).TauriTransport(window.__TAURI__.core.invoke, askAllow)
+  : new Worker(`forthlet-worker.js${V}`);
 
 function write(text, cls) {
   const span = document.createElement("span");
@@ -77,13 +102,17 @@ function ensureTuplet() {
 // hold a quote.
 // A row that starts with a macro name (Fold! Sum + 0: a letter, a lower
 // case letter somewhere, a final !) expands and compiles the same way;
-// Forth words such as C! are upper case.
+// Forth words such as C! are upper case. A row that starts with ▪ is a
+// one-row definition (▪ foo ⎛a⎠ ───‣ ⎛b⎠ ⟵ body): the CLI's REPL takes
+// those at the prompt too, as 2D source; the rail form stays in the
+// editor (Ctrl-Enter).
 const CALL = /^\s*\p{L}[^\s()"]*\(.*\)\s*$/u;
 const MACRO_ROW = /^\s*(?=\S*\p{Ll})\p{L}[^\s()"]*!(\s|$)/u;
+const MINT_ROW = /^\s*▪/u;
 function sendLine(line) {
-  if (CALL.test(line) || MACRO_ROW.test(line)) {
+  if (CALL.test(line) || MACRO_ROW.test(line) || MINT_ROW.test(line)) {
     ensureTuplet();
-    if (line.includes('"') || MACRO_ROW.test(line)) {
+    if (line.includes('"') || MACRO_ROW.test(line) || MINT_ROW.test(line)) {
       send(`FLT{\n${line.trim()}\n}FLT`, true);
       send("FLT-SRC TUPLET");
     } else {
@@ -199,7 +228,7 @@ const WAITING = {
 };
 // Examples that compile but whose host calls only the CLI answers.
 const HOSTED = Object.fromEntries(
-  ["host-fetch.flt", "host-dir.flt", "host-run.flt"].map((n) => [n, "host calls need the forthlet CLI with --allow; here they give -1"]),
+  ["host-dir.flt", "host-run.flt", "host-files.flt"].map((n) => [n, "host calls need the forthlet CLI with --allow; here they give -1"]),
 );
 const DECLARES = new Set(["typed-var.flt", "tuple-var.flt"]);
 function label(name) {

@@ -77,10 +77,10 @@ host's `host_call`. The VM does not change.
 
 | Service | CLI / TUI | Browser | Desktop app | COR24 |
 |---|---|---|---|---|
-| `net.get` | `ureq` (pure Rust: rustls with ring) | later: `fetch` (only sites whose CORS allows it); 3 today | Rust `ureq` (no CORS) | 3 |
-| `fs.dir` | `std::fs::read_dir` | later: the in-memory file system (`forthlet-memfs`); 3 today | `std::fs` | 3 |
-| `proc.run` | `std::process::Command`, through `sh -c` (`cmd /C` on Windows); stopped after 30 s | 3 | `std::process` | 3 |
-| `env.get` | `std::env::var` | 3 | `std::env` | 3 |
+| `net.get` | `ureq` (pure Rust: rustls with ring) | `fetch` (only sites whose CORS allows it) | `ureq` (no CORS) | 3 |
+| `fs.dir` | `std::fs::read_dir` | 3 (the VM's own files are not this service) | `std::fs` | 3 |
+| `proc.run` | `std::process::Command`, through `sh -c` (`cmd /C` on Windows); stopped after 30 s | 3 | `std::process`, after the prompt | 3 |
+| `env.get` | `std::env::var` | 3 | `std::env`, after the prompt | 3 |
 
 ## The gate: host access is off until granted
 
@@ -100,9 +100,22 @@ error: host call proc.run not allowed: start forthlet with --allow exec
   first request for each capability could ask in the status line:
   `allow exec for this session? y/n`.
 - **Browser:** `net` is on, since the browser's own sandbox and CORS
-  apply. `fs` is the in-memory file system, and nothing else exists.
-- **Desktop app:** the same prompt as the TUI, through Tauri's
-  permission system.
+  apply: the worker answers `net.get` with `fetch` and refuses the rest
+  (ior 3). `fs` is the in-memory file system, and nothing else exists.
+- **Desktop app:** each capability asks once per session, in the page's
+  own prompt (`Allow net?`): Allow grants it for the session, Deny
+  answers ior 2 and the verb sees -1. Nothing is granted before the
+  first prompt. Forthlet's own gate is the gate: the Tauri bundle ships
+  no plugins and no webview permissions beyond `core:default`, so the
+  prompt is the only path to the network, disk, processes or
+  environment.
+
+The answers are async in the browser and the desktop app, so the VM
+parks the request: with `defer_host` set, `HOST` stops the run with
+`Status::HostCall`, the driver takes the request
+(`take_host_request`), answers it (`answer_host`), and runs again —
+the primitive completes as if it had answered immediately. The CLI and
+TUI answer in process and never defer.
 
 Later, the REPL can mark verbs that reach the host: the registry would
 flag a verb whose inline Forth names a host word, so `.REGISTRY` could
@@ -149,38 +162,59 @@ One form waits for the compiler: a verb call inside a rail row, such as
 
 ## Desktop app
 
-These are the options for running Forthlet as a desktop app with
+These were the options for running Forthlet as a desktop app with
 access to the host:
 
 | | TUI (`forthlet --tui`) | Tauri 2 (webview + Rust) | wry (webview only) | egui |
 |---|---|---|---|---|
 | UI | ratatui, in a terminal | the live demo's pages, unchanged | the live demo's pages | written again in Rust |
 | Where the VM runs | in process | in the Rust side; the page talks to it over IPC | the same, with IPC written by hand | in process |
-| Host calls | direct | Rust commands, gated by Tauri capabilities | direct, gate written by hand | direct |
+| Host calls | direct | Rust commands, gated by the app's prompt | direct, gate written by hand | direct |
 | Glyphs | the terminal's font | JuliaMono, as on the web | JuliaMono | JuliaMono (needs embedding) |
 | Packaging | `cargo install` | `cargo tauri build`: .app, .msi, .deb, AppImage | by hand | `cargo build` |
 | Node needed | no | no: static pages, `cargo install tauri-cli` | no | no |
 | Work | the host calls only | a small src-tauri crate, plus a transport switch in pages/app.js | more than Tauri, for less | the most |
 
-**Recommendation: Tauri 2, with the TUI kept as the terminal version.**
+**Built: Tauri 2, with the TUI kept as the terminal version**
+(`forth/crates/forthlet-desktop`). The page is the live demo's
+unchanged: `app.js` picks the transport — a Web Worker in the browser,
+Tauri commands in the app (`window.__TAURI__` is the switch) — so the
+same editor, terminal and picker drive both. In the app, the VM runs in
+Rust (`session.rs`: the worker's slice/run/feed shape, the CLI's host
+calls through `forthlet-hostcalls`), and a parked host call surfaces as
+a prompt: Allow grants the capability for the session, Deny answers
+ior 2.
 
-Tauri reuses the browser demo: the editor, the terminal, the picker and
-the glyph input. Only the transport changes. Today `pages/app.js` posts
-lines to a web worker that runs the wasm VM. In the app, it calls a
-Tauri command that feeds the same `forthlet-vm` in Rust, and the host
-calls go to the same Rust `host_call` the CLI uses. The browser build
-keeps its worker, so there is still one UI and one VM, with two
-transports.
+### Build and packaging
 
-Tauri's capability files are the natural home for the gate. Tauri also
-needs no Node toolchain when the frontend is static files. wry alone is
-what Tauri is built on: fewer dependencies, but the IPC, the gate and
-the packaging would all be written by hand. egui would mean writing the
-editor again.
+The Tauri side builds behind the `app` feature, so plain workspace
+builds need no webview (macOS: built-in WebKit; Linux/Windows: the
+usual Tauri system packages):
 
-Plan, as later steps: a `forthlet-desktop` crate (src-tauri) whose
-commands are `feed(line) -> output` and `host_reply`; a transport
-switch in `pages/app.js` (worker or Tauri); and the permission prompt.
+```sh
+# once: the tauri-cli (no Node involved)
+cargo install tauri-cli --version '^2'
+
+cd forth
+cargo build -p forthlet-desktop                  # session only, anywhere
+cargo build -p forthlet-desktop --features app   # the app, links the webview
+cargo tauri build --features app                 # the bundle
+```
+
+macOS first: `cargo tauri build --features app` produces
+`target/release/bundle/macos/Forthlet.app` (add `dmg` for a disk image;
+the conf's bundle targets are `["app", "dmg"]`). The page ships with
+the app: `tauri.conf.json` embeds `pages/` through `frontendDist`, so a
+page change means a rebuild. The icons in `icons/` are generated from
+the dragon; `cargo tauri icon ../../../images/forthlet-dragon.jpg`
+(run from `forth/crates/forthlet-desktop`) regenerates the full set. Linux needs `libwebkit2gtk-4.1-dev` (Debian/
+Ubuntu) or the equivalent before `--features app` links; this keeps
+headless machines (and `cargo test`) green without it.
+
+Tests: `cargo test -p forthlet-desktop` drives the session headlessly
+(boot, a word, park → prompt → grant → answer); `node
+pages/transport.test.mjs` drives the transport switch against a fake of
+the Rust commands.
 
 ## Decisions (settled with the user, 2026-12-15)
 
