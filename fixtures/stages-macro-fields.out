@@ -1,0 +1,47 @@
+== 1. Source
+# Templating. A macro's name ends in !, when minted and when used. It runs
+# at compile time; each ⌜ … ⌝ quote is a template whose {holes} are filled
+# in, and ⟶ adds the filled-in code to the macro's output. Here one call
+# mints an accessor per field: point.y(p) is the address of p's y cell.
+                                                        ╭
+     ▪ Fields! ⎛shapeːname  fieldsːname…⎠ ───‣ ⎛code⎠ ⟵ ┊ for each f , i in fields
+                                                        ┊    ⌜ ▪ {shape}.{f} ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ {i} CELLS + ⟧ ⌝ ⟶
+                                                        ╰
+
+     Fields! point x y color
+
+point.x(1000)
+point.y(1000)
+point.color(1000)
+
+== 2. Expanded: each macro call replaced by the code it makes
+# Templating. A macro's name ends in !, when minted and when used. It runs
+# at compile time; each ⌜ … ⌝ quote is a template whose {holes} are filled
+# in, and ⟶ adds the filled-in code to the macro's output. Here one call
+# mints an accessor per field: point.y(p) is the address of p's y cell.
+
+     ▪ point.x ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 0 CELLS + ⟧
+     ▪ point.y ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 1 CELLS + ⟧
+     ▪ point.color ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 2 CELLS + ⟧
+
+point.x(1000)
+point.y(1000)
+point.color(1000)
+
+== 3. Lowered: the Forth each definition becomes
+: point.x ( p -- a )   ( 10:6 ▪ point.x ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ )
+  DEPTH 1 - GEN(  0 CELLS +  1 )GEN IF S" point.x 7:103 in the expansion of Fields! at 10:6 forth" GEN-ABORT THEN ;   ( 10:6 forth ⟦ 0 CELLS + ⟧ )
+
+: point.y ( p -- a )   ( 10:6 ▪ point.y ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ )
+  DEPTH 1 - GEN(  1 CELLS +  1 )GEN IF S" point.y 7:103 in the expansion of Fields! at 10:6 forth" GEN-ABORT THEN ;   ( 10:6 forth ⟦ 1 CELLS + ⟧ )
+
+: point.color ( p -- a )   ( 10:6 ▪ point.color ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ )
+  DEPTH 1 - GEN(  2 CELLS +  1 )GEN IF S" point.color 7:103 in the expansion of Fields! at 10:6 forth" GEN-ABORT THEN ;   ( 10:6 forth ⟦ 2 CELLS + ⟧ )
+
+== 4. Compiled: the threaded code in the dictionary
+1000 
+1004 
+1008 
+: point.x DEPTH LIT 1 - GEN( LIT 0 CELLS + LIT 1 )GEN 0BRANCH 71 S" point.x 7:103 in the expansion of Fields! at 10:6 forth" GEN-ABORT ;
+: point.y DEPTH LIT 1 - GEN( LIT 1 CELLS + LIT 1 )GEN 0BRANCH 71 S" point.y 7:103 in the expansion of Fields! at 10:6 forth" GEN-ABORT ;
+: point.color DEPTH LIT 1 - GEN( LIT 2 CELLS + LIT 1 )GEN 0BRANCH 75 S" point.color 7:103 in the expansion of Fields! at 10:6 forth" GEN-ABORT ;

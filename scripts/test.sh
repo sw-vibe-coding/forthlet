@@ -996,3 +996,31 @@ new_only "forthlet host run refused" && check_command "forthlet host run refused
   "host call proc.run not allowed: start forthlet with --allow exec -1 0 0" host_run
 new_only "forthlet host run allowed" && check_command "forthlet host run allowed" \
   "hello from the shell 3 -1 0" host_run --allow exec
+
+# Template macros (docs/macros.md, step 31): Fields! and Fold! expand,
+# compile and run from source; errors name the call (and the quote).
+new_only "forthlet macro calls" && check_fixture "forthlet macro calls" \
+  "${ROOT_DIR}/fixtures/macro-calls.fth" \
+  "1000 1004 1008 | ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧ 10 24 81 error: unknown word: Eighth 6 14 0 7 42 0"
+new_only "forthlet macro errors" && check_fixture "forthlet macro errors" \
+  "${ROOT_DIR}/fixtures/macro-wrong.fth" \
+  "PERR MACRO 7:6 unknown macro Nope! PERR MACRO 8:13 Twice! wants a name for name PERR MACRO 9:end Twice! wants a verb for f PERR MACRO 10:25 Twice! has too many arguments PERR MACRO 12:6 macro calls nested deeper than 64 (MACRO-DEPTH): Again! at 12:6 → Again! at 5:43 → Again! at 5:43 → … PERR BODY 4:69 in the expansion of Bad! at 11:6 42 0"
+# Stage 2: the expander's output for stages-1-source.flt is
+# stages-2-expanded.flt (rows other than comments).
+stage2_rows() { grep -v '^#' | grep -v '^ *$'; }
+if new_only "forthlet stage 2 expanded"; then
+  got="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e 'INCLUDE tuplet.fth' -e 'FLT examples/macro-fold.flt TUPLET' \
+    -e 'FLT examples/stages-1-source.flt EXPAND-FLT' -e BYE </dev/null 2>&1 | sed -n '/^ *╭/,$p' | stage2_rows)"
+  if [ "${got}" != "$(stage2_rows < "${ROOT_DIR}/examples/stages-2-expanded.flt")" ]; then
+    echo "FAIL: forthlet stage 2 expanded"; echo "${got}"; exit 1
+  fi
+  echo "PASS: forthlet stage 2 expanded"
+fi
+for f in macro-fields macro-fold; do
+  if new_only "forthlet stages $f"; then
+    if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/$f.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-$f.out"; then
+      echo "FAIL: forthlet stages $f (fixtures/stages-$f.out)"; exit 1
+    fi
+    echo "PASS: forthlet stages $f"
+  fi
+done

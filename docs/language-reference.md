@@ -616,6 +616,20 @@ handle r ok n -> print_int n err m -> print m end
 Tuplet should not need a separate exception mechanism to express basic
 recoverable errors.
 
+### Sequences and verb values
+
+Status: implemented (step 31).
+
+- **A sequence slot** `xsːℤ…` is two cells, like text (`⎛addr len⎠`):
+  the address of the elements and their count, the slots `xs` and
+  `xs.n` (`: Sum ( xs xs.n -- r )`). A call row passes any number of
+  arguments in its place: `Sum(1, 2, 3, 4)`, or `Sum()`. On a rail,
+  `loop x over xs` runs the rows below once per element.
+- **A verb value** `opːverb` is one cell, an execution token, and
+  `x ❪op❫⟶` runs it on the output and x.
+- **Inline Forth as an operator:** `x ❪⟦ DUP * + ⟧❫⟶` copies the Forth
+  in, as `❪+❫` copies `+`.
+
 ## Extensible Syntax
 
 Tuplet keeps the kernel small by making syntax a minted resource.
@@ -760,8 +774,8 @@ the recorded one plus `k`.
 
 ## Macros
 
-Status: design, final (step 30). Implemented in steps 31 (templates)
-and 32 (procedural). The full design, with the phases, the stages view
+Status: template macros are implemented (step 31, `src/macros.fth`);
+procedural macros are step 32. The design is final (step 30). The full design, with the phases, the stages view
 and the Forth lowering, is docs/macros.md; the sketches are
 `examples/macro-*.flt`, `enum-app.flt` and `fold-app.flt`.
 
@@ -837,8 +851,9 @@ run time, so expanding untrusted source reaches nothing by default.
 
 ### Seeing an expansion
 
-`Expand! ⟦ … ⟧` (and `EXPAND` at the Forth prompt) prints the expansion
-of a call without running it, including any host calls it made;
+`Expand! Fold! Sum + 0` (and `EXPAND` at the Forth prompt) prints the
+expansion of a call and defines nothing (later, with the host calls it
+made);
 `forthlet --stages` shows source, expanded, lowered and compiled side
 by side. Errors in generated code name both places: `error: arity
 mismatch … at 6:14 in the expansion of Fields! at 9:6`.

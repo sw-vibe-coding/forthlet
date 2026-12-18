@@ -113,7 +113,7 @@ impl Session {
     /// Tuplet call: it runs through the registry (TUPLET checks the arity),
     /// as in the browser demo. Anything else is Forth.
     pub fn line(&mut self, line: &str) -> String {
-        if is_call(line) {
+        if is_call(line) || is_macro_row(line) {
             self.eval(&call_forth(line))
         } else {
             self.eval(line)
@@ -170,11 +170,23 @@ pub fn is_call(line: &str) -> bool {
         && t.ends_with(')')
 }
 
+/// A row that calls a macro: `Fold! Sum + 0`. Its first word starts with a
+/// letter, ends in `!` and has a lower-case letter (Forth's `C!` and `SLOT!`
+/// are upper case).
+pub fn is_macro_row(line: &str) -> bool {
+    let Some(w) = line.split_whitespace().next() else { return false };
+    w.len() > 1
+        && w.ends_with('!')
+        && w.chars().next().is_some_and(char::is_alphabetic)
+        && w.chars().any(char::is_lowercase)
+        && !w.contains(['(', '"'])
+}
+
 /// The Forth that runs a call row: through `S" … "`, or, when the call
 /// holds a quote (a string argument), as raw source between FLT{ and }FLT.
 pub fn call_forth(call: &str) -> String {
     let call = call.trim();
-    if call.contains('"') {
+    if call.contains('"') || is_macro_row(call) {
         format!("FLT{{\n{call}\n}}FLT\nFLT-SRC TUPLET")
     } else {
         format!("S\" {call}\" TUPLET")
@@ -195,6 +207,8 @@ mod tests {
         assert!(!is_call("( a comment )"));
         assert!(!is_call("S\" x(1)\" TYPE"));
         assert!(!is_call(".( hi)"));
+        assert!(is_macro_row("Fold! Sum + 0") && is_macro_row("  Expand! Fold! T + 0"));
+        assert!(!is_macro_row("C! X") && !is_macro_row("SLOT! 2") && !is_macro_row("Power(2, 10)"));
         assert!(is_call("Ls(\"examples\")"));
         assert!(call_forth("Ls(\"a\")").starts_with("FLT{\n"));
     }

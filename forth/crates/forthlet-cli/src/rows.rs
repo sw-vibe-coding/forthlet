@@ -14,6 +14,8 @@ pub struct Rows {
     block: Vec<String>,
     open: i64,
     raw: bool,
+    /// A mint ended in `⟵`: its body (a quote, `⌜` on a later row) is to come.
+    body: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -28,8 +30,9 @@ pub enum Line {
     More,
 }
 
+/// Rails (`╭` `╰`) and macro quotes (`⌜` `⌝`) opened less closed.
 fn balance(line: &str) -> i64 {
-    line.chars().filter(|&c| c == '╭').count() as i64 - line.chars().filter(|&c| c == '╰').count() as i64
+    line.chars().map(|c| match c { '╭' | '⌜' => 1, '╰' | '⌝' => -1, _ => 0 }).sum()
 }
 
 impl Rows {
@@ -49,7 +52,10 @@ impl Rows {
         if self.open() {
             self.block.push(line.to_string());
             self.open += balance(line);
-            return if self.open > 0 { Line::More } else { self.take() };
+            if line.contains('⌜') {
+                self.body = false;
+            }
+            return if self.open > 0 || self.body { Line::More } else { self.take() };
         }
         let first = line.trim_start().chars().next();
         match first {
@@ -58,8 +64,14 @@ impl Rows {
                 self.open = balance(line);
                 if self.open > 0 { Line::More } else { self.take() }
             }
+            Some('▪') if line.trim_end().ends_with('⟵') => {
+                self.block.push(line.to_string());
+                self.open = balance(line);
+                self.body = true;
+                Line::More
+            }
             Some('▪') => Line::Block(line.to_string()),
-            _ if crate::tui::session::is_call(line) => Line::Call(line.trim().to_string()),
+            _ if crate::tui::session::is_call(line) || crate::tui::session::is_macro_row(line) => Line::Call(line.trim().to_string()),
             _ => {
                 if line.split_whitespace().any(|w| w == "FLT{") {
                     self.raw = true;
@@ -80,6 +92,7 @@ impl Rows {
 
     fn take(&mut self) -> Line {
         self.open = 0;
+        self.body = false;
         Line::Block(std::mem::take(&mut self.block).join("\n"))
     }
 }
@@ -122,6 +135,21 @@ mod tests {
         assert_eq!(r.push("   ┊ 1 ⟶"), Line::More);
         assert_eq!(r.finish(), Some("   ╭\n   ┊ 1 ⟶".into()));
         assert_eq!(r.finish(), None);
+    }
+
+    #[test]
+    fn macros_mint_in_blocks_and_rows_call_them() {
+        let mut r = Rows::default();
+        let fold = include_str!("../../../../examples/macro-fold.flt");
+        let lines: Vec<&str> = fold.lines().collect();
+        let at = lines.iter().position(|l| l.contains("▪ Fold!")).unwrap();
+        assert_eq!(r.push(lines[at]), Line::More);
+        for l in &lines[at + 1..at + 5] {
+            assert_eq!(r.push(l), Line::More, "{l}");
+        }
+        assert_eq!(r.push(lines[at + 5]), Line::Block(lines[at..at + 6].join("\n")));
+        assert_eq!(r.push("     Fold! Sum + 0"), Line::Call("Fold! Sum + 0".into()));
+        assert!(call_text("Fold! Sum + 0").starts_with("FLT{\n"));
     }
 
     #[test]

@@ -1,0 +1,107 @@
+== 1. Source
+# Higher-order. Fold takes a verb as a value and calls it for each element.
+# Fold! makes a specialised verb with the operator inlined: the quote is a
+# whole 2D definition, a rectangle from ⌜ to ⌝, rails and all.
+                                                      ╭
+                                                      ┊ init ⟶
+     ▪ Fold ⎛xsːℤ…  initːℤ  opːverb⎠ ───‣ ⎛rːℤ⎠ ⟵     ┊ loop x over xs
+                                                      ┊    x ❪op❫⟶
+                                                      ╰
+
+     ▪ Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠ ⟵
+          ⌜                                        ╭
+                                                   ┊ {init} ⟶
+             ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x over xs
+                                                   ┊    x ❪{op}❫⟶
+                                                   ╰                ⌝
+
+# Compose! name f g: name runs f, then g, on one number.
+     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {g} ⟧ ⌝
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+
+     Fold! Sum + 0
+     Fold! Product × 1
+     Compose! Fourth Square Square
+
+# Expand! shows what a call makes, and defines nothing.
+     Expand! Compose! Eighth Fourth Square
+
+Sum(1, 2, 3, 4)
+Product(1, 2, 3, 4)
+Fourth(3)
+
+| ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧
+== 2. Expanded: each macro call replaced by the code it makes
+# Higher-order. Fold takes a verb as a value and calls it for each element.
+# Fold! makes a specialised verb with the operator inlined: the quote is a
+# whole 2D definition, a rectangle from ⌜ to ⌝, rails and all.
+                                                      ╭
+                                                      ┊ init ⟶
+     ▪ Fold ⎛xsːℤ…  initːℤ  opːverb⎠ ───‣ ⎛rːℤ⎠ ⟵     ┊ loop x over xs
+                                                      ┊    x ❪op❫⟶
+                                                      ╰
+
+# Compose! name f g: name runs f, then g, on one number.
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+
+                                           ╭
+                                           ┊ 0 ⟶
+     ▪ Sum ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵            ┊ loop x·1 over xs
+                                           ┊    x·1 ❪+❫⟶
+                                           ╰
+                                           ╭
+                                           ┊ 1 ⟶
+     ▪ Product ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵        ┊ loop x·2 over xs
+                                           ┊    x·2 ❪×❫⟶
+                                           ╰
+     ▪ Fourth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Square Square ⟧
+
+# Expand! shows what a call makes, and defines nothing.
+
+Sum(1, 2, 3, 4)
+Product(1, 2, 3, 4)
+Fourth(3)
+
+== 3. Lowered: the Forth each definition becomes
+: Fold ( xs xs.n init op -- r )   ( 6:6 ▪ Fold ⎛xsːℤ…  initːℤ  opːverb⎠ ───‣ ⎛rːℤ⎠ ⟵ )
+  0 5 FRAME
+  2 SLOT   ( 5:57 init ⟶ )
+  1 SLOT 0 ?DO 0 SLOT I CELLS + @ 4 SLOT!   ( 6:57 loop x over xs )
+    4 SLOT 3 SLOT EXECUTE   ( 7:60 x ❪op❫⟶ )
+  LOOP
+  UNFRAME ;
+
+: Square ( x -- y )   ( 20:6 ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ )
+  DEPTH 1 - GEN(  DUP *  1 )GEN IF S" Square 20:34 forth" GEN-ABORT THEN ;   ( 20:34 forth ⟦ DUP * ⟧ )
+
+: Sum ( xs xs.n -- r )   ( 22:6 ▪ Sum ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵ )
+  0 3 FRAME
+  0   ( 22:6 0 ⟶ )
+  1 SLOT 0 ?DO 0 SLOT I CELLS + @ 2 SLOT!   ( 22:6 loop x·1 over xs )
+    2 SLOT +   ( 22:6 x·1 ❪+❫⟶ )
+  LOOP
+  UNFRAME ;
+
+: Product ( xs xs.n -- r )   ( 23:6 ▪ Product ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵ )
+  0 3 FRAME
+  1   ( 23:6 1 ⟶ )
+  1 SLOT 0 ?DO 0 SLOT I CELLS + @ 2 SLOT!   ( 23:6 loop x·2 over xs )
+    2 SLOT *   ( 23:6 x·2 ❪×❫⟶ )
+  LOOP
+  UNFRAME ;
+
+: Fourth ( x -- y )   ( 24:6 ▪ Fourth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ )
+  DEPTH 1 - GEN(  Square Square  1 )GEN IF S" Fourth 18:90 in the expansion of Compose! at 24:6 forth" GEN-ABORT THEN ;   ( 24:6 forth ⟦ Square Square ⟧ )
+
+== 4. Compiled: the threaded code in the dictionary
+| ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧
+10 
+24 
+81 
+: Fold LIT 0 LIT 5 FRAME LIT 2 SLOT LIT 1 SLOT LIT 0 (?DO) 80 LIT 0 SLOT I CELLS + @ LIT 4 SLOT! LIT 4 SLOT LIT 3 SLOT EXECUTE (LOOP) -72 UNFRAME ;
+: Square DEPTH LIT 1 - GEN( DUP * LIT 1 )GEN 0BRANCH 34 S" Square 20:34 forth" GEN-ABORT ;
+: Sum LIT 0 LIT 3 FRAME LIT 0 LIT 1 SLOT LIT 0 (?DO) 68 LIT 0 SLOT I CELLS + @ LIT 2 SLOT! LIT 2 SLOT + (LOOP) -60 UNFRAME ;
+: Product LIT 0 LIT 3 FRAME LIT 1 LIT 1 SLOT LIT 0 (?DO) 68 LIT 0 SLOT I CELLS + @ LIT 2 SLOT! LIT 2 SLOT * (LOOP) -60 UNFRAME ;
+: Fourth DEPTH LIT 1 - GEN( Square Square LIT 1 )GEN 0BRANCH 71 S" Fourth 18:90 in the expansion of Compose! at 24:6 forth" GEN-ABORT ;

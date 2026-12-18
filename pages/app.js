@@ -75,11 +75,15 @@ function ensureTuplet() {
 // starts with a letter, so .( text) stays Forth. A call with a string
 // argument, Ls("examples"), goes as raw source (FLT{ … }FLT): S" cannot
 // hold a quote.
+// A row that starts with a macro name (Fold! Sum + 0: a letter, a lower
+// case letter somewhere, a final !) expands and compiles the same way;
+// Forth words such as C! are upper case.
 const CALL = /^\s*\p{L}[^\s()"]*\(.*\)\s*$/u;
+const MACRO_ROW = /^\s*(?=\S*\p{Ll})\p{L}[^\s()"]*!(\s|$)/u;
 function sendLine(line) {
-  if (CALL.test(line)) {
+  if (CALL.test(line) || MACRO_ROW.test(line)) {
     ensureTuplet();
-    if (line.includes('"')) {
+    if (line.includes('"') || MACRO_ROW.test(line)) {
       send(`FLT{\n${line.trim()}\n}FLT`, true);
       send("FLT-SRC TUPLET");
     } else {
@@ -192,22 +196,22 @@ const WAITING = {
   "tuple-operators.flt": "the tuple operators ⋏ ⋎ (vectors.flt has ÷₂): a later step",
   "plot-splicing.flt": "splicing names and percents into calls (vectors.flt splices numbers): a later step",
   "approx-predicate.flt": "the approx predicate: step 39",
-  "macro-fields.flt": "macros: steps 30–32",
-  "macro-enum.flt": "macros: steps 30–32",
-  "macro-fold.flt": "macros: steps 30–32",
-  "macro-examples.flt": "macros: steps 30–32",
-  "enum-app.flt": "macros (Enum!): steps 30–32",
-  "fold-app.flt": "macros (Fold!): steps 30–32",
-  "stages-1-source.flt": "macros (Fold!): steps 30–32",
-  "stages-2-expanded.flt": "variadic slots (xsːℤ…): step 31",
+  "macro-enum.flt": "procedural macros (Enum!): step 32",
+  "macro-examples.flt": "block arguments (Examples!): step 32",
+  "enum-app.flt": "procedural macros (Enum!): step 32",
+  "fold-app.flt": "macros (Fold!): step 32",
 };
 // Examples that compile but whose host calls only the CLI answers.
 const HOSTED = Object.fromEntries(
   ["host-fetch.flt", "host-dir.flt", "host-run.flt"].map((n) => [n, "host calls need the forthlet CLI with --allow; here they give -1"]),
 );
+// Examples that need another example compiled first.
+const AFTER = { "stages-1-source.flt": "compile macro-fold.flt first: it mints Fold!" };
 const DECLARES = new Set(["typed-var.flt", "tuple-var.flt"]);
 function label(name) {
   if (HOSTED[name]) return `${name}  ✓ compiles (${HOSTED[name]})`;
+  if (AFTER[name]) return `${name}  ✓ compiles (${AFTER[name]})`;
+  if (name === "macro-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: macro errors)`;
   if (WAITING[name]) return `${name}  (design sketch: ${WAITING[name]})`;
   if (DECLARES.has(name)) return `${name}  (declarations: no verbs)`;
   if (name === "inline-forth-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: call Twice(5))`;

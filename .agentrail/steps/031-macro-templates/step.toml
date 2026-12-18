@@ -1,6 +1,6 @@
 number = 31
 slug = "macro-templates"
-status = "pending"
+status = "in-progress"
 description = "Implement template macros per docs/macros.md: Name! calls, ⌜ ⌝ quote rect..."
 role = "production"
 context_files = []

@@ -1,0 +1,12 @@
+# Macro errors. Each names the call; an error in code a macro made names
+# the quote's row too, and the call that used it.
+     ▪ Twice! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {f} ⟧ ⌝
+     ▪ Bad! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ x ⌝
+     ▪ Again! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵ ⌜ Again! {name} ⌝
+
+     Nope! a
+     Twice! 12 +
+     Twice! Quad
+     Twice! Quad Square Square
+     Bad! Broken
+     Again! forever

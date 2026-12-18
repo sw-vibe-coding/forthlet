@@ -6,7 +6,7 @@
 : ALP ( c -- f ) DUP 65 < IF DROP 0 ELSE DUP 91 < IF DROP -1 ELSE DUP 97 < IF DROP 0 ELSE 123 < THEN THEN THEN ;
 : DIG ( c -- f ) DUP 48 < IF DROP 0 ELSE 58 < THEN ;
 : QM ( c -- f ) 63 = ;
-: IDCH ( c -- f ) DUP ALP SWAP DUP DIG SWAP QM OR OR ;
+: IDCH ( c -- f ) DUP ALP OVER DIG OR OVER QM OR SWAP 33 = OR ;
 : MINT? ( a -- f ) DUP 1 + C@ 109 = SWAP DUP 2 + C@ 105 = SWAP DUP 3 + C@ 110 = SWAP 4 + C@ 116 = AND AND AND ;
 \ Token kinds.
 : K-ID 1 ;  : K-NUM 2 ;  : K-MINT 3 ;  : K-PUNCT 4 ;  : K-LA 5 ;  : K-RA 6 ;  : K-ERR 7 ;  : K-INT 8 ;
@@ -19,6 +19,9 @@
 \ Raw text: inline Forth between U+27E6 and U+27E7 (or [[ and ]]), and a
 \ quoted line ("" is one quote). The token covers the brackets or quotes.
 : K-FORTH 19 ;  : K-STR 20 ;
+\ Macros (docs/macros.md): the quote corners U+231C and U+231D, and the
+\ ellipsis U+2026 after a slot type (a sequence: xs:Z...).
+: K-QL 21 ;  : K-QR 22 ;  : K-ELL 23 ;
 \ Token records: kind, start, len, row, col (row and col from 1; col in
 \ characters, not bytes, so 2D layout lines up).
 : TREC 5 CELLS ;
@@ -48,11 +51,13 @@ VARIABLE LSTART
 : G3 DUP 1 + C@ 256 * SWAP 2 + C@ + ;
 \ GLYPH= ( a code -- f ) a three-byte glyph (lead byte 226) with this code.
 : GLYPH= SWAP DUP C@ 226 = IF G3 = ELSE DROP DROP 0 THEN ;
-\ IDLEN ( a -- n ) bytes of identifier at a: 1 for a letter, digit, ? or +
+\ IDLEN ( a -- n ) bytes of identifier at a: 1 for a letter, digit, ?, ! or +
+\ (V+, Fold! a macro), 2 for a middle dot (U+00B7: x.1, a hygiene rename),
 \ (V+), or a dot before a letter (a.x, field x of tuple a); 3 for a
 \ subscript digit (as in coord-subscript-2); 0 for anything else.
 : IDLEN DUP C@ IDCH IF DROP 1 EXIT THEN DUP C@ 43 = IF DROP 1 EXIT THEN
-  DUP C@ 46 = IF 1 + C@ ALP IF 1 ELSE 0 THEN EXIT THEN DUP C@ 226 = IF G3 DUP 33408 < 0= SWAP 33418 < AND IF 3 ELSE 0 THEN ELSE DROP 0 THEN ;
+  DUP C@ 46 = IF 1 + C@ ALP IF 1 ELSE 0 THEN EXIT THEN DUP C@ 194 = IF 1 + C@ 183 = IF 2 ELSE 0 THEN EXIT THEN
+  DUP C@ 226 = IF G3 DUP 33408 < 0= SWAP 33418 < AND IF 3 ELSE 0 THEN ELSE DROP 0 THEN ;
 : LID ( a -- a' ) DUP BEGIN DUP AT-END? IF 0 ELSE DUP IDLEN THEN DUP WHILE + REPEAT DROP OVER - >R K-ID OVER R@ TOK+ R> + ;
 : LNUM ( a -- a' ) DUP BEGIN DUP AT-END? IF 0 ELSE DUP C@ DIG THEN WHILE 1 + REPEAT OVER - >R K-NUM OVER R@ TOK+ R> + ;
 : LCOMMENT ( a -- a' ) BEGIN DUP AT-END? IF 0 ELSE DUP C@ 10 = 0= THEN WHILE 1 + REPEAT ;
@@ -87,6 +92,8 @@ VARIABLE LSTART
   DUP 40363 = IF DROP K-OPR 3 ONE EXIT THEN     DUP 40885 = IF DROP K-LA 3 ONE EXIT THEN
   DUP 40886 = IF DROP K-RA 3 ONE EXIT THEN
   DUP 40870 = IF DROP 3 LFORTH EXIT THEN
+  DUP 35996 = IF DROP K-QL 3 ONE EXIT THEN     DUP 35997 = IF DROP K-QR 3 ONE EXIT THEN
+  DUP 32934 = IF DROP K-ELL 3 ONE EXIT THEN
   DUP 34962 = OVER 35236 = OR OVER 35237 = OR OVER 35232 = OR IF DROP K-OP 3 ONE EXIT THEN
   DUP 32933 = OVER 35492 = OR OVER 35493 = OR IF DROP K-OP 3 ONE EXIT THEN
   DROP K-ERR 1 ONE ;
@@ -141,6 +148,9 @@ VARIABLE NDIG
   DUP K-OP = IF DROP 79 EMIT 80 EMIT SPACE .TEXT CR EXIT THEN
   DUP K-FORTH = IF DROP 70 EMIT 84 EMIT 72 EMIT SPACE .TEXT CR EXIT THEN
   DUP K-STR = IF DROP 83 EMIT 84 EMIT 82 EMIT SPACE .TEXT CR EXIT THEN
+  DUP K-QL = IF DROP DROP 81 EMIT 76 EMIT CR EXIT THEN
+  DUP K-QR = IF DROP DROP 81 EMIT 82 EMIT CR EXIT THEN
+  DUP K-ELL = IF DROP DROP 69 EMIT 76 EMIT 76 EMIT CR EXIT THEN
   DROP 69 EMIT SPACE T.START C@ . CR ;
 : .TOKENS ( -- ) #TOK @ DUP IF 0 DO I TOK .TOK LOOP ELSE DROP THEN ;
 \ .TOKPOS ( -- ) each token as row:col, then its trace.

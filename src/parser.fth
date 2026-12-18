@@ -19,6 +19,8 @@ VARIABLE PROW     \ the row being parsed
 VARIABLE PERRS    \ errors so far
 VARIABLE PMODE    \ 0 trace (REG, RAIL, SET, GET lines), 1 compile, 2 lower
 0 PMODE !
+VARIABLE XERRS    \ errors the macro expander found (src/macros.fth)
+0 XERRS !
 : TRACE? ( -- f )  PMODE @ 0= ;
 : CUR ( -- rec )  P @ TOK ;
 : END? ( -- f )  P @ #TOK @ < 0= ;
@@ -36,10 +38,27 @@ VARIABLE PMODE    \ 0 trace (REG, RAIL, SET, GET lines), 1 compile, 2 lower
 : TEXT ( rec -- addr u )  DUP T.START SWAP T.LEN ;
 : TEXT= ( rec addr u -- f )  ROT TEXT S= ;
 
+\ ---- Positions ----------------------------------------------------------
+\ Errors and generated comments name a token as row:col (row:end for col
+\ 0). After macro expansion the rows are the expanded text's, so POS+ is
+\ deferred: src/macros.fth maps them back to the source, or to the quote
+\ and the call ("12:9 in the expansion of Fold! at 3:6").
+CREATE PBUF 240 ALLOT  VARIABLE #PBUF
+: P+ ( addr u -- )  240 #PBUF @ - MIN 0 MAX >R PBUF #PBUF @ + R@ CMOVE R> #PBUF +! ;
+: (P#) ( u -- )  10 /MOD ?DUP IF RECURSE THEN 48 + PBUF #PBUF @ + C! 1 #PBUF +! ;
+: P# ( n -- )  DUP 0< IF S" -" P+ NEGATE THEN (P#) ;
+\ (POS) ( row col full -- ) row:col, as written.
+: (POS)  DROP SWAP P# S" :" P+ ?DUP IF P# ELSE S" end" P+ THEN ;
+\ POS+ ( row col full -- ) append a position to PBUF; full 0 is the short
+\ form, for comments in generated Forth.
+DEFER POS+  ' (POS) IS POS+
+: POS$ ( row col full -- addr u )  0 #PBUF ! POS+ PBUF #PBUF @ ;
+: .POS ( row col -- )  -1 POS$ TYPE ;
+
 \ PERR ( addr u -- ) report an error at the current token (or the row's end).
 : PERR
   ." PERR " TYPE SPACE
-  HERE-ROW? IF CUR T.ROW N. ." :" CUR T.COL N. ELSE PROW @ N. ." :end" THEN
+  HERE-ROW? IF CUR T.ROW CUR T.COL ELSE PROW @ 0 THEN .POS
   CR 1 PERRS +! ;
 \ NEXT-ROW ( -- ) skip to the first token of a later row.
 : NEXT-ROW  BEGIN HERE-ROW? WHILE ADV REPEAT ;
@@ -107,12 +126,15 @@ CREATE TVFLDS 16 16 * CELLS ALLOT
         LOOP
       ELSE
         K-INT K? K-ID K? OR IF ADV ELSE NIP 0 EXIT THEN
-        SLN @ 0 SL+ 0= IF DROP NIP 0 EXIT THEN
+        K-ELL K? IF ADV                \ a sequence: two cells, xs and xs.n
+          SLN @ 0 SL+ 0= IF NIP 0 EXIT THEN  SLN @ -1 SL+ 0= IF NIP 0 EXIT THEN
+        ELSE SLN @ 0 SL+ 0= IF NIP 0 EXIT THEN THEN
       THEN
     ELSE SLN @ 0 SL+ 0= IF DROP NIP 0 EXIT THEN THEN
     COMMA? IF ADV THEN
   0 UNTIL ;
-: .SLOTS ( arr n -- )  0 ?DO SPACE DUP I CELLS + @ TOK .NAME LOOP DROP ;
+: .SLOTS ( arr n -- )
+  0 ?DO SPACE DUP I CELLS + @ TOK .NAME  DUP I 16 + CELLS + @ 0< IF ." .n" THEN LOOP DROP ;
 
 \ ---- Rails -------------------------------------------------------------
 \ RAIL-AT ( row col -- kind | 0 ) the rail glyph at row:col, if any.
@@ -133,7 +155,7 @@ CREATE TOPS 64 CELLS ALLOT   VARIABLE #TOPS   VARIABLE CLAIMED  \ bit i: claimed
   LOOP 2DROP ;
 
 \ PERR-AT ( addr u row col -- ) report an error at row:col.
-: PERR-AT  2SWAP ." PERR " TYPE SPACE SWAP N. ." :" N. CR 1 PERRS +! ;
+: PERR-AT  2SWAP ." PERR " TYPE SPACE .POS CR 1 PERRS +! ;
 
 VARIABLE RCOL  VARIABLE RTOP  VARIABLE RBOT  VARIABLE RBAD
 \ UP ( -- ok ) walk the rail up from the anchor row to ╭ (row in RTOP).
@@ -257,7 +279,7 @@ DEFER CALL-ROW
   NEXT-ROW ;
 \ PARSE-TOKENS ( -- ) parse the token buffer; then every ╭ must be claimed.
 : PARSE-TOKENS
-  0 P !  0 PERRS !  0 #TVARS !  0 #TOPS !  0 CLAIMED !
+  0 P !  XERRS @ PERRS !  0 XERRS !  0 #TVARS !  0 #TOPS !  0 CLAIMED !
   BEGIN END? 0= WHILE ROW REPEAT
   #TOPS @ 0 ?DO
     1 I LSHIFT CLAIMED @ AND 0= IF

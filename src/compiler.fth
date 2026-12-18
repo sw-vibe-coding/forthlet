@@ -50,7 +50,7 @@ VARIABLE FAILED  0 FAILED !
 \ first..end-1 as written (one row).
 : +NOTE
   1- BEGIN 2DUP < IF DUP TOK T.ROW 2 PICK TOK T.ROW = 0= ELSE 0 THEN WHILE 1- REPEAT 1+
-  S"    ( " +GEN  OVER TOK DUP T.ROW +GEN-N 58 +GEN-C T.COL +GEN-N +GEN-BL
+  S"    ( " +GEN  OVER TOK DUP T.ROW SWAP T.COL 0 POS$ +GEN +GEN-BL
   1- TOK DUP T.START SWAP T.LEN +  SWAP TOK T.START
   ?DO I C@ DUP 41 = IF DROP 93 THEN +GEN-C LOOP  S"  )" +GEN ;
 
@@ -86,10 +86,13 @@ CREATE SNB 64 ALLOT  VARIABLE #SNB
 : SNB+ ( addr u -- )  63 #SNB @ - MIN DUP >R SNB #SNB @ + SWAP CMOVE R> #SNB +! ;
 : SLOT-TEXT
   0 #SNB !  2DUP CELLS + @ TOK TEXT SNB+
-  16 + CELLS + @ ?DUP IF S" ." SNB+ 1- TOK TEXT SNB+ THEN  SNB #SNB @ ;
-\ +SLOT ( arr i -- ) a slot's name in generated Forth (a.x, coord₂ as coord2).
+  16 + CELLS + @ ?DUP IF DUP 0< IF DROP S" .n" SNB+ ELSE S" ." SNB+ 1- TOK TEXT SNB+ THEN THEN
+  SNB #SNB @ ;
+\ +SLOT ( arr i -- ) a slot's name in generated Forth (a.x, coord₂ as coord2;
+\ xs.n, the count of a sequence xsːℤ…).
 : +SLOT
-  2DUP CELLS + @ TOK +NAME  16 + CELLS + @ ?DUP IF S" ." +GEN 1- TOK +NAME THEN ;
+  2DUP CELLS + @ TOK +NAME  16 + CELLS + @ ?DUP IF
+    DUP 0< IF DROP S" .n" +GEN ELSE S" ." +GEN 1- TOK +NAME THEN THEN ;
 \ NAME-SLOT ( addr u -- i -1 | 0 ) is this name an input or a local?
 : NAME-SLOT
   #INS @ 0 ?DO
@@ -200,7 +203,7 @@ VARIABLE FRAG-AT                       \ where the fragment starts (a token)
 \ +CLOSE ( k addr u -- ) check that the fragment left k cells.
 : +CLOSE
   ROT +GEN-BL +GEN-N S"  )GEN IF S" +GEN +GEN-Q +GEN-BL
-  VNAME @ TOK +NAME +GEN-BL FRAG-AT @ TOK DUP T.ROW +GEN-N 58 +GEN-C T.COL +GEN-N
+  VNAME @ TOK +NAME +GEN-BL FRAG-AT @ TOK DUP T.ROW SWAP T.COL -1 POS$ +GEN
   +GEN-BL +GEN +GEN-Q S"  GEN-ABORT THEN" +GEN ;
 : ON-RAIL? ( i -- f )  TOK T.COL RCOL @ > ;
 \ NEXT-ON ( i -- j ) the next token right of the rail (a block's rows
@@ -261,11 +264,22 @@ VARIABLE XWIDE  0 XWIDE !
   2DUP S" ÷₂" S= IF 2DROP S" /MOD SWAP" EXIT THEN
   2DUP S" ÷" S= IF 2DROP S" /" EXIT THEN
   2DUP S" mod" S= IF 2DROP S" MOD" EXIT THEN ;
+\ UNFORTH ( addr u -- addr' u' ) inline Forth as an operator, ❪⟦ DUP * + ⟧❫
+\ (or [[ ]]): the Forth inside.
+: UNFORTH
+  DUP 6 < 0= IF OVER C@ 226 = IF OVER 1+ C@ 159 = IF 6 - SWAP 3 + SWAP EXIT THEN THEN THEN
+  DUP 4 < 0= IF OVER C@ 91 = IF OVER 1+ C@ 91 = IF 4 - SWAP 2 + SWAP THEN THEN THEN ;
+CREATE OPB 32 ALLOT  VARIABLE #OPB
+: OPB+ ( addr u -- )  >R OPB #OPB @ + R@ CMOVE R> #OPB +! ;
+: (OPB#) ( u -- )  10 /MOD ?DUP IF RECURSE THEN 48 + OPB #OPB @ + C! 1 #OPB +! ;
+\ OPSLOT ( addr u -- addr' u' ) an operator that is a slot (opːverb: a verb
+\ passed in as an xt) runs it: k SLOT EXECUTE.
+: OPSLOT  2DUP NAME-SLOT IF >R 2DROP 0 #OPB ! R> (OPB#) S"  SLOT EXECUTE" OPB+ OPB #OPB @ THEN ;
 \ BRACKET ( -- addr u ) at ❪: the operator inside, as Forth; X past ❫.
 : BRACKET
   X @ OPR DUP XE @ < 0= IF DROP XERR S" " EXIT THEN
   X @ TOK T.START 3 +  OVER TOK T.START OVER -     ( j addr u )
-  ROT 1+ X !  OPTEXT ;
+  ROT 1+ X !  UNFORTH OPTEXT OPSLOT ;
 \ FLOW-OP? ( -- f ) at ❪op❫ just before ⟶: the flow's operator.
 : FLOW-OP?
   XK K-OPL = IF X @ OPR 1+ DUP XE @ < IF TKIND K-RA = ELSE DROP 0 THEN ELSE 0 THEN ;
@@ -342,13 +356,25 @@ CREATE MSG 80 ALLOT  VARIABLE #MSG
     -1 #LOOPS +! INDENT
     #LOOPS @ CELLS LKIND + @ IF S" REPEAT" ELSE S" LOOP" THEN +GEN +NL
   REPEAT DROP ;
-\ +LOOP-ROW ( first end -- )  loop E times | loop i over A ‥ B | loop while C
+\ VSLOT? ( i -- k -1 | 0 ) token i names a sequence (xsːℤ…): k is the slot
+\ of its address; k+1 holds its count (xs.n).
+CREATE VSB 64 ALLOT
+: VSLOT?
+  TOK TEXT 60 MIN >R VSB R@ CMOVE  S" .n" VSB R@ + SWAP CMOVE
+  VSB R> 2 + NAME-SLOT IF 1- -1 ELSE 0 THEN ;
+\ +LOOP-ROW ( first end -- )  loop E times | loop i over A ‥ B |
+\ loop x over xs (each element of a sequence) | loop while C
 : +LOOP-ROW
   XE !  DUP 1+ X !                             ( first )
   S" while" X= IF
     XNEXT S" BEGIN " +GEN +COND XEND S"  WHILE" +GEN  TOK T.COL 1 OPEN-LOOP EXIT THEN
   XK K-ID = IF X @ 1+ S" over" TOK= IF
-    X @ >R  2 X +!  +EXPR
+    X @ >R  2 X +!  
+    XK K-ID = IF X @ VSLOT? IF                 ( first k )
+      R> TOK SLOT# DROP >R  XNEXT XEND
+      DUP 1+ +GEN-N S"  SLOT 0 ?DO " +GEN +GEN-N S"  SLOT I CELLS + @ " +GEN
+      R> +GEN-N S"  SLOT!" +GEN  TOK T.COL 0 OPEN-LOOP EXIT THEN THEN
+    +EXPR
     S" ‥" X= 0= IF XERR R> DROP DROP EXIT THEN XNEXT
     +GEN-BL +EXPR XEND  S"  1+ SWAP ?DO I " +GEN
     R> TOK SLOT# DROP +GEN-N S"  SLOT!" +GEN  TOK T.COL 0 OPEN-LOOP EXIT THEN THEN
@@ -521,6 +547,29 @@ VARIABLE TV-REC
     CUR TVAL ?DUP 0= IF DROP ." error: " CUR .NAME ."  has no values" CR 0 EXIT THEN
     SWAP TVN 0 ?DO SWAP OVER I 2* + TOK TNUM ARG+ SWAP LOOP DROP ADV -1 EXIT THEN
   ARG? IF ARG+ -1 ELSE 0 THEN ;
+\ VPOS ( body -- j | -1 ) the input slot that counts a sequence (xs.n), if any.
+: VPOS
+  DUP R.SLOTS SWAP R.IN 0 ?DO
+    DUP COUNT DUP 2 > IF + 2 - 2 S" .n" S= ELSE 2DROP 0 THEN IF DROP I UNLOOP EXIT THEN
+    $NEXT LOOP DROP -1 ;
+CREATE VARGV 16 CELLS ALLOT  VARIABLE VS  VARIABLE VK  VARIABLE VN
+: ARITY-ERR ( n -- )
+  ." error: arity mismatch: " CBODY @ R.NAME $TYPE ."  expects " CBODY @ R.IN N.
+  ."  inputs, got " N. CR ;
+\ PUSH-ARGS ( n -- ok ) the n arguments onto the stack; a sequence's
+\ elements (the arguments in its place) go as an address and a count.
+: PUSH-ARGS
+  CBODY @ VPOS DUP 0< IF DROP
+    DUP CBODY @ R.IN = 0= IF ARITY-ERR 0 EXIT THEN
+    0 ?DO I CELLS ARGV + @ LOOP -1 EXIT THEN
+  1- VS !  DUP VN !  CBODY @ R.IN 2 - - DUP 0< IF DROP
+    ." error: arity mismatch: " CBODY @ R.NAME $TYPE ."  expects at least "
+    CBODY @ R.IN 2 - N. ."  inputs, got " VN @ N. CR 0 EXIT THEN
+  VK !
+  VK @ 0 ?DO VS @ I + CELLS ARGV + @  I CELLS VARGV + ! LOOP
+  VS @ 0 ?DO I CELLS ARGV + @ LOOP
+  VARGV VK @
+  VN @ VS @ VK @ + ?DO I CELLS ARGV + @ LOOP  -1 ;
 \ .OUTS ( x0 .. xn-1 n -- ) print n results in order.
 : .OUTS  DUP 0 ?DO DUP I - PICK . LOOP 0 ?DO DROP LOOP ;
 \ CALL-ROW! ( -- ) at name, before "(": check the arity through the
@@ -530,19 +579,19 @@ VARIABLE TV-REC
   CBODY !  ADV ADV 0                   ( n )
   BEGIN ARGS? WHILE COMMA? IF ADV THEN REPEAT
   CLOSE? 0= IF DROP S" CALL" PERR EXIT THEN ADV
-  DUP CBODY @ R.IN = 0= IF
-    ." error: arity mismatch: " CBODY @ R.NAME $TYPE ."  expects " CBODY @ R.IN N.
-    ."  inputs, got " N. CR EXIT THEN
-  0 ?DO I CELLS ARGV + @ LOOP
+  PUSH-ARGS 0= IF EXIT THEN
   0 FAILED !  CBODY @ R.XT EXECUTE
   FAILED @ IF CBODY @ R.OUT 0 ?DO DROP LOOP ELSE CBODY @ R.OUT .OUTS CR THEN ;
 ' CALL-ROW! IS CALL-ROW
 
 \ ---- Entry points ------------------------------------------------------------
+\ EXPAND-SRC ( addr len -- addr' len' ) expand macro calls first (src/macros.fth
+\ sets it; without it the source is used as it is).
+DEFER EXPAND-SRC  :NONAME ; IS EXPAND-SRC
 \ TUPLET ( addr len -- ) compile the source's verbs; run its call rows.
-: TUPLET  0 #VERBS !  1 PMODE !  PARSE-FLT  0 PMODE ! ;
+: TUPLET  0 #VERBS !  1 PMODE !  EXPAND-SRC PARSE-FLT  0 PMODE ! ;
 \ LOWER-FLT ( addr len -- ) print the Forth each verb lowers to (stage 3).
-: LOWER-FLT  2 PMODE !  PARSE-FLT  0 PMODE ! ;
+: LOWER-FLT  2 PMODE !  EXPAND-SRC PARSE-FLT  0 PMODE ! ;
 \ COMPILE-SHOW ( addr len -- ) lower (stage 3, printed), then, if that
 \ found no errors, compile and run the calls, and SEE each verb (stage 4).
 : COMPILE-SHOW

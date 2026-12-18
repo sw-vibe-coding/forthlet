@@ -7,3 +7,4 @@ INCLUDE tuplet/forthlet.fth
 INCLUDE tuplet/registry.fth
 INCLUDE tuplet/parser.fth
 INCLUDE tuplet/compiler.fth
+INCLUDE tuplet/macros.fth

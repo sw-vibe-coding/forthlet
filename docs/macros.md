@@ -1,6 +1,10 @@
 # Macros: Tuplet code that writes Tuplet code
 
-Status: design, final (step 30, 2026-12-16; first recorded 2026-12-09).
+Status: template macros are implemented (step 31: `src/macros.fth`);
+procedural macros (compile-time loops and locals beyond `for each`,
+`block` and `code` arguments, pure-Forth `gen` bodies, host calls while
+expanding) are step 32. The design is final (step 30, 2026-12-16;
+first recorded 2026-12-09).
 The language reference has the summary (Macros). The examples in `examples/macro-*.flt`
 use the syntax proposed here; the live demo's "Macros" example runs each
 one lowered by hand to Forth, with the expansion shown. Nothing parses
@@ -59,9 +63,11 @@ the call.
 **rectangle**: `⌜` is its top-left corner and `⌝` its bottom-right. A
 one-row quote reads like Lisp's quasi-quote; a multi-row quote holds a
 whole 2D definition, rails included, with its layout intact
-(`macro-fold.flt`). The rectangle's own column is the origin of the code
-it produces, so a quote can be placed anywhere and its rails still line
-up.
+(`macro-fold.flt`). The quote's leftmost code lands at the call's
+column, so a quote can be placed anywhere and its rails still line up.
+A filled hole can be wider or narrower than `{name}`; the next run of
+two or more blanks in that row takes up the difference, so the columns
+to its right (a rail) stay where the quote has them.
 
 The ASCII spelling is `quote … end quote`. `quote` stands where `⌜`
 would, and the last letter of the closing `quote` where `⌝` would, so
@@ -129,8 +135,11 @@ each host call an expansion made (`| host fs.dir images`).
 
 ### Seeing what a macro did
 
-- `Expand! ⟦ … ⟧` (and `EXPAND` in the REPL) prints the expansion of
-  one call without running it, like `cargo expand` or `macroexpand-1`.
+- `Expand! Fold! Sum + 0` (and `EXPAND` at the Forth prompt) prints
+  the expansion of one call, each row after `| `, and defines nothing,
+  like `cargo expand` or `macroexpand-1`. `EXPAND-FLT ( addr len -- )`
+  prints a whole source expanded, and `forthlet --stages` shows it as
+  stage 2.
 - Errors in expanded code name both places: `error: arity mismatch …
   at 6:14 in the expansion of Fields! at 9:6`. Every generated token
   carries the position of the quote it came from and the call that used
@@ -186,7 +195,7 @@ Forth already has compile-time execution, so the lowering is direct:
 
 | Tuplet | Forth (lib/core/meta.fth) |
 |---|---|
-| a macro | a word that runs while the source is parsed (registry kind MACRO; the parser calls its xt) |
+| a macro | a record (name, slots, a program of EMIT and EACH ops, quotes as text) that `src/macros.fth` runs while it expands the source, before parsing |
 | a slot or hole value | `ARG ( addr u i -- )`, which copies, and `ARG@` |
 | `⌜ … {x} … ⌝ ⟶` | `GEN{ S" … {0} …" +TEMPLATE` |
 | computed text | `+GEN`, `+GEN-N`, `+GEN-C`, `+GEN-Q` |
@@ -238,7 +247,7 @@ Steps follow the inline Forth steps (13 and 14), because quotes share
    `POSTPONE`, `LITERAL` and the rest, plus `meta.fth`.
 2. **macro-design-final.** Done (step 30): the decisions below are
    final and in docs/language-reference.md (Macros).
-3. **macro-templates.** `Name!` calls, `⌜ ⌝` quotes with `{holes}`,
+3. **macro-templates.** Done (step 31). `Name!` calls, `⌜ ⌝` quotes with `{holes}`,
    `name`, `verb` and variadic slots, the expansion loop, `Expand!`,
    and positions in errors. Make `macro-fields.flt` and `macro-fold.flt`
    run from source.
