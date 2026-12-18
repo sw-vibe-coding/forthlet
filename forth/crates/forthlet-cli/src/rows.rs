@@ -30,9 +30,9 @@ pub enum Line {
     More,
 }
 
-/// Rails (`╭` `╰`) and macro quotes (`⌜` `⌝`) opened less closed.
+/// Rails (`╭` `╰`) and macro quotes (`⌜` `⌟`) opened less closed.
 fn balance(line: &str) -> i64 {
-    line.chars().map(|c| match c { '╭' | '⌜' => 1, '╰' | '⌝' => -1, _ => 0 }).sum()
+    line.chars().map(|c| match c { '╭' | '⌜' => 1, '╰' | '⌟' => -1, _ => 0 }).sum()
 }
 
 impl Rows {

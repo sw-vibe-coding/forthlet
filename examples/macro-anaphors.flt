@@ -1,0 +1,36 @@
+# Anaphoric macros (On Lisp's aif, awhen, awhile): the macro binds `it`
+# to the value it tested, and the rows below use it. They capture a name
+# on purpose: the opposite of hygiene (docs/macro-examples.md, section 10).
+# The Forth versions are in macro-anaphors.fth.
+#
+# A call makes the opening row of a loop; the rows indented under the
+# call are the loop's body. The expression is Forth text, with {slots}.
+
+# Awhile! "expr" -- while expr is not 0: it = expr; run the rows below.
+                                          ╭
+                                          ┊ ⌜ it ⟵ 0 ⌟ ⟶
+     ▪ Awhile! ⎛exprːtext⎠ ───‣ ⎛code⎠ ⟵  ┊ ⌜ loop while forth ⟦ {expr} DUP {it!} ⟧ ≠ 0 ⌟ ⟶
+                                          ╰
+# Aif! "expr" (also awhen) -- if expr is not 0: it = expr; run the rows
+# below once. A loop that runs at most once: it·once turns it off.
+                                          ╭
+                                          ┊ ⌜ it ⟵ 0 ⌟ ⟶
+     ▪ Aif! ⎛exprːtext⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ it·once ⟵ 1 ⌟ ⟶
+                                          ┊ ⌜ loop while forth ⟦ {it·once} IF {expr} ELSE 0 THEN DUP {it!} 0 {it·once!} ⟧ ≠ 0 ⌟ ⟶
+                                          ╰
+
+# Halves: print n halved until it reaches 0; the output is how many.
+                                          ╭
+                                          ┊ 0 ⟶
+     ▪ Halves ⎛nːℤ⎠ ───‣ ⎛cːℤ⎠  ⟵         ┊ Awhile! "{n} 2/ DUP {n!}"
+                                          ┊    gen do "{it} . " end
+                                          ┊    1 ❪+❫⟶
+                                          ╰
+# Leftover: print n mod d, if it is not 0.
+                                          ╭
+     ▪ Leftover ⎛nːℤ  dːℤ⎠ ───‣ ⎛⎠  ⟵     ┊ Aif! "{n} {d} MOD"
+                                          ┊    gen do "."" leftover "" {it} . CR" end
+                                          ╰
+Halves(100)
+Leftover(17, 5)
+Leftover(15, 5)

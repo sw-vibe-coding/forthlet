@@ -106,7 +106,7 @@ name and code point here; the literal rendered examples live in
 | Separator | `,` | same | same |
 | Slot | `_` | same | same |
 | Comment | `#` | same | same |
-| Quote (macros) | TOP LEFT CORNER U+231C, TOP RIGHT CORNER U+231D | `:q(` `:q)` to type; `quote … end quote` in source | none |
+| Quote (macros) | TOP LEFT CORNER U+231C, BOTTOM RIGHT CORNER U+231F | `:q(` `:q)` to type; `quote … end quote` in source | none |
 | Macro name | a name ending in `!` (`Fold!`) | same | none |
 
 Useful language glyphs are also expected to fold into canonical names:
@@ -751,6 +751,9 @@ choice: the compiler keeps the block named for its host (`new` for
 this Forth, `cor24` for sw-cor24-forth), else a plain `gen do` block in
 the group. A group with neither is `PERR HOST`: "Order has no gen
 block for host cor24". Every block in a group has the same contract.
+A group holds at most one plain `gen do`: a second one is the next
+statement, so two plain blocks in a row (as macros often make) both run
+(2026-12-17).
 
 ### Trust
 
@@ -802,22 +805,30 @@ a predicate whose output is `𝔹` (`Even?`).
 | `verb` | a verb or operator, as a value | `+`, `×`, `Square` |
 | `ℤ`, `ℝ`, … | a compile-time constant | `0`, `−2` |
 | `block` | the 2D block hanging off the call (rows on a rail) | a table of examples |
-| `code` | a quote | `⌜ … ⌝` |
+| `code` | a quote | `⌜ … ⌟` |
 | `kind…` | zero or more of that kind, to the end of the row | `fieldsːname…` |
 
 ### Quotes are rectangles
 
-`⌜` is a quote's top-left corner and `⌝` its bottom-right, so a quote
-holds 2D code with its rails intact; its own column is the origin of the
-code it produces. The ASCII spelling is `quote … end quote`: `quote`
-stands at `⌜`, and the last letter of the closing `quote` at `⌝`.
+`⌜` is a quote's top-left corner and `⌟` its bottom-right, on one row
+or several (`⌝`, the top-right corner, is an error). So a quote holds 2D code with its rails intact; its leftmost
+code lands at the call's column. The ASCII spelling is `quote … end
+quote`: `quote` stands at `⌜`, and the last letter of the closing
+`quote` at `⌟`.
 
 Inside a quote, `{x}` is a hole filled with slot or local `x` at
 expansion, and `{xs…}` splices a sequence. A brace that names none of
 the macro's slots or locals, and every `{x!}`, passes through to the
-generated code as an inline Forth slot. In a macro body, `⌜ … ⌝ ⟶` adds
+generated code as an inline Forth slot. In a macro body, `⌜ … ⌟ ⟶` adds
 the quote to the output, and `⟶ cases` adds to a local that a later
 quote splices with `{cases…}`.
+
+A macro call is a row of its own: at the left margin, where it makes
+definitions, or first after a rail `┊`, where it makes statements inside
+a verb (`Dbg! a b`). Slot kinds are `name`, `verb`, `ℤ`, `text` (a
+string; the hole gets the text inside the quotes) and `code` (step 32);
+`kind…` takes the rest of the row. Rust's macros done this way, and in
+Forth: docs/macro-examples.md.
 
 ### Bodies
 

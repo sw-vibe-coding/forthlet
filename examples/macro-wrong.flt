@@ -1,8 +1,8 @@
 # Macro errors. Each names the call; an error in code a macro made names
 # the quote's row too, and the call that used it.
-     ▪ Twice! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {f} ⟧ ⌝
-     ▪ Bad! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ x ⌝
-     ▪ Again! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵ ⌜ Again! {name} ⌝
+     ▪ Twice! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {f} ⟧ ⌟
+     ▪ Bad! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ x ⌟
+     ▪ Again! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵ ⌜ Again! {name} ⌟
 
      Nope! a
      Twice! 12 +
@@ -10,3 +10,12 @@
      Twice! Quad Square Square
      Bad! Broken
      Again! forever
+
+# A quote ends with ⌟, its bottom-right corner, never ⌝ (top-right).
+     ▪ Corner! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⌝
+     ▪ Rect! ⎛nameːname⎠ ───‣ ⎛code⎠ ⟵
+          ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠
+              ⟵ forth ⟦ DUP ⟧ ⌝
+# A text slot wants a string.
+     ▪ Say! ⎛msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" {msg}"" CR" end ⌟
+     Say! 12

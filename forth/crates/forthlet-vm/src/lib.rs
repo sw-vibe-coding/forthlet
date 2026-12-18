@@ -174,6 +174,8 @@ pub struct Vm {
     pub r0: u32,
     /// Steps executed so far.
     pub steps: u64,
+    /// The exit status `HALT ( code -- )` gave (0 after `BYE`).
+    pub exit_code: i32,
     /// Print ` ok` after each interpreted line.
     pub prompt: bool,
     input: VecDeque<u8>,
@@ -226,6 +228,7 @@ impl Vm {
             s0,
             r0,
             steps: 0,
+            exit_code: 0,
             prompt: false,
             input: VecDeque::new(),
             input_closed: false,

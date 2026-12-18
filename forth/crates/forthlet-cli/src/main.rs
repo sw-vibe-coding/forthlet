@@ -187,7 +187,7 @@ fn main() -> ExitCode {
         }
         let _ = stdout.flush();
         match status {
-            Status::Halted => return ExitCode::SUCCESS,
+            Status::Halted => return ExitCode::from((vm.exit_code & 0xFF) as u8),
             Status::StepLimit => {
                 eprintln!("*** step limit ({} steps)", args.max_steps);
                 return ExitCode::from(124);

@@ -33,6 +33,9 @@ VARIABLE FP  0 FP !
 : UNFRAME ( -- )  FP @ CELL - DUP FTOP ! @ FP ! ;
 : SLOT ( i -- x )  CELLS FP @ + @ ;
 : SLOT! ( x i -- )  CELLS FP @ + ! ;
+\ A THROW goes back to the frames CATCH saw (lib/core/meta.fth).
+:NONAME ( -- fp ftop ) FP @ FTOP @ ; IS CATCH-SAVE
+:NONAME ( fp ftop -- ) FTOP ! FP ! ; IS CATCH-RESTORE
 \ FAILED is set when a precondition fails: a call then shows no outputs.
 VARIABLE FAILED  0 FAILED !
 : PRECONDITION ( -- )  -1 FAILED ! ;
@@ -227,9 +230,11 @@ VARIABLE G-HOST  VARIABLE G-PLAIN  VARIABLE LINE1
   REPEAT DROP ;
 \ +GENGROUP ( k n -- ) gen [host] do "…" … end, maybe more: adjacent blocks
 \ are one choice, the block for this host (HOST-NAME) or else the plain one.
+\ A second plain block is not part of the choice: it is the next statement.
+: PLAIN-AGAIN? ( -- f )  G-PLAIN @ IF X @ 1+ #TOK @ < IF X @ 1+ TOK TEXT S" do" S= EXIT THEN THEN 0 ;
 : +GENGROUP
   X @ FRAG-AT !  0 G-HOST !  0 G-PLAIN !
-  BEGIN S" gen" X= WHILE
+  BEGIN S" gen" X= IF PLAIN-AGAIN? 0= ELSE 0 THEN WHILE
     XNEXT
     S" do" X= IF XNEXT G-PLAIN @ 0= IF X @ G-PLAIN ! THEN ELSE
       XK K-ID = 0= IF XERR 2DROP EXIT THEN
@@ -406,7 +411,8 @@ CREATE VSB 64 ALLOT
   OVER TOK T.COL CLOSE-LOOPS  INDENT
   OVER S" loop" TOK= IF 2DUP +LOOP-ROW ELSE
   OVER S" gen" TOK= OVER 1- S" end" TOK= AND IF            \ a block alone: ( -- )
-    2DUP XE ! X !  0 0 +GENGROUP XEND ELSE
+    2DUP XE ! X !
+    BEGIN 0 0 +GENGROUP  X @ XE @ < IF S" gen" X= ELSE 0 THEN WHILE +NL INDENT REPEAT  XEND ELSE
   2DUP 2DUP K-LA FIND-KIND DUP 2 PICK < IF +ASSIGN ELSE DROP +VALUE-ROW THEN THEN
   THEN
   +NOTE +NL ;

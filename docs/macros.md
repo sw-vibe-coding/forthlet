@@ -51,7 +51,7 @@ kinds of its slots: a macro takes **syntax** and gives **code**.
 | `verb` | a verb or operator, as a value | `+`, `×`, `Square` |
 | `ℤ`, `ℝ`, … | a compile-time constant | `0`, `−2` |
 | `block` | the 2D block hanging off the call (rows on a rail) | the table in `Examples!` |
-| `code` | a quote | `⌜ … ⌝` |
+| `code` | a quote | `⌜ … ⌟` |
 | `kind…` | zero or more of that kind, to the end of the row | `fieldsːname…` |
 
 The output is `⎛code⎠`: a sequence of definitions and rows that replaces
@@ -59,9 +59,10 @@ the call.
 
 ### Quotes are rectangles
 
-`⌜` and `⌝` quote code. Because Tuplet source is 2D, a quote is a
-**rectangle**: `⌜` is its top-left corner and `⌝` its bottom-right. A
-one-row quote reads like Lisp's quasi-quote; a multi-row quote holds a
+`⌜` and `⌟` quote code. Because Tuplet source is 2D, a quote is a
+**rectangle**: `⌜` is its top-left corner and `⌟` its bottom-right,
+whether it has one row or several (2026-12-17: it was `⌝`, the top-right
+corner, which is now an error naming `⌟`). A one-row quote reads like Lisp's quasi-quote; a multi-row quote holds a
 whole 2D definition, rails included, with its layout intact
 (`macro-fold.flt`). The quote's leftmost code lands at the call's
 column, so a quote can be placed anywhere and its rails still line up.
@@ -70,9 +71,9 @@ two or more blanks in that row takes up the difference, so the columns
 to its right (a rail) stay where the quote has them.
 
 The ASCII spelling is `quote … end quote`. `quote` stands where `⌜`
-would, and the last letter of the closing `quote` where `⌝` would, so
-the two words mark the same rectangle. The input method types the
-glyphs with `:q(` and `:q)`.
+would, and the last letter of the closing `quote` where `⌟`
+would, so the two words mark the same rectangle. The input method types
+the glyphs with `:q(` and `:q)`.
 
 Inside a quote, `{x}` is a **hole**, filled with the value of slot or
 local `x` at expansion time. `{xs…}` splices a sequence. This is the same
@@ -197,7 +198,7 @@ Forth already has compile-time execution, so the lowering is direct:
 |---|---|
 | a macro | a record (name, slots, a program of EMIT and EACH ops, quotes as text) that `src/macros.fth` runs while it expands the source, before parsing |
 | a slot or hole value | `ARG ( addr u i -- )`, which copies, and `ARG@` |
-| `⌜ … {x} … ⌝ ⟶` | `GEN{ S" … {0} …" +TEMPLATE` |
+| `⌜ … {x} … ⌟ ⟶` | `GEN{ S" … {0} …" +TEMPLATE` |
 | computed text | `+GEN`, `+GEN-N`, `+GEN-C`, `+GEN-Q` |
 | the expansion replaces the call | `GEN-EVAL`: `EVALUATE` the generated text |
 | `Expand!` | `SHOW-GEN` on: print each `| generated line` first |
@@ -247,7 +248,7 @@ Steps follow the inline Forth steps (13 and 14), because quotes share
    `POSTPONE`, `LITERAL` and the rest, plus `meta.fth`.
 2. **macro-design-final.** Done (step 30): the decisions below are
    final and in docs/language-reference.md (Macros).
-3. **macro-templates.** Done (step 31). `Name!` calls, `⌜ ⌝` quotes with `{holes}`,
+3. **macro-templates.** Done (step 31). `Name!` calls, `⌜ ⌟` quotes with `{holes}`,
    `name`, `verb` and variadic slots, the expansion loop, `Expand!`,
    and positions in errors. Make `macro-fields.flt` and `macro-fold.flt`
    run from source.
@@ -265,7 +266,7 @@ Recorded 2026-12-09 and made final in step 30 (2026-12-16):
 1. **Marker:** a macro's name ends in `!`, where it is minted and where
    it is called (`Fields! point x y color`), as in Rust. The first
    choice, `?`, moved to predicates (`Even?`).
-2. **Quotes:** `⌜ ⌝` rectangles, final, typed `:q(` `:q)`; the ASCII
+2. **Quotes:** `⌜ … ⌟` rectangles, one row or several, typed `:q(` `:q)`; the ASCII
    spelling is `quote … end quote`.
 3. **Hygiene:** on by default, with `{!x}` as the escape hatch. A brace
    naming a macro slot or local is a hole; other braces pass through.

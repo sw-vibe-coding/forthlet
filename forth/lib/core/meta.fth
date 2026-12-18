@@ -56,7 +56,7 @@ VARIABLE DRY  0 DRY !
 \ ---- Templates: text with {0}..{9} holes --------------------------------------
 \ ARG ( addr u i -- ) set hole i; +TEMPLATE ( addr u -- ) append the text
 \ with each {i} replaced by hole i. This is what a quoted macro body
-\ ⌜ ... {name} ... ⌝ lowers to.
+\ ⌜ ... {name} ... ⌟ lowers to.
 \ Each hole keeps its own copy (up to 63 bytes): arguments often come from
 \ WORD or S", whose buffers are reused.
 VARIABLE ARGS 639 ALLOT
@@ -76,3 +76,23 @@ VARIABLE ARGS 639 ALLOT
 \ 1000 TO MACRO-DEPTH.
 : VALUE  CREATE , DOES> @ ;
 : TO  ' >BODY STATE @ IF POSTPONE LITERAL POSTPONE ! ELSE ! THEN ; IMMEDIATE
+
+\ ---- CATCH and THROW (standard) ----------------------------------------------
+\ xt CATCH runs xt; if it (or a word it calls) does n THROW with n not 0,
+\ the stacks go back to how they were at CATCH and CATCH gives n, else 0.
+\ CATCH-SAVE ( -- a b ) and CATCH-RESTORE ( a b -- ) keep two more cells
+\ of state (Tuplet's frame stack sets them). An uncaught THROW prints
+\ "uncaught error n" and stops with exit status n (HALT).
+DEFER CATCH-SAVE     :NONAME 0 0 ; IS CATCH-SAVE
+DEFER CATCH-RESTORE  ' 2DROP IS CATCH-RESTORE
+VARIABLE HANDLER  0 HANDLER !
+: CATCH ( xt -- 0 | n )
+  CATCH-SAVE >R >R  SP@ >R  HANDLER @ >R  RP@ HANDLER !
+  EXECUTE
+  R> HANDLER !  R> DROP  R> R> 2DROP  0 ;
+: UNCAUGHT ( n -- )  ." uncaught error " DUP . CR HALT ;
+: THROW ( n -- )
+  ?DUP IF
+    HANDLER @ 0= IF UNCAUGHT THEN
+    HANDLER @ RP!  R> HANDLER !  R> SWAP >R SP! DROP R>  R> R> CATCH-RESTORE
+  THEN ;

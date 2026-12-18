@@ -15,7 +15,8 @@
 :[	⟦	open inline Forth (forth ⟦ … ⟧)
 :]	⟧	close inline Forth
 :q(	⌜	open quote (macro template, top-left corner)
-:q)	⌝	close quote (bottom-right corner)
+:q)	⌟	close quote (macro template, bottom-right corner)
+:q^	⌝	top-right corner: not a quote end (an error; macro-wrong.flt)
 :etc	…	and more (variadic slot)
 :mid	·	middle dot (a hygienic rename: x·1)
 :<-	⟵	arrow left (assign, body input)

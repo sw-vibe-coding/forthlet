@@ -1004,7 +1004,7 @@ new_only "forthlet macro calls" && check_fixture "forthlet macro calls" \
   "1000 1004 1008 | ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧ 10 24 81 error: unknown word: Eighth 6 14 0 7 42 0"
 new_only "forthlet macro errors" && check_fixture "forthlet macro errors" \
   "${ROOT_DIR}/fixtures/macro-wrong.fth" \
-  "PERR MACRO 7:6 unknown macro Nope! PERR MACRO 8:13 Twice! wants a name for name PERR MACRO 9:end Twice! wants a verb for f PERR MACRO 10:25 Twice! has too many arguments PERR MACRO 12:6 macro calls nested deeper than 64 (MACRO-DEPTH): Again! at 12:6 → Again! at 5:43 → Again! at 5:43 → … PERR BODY 4:69 in the expansion of Bad! at 11:6 42 0"
+  "PERR MACRO 15:42 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 17:11 a quote ends with ⌟ (its bottom-right corner), not ⌝ PERR MACRO 7:6 unknown macro Nope! PERR MACRO 8:13 Twice! wants a name for name PERR MACRO 9:end Twice! wants a verb for f PERR MACRO 10:25 Twice! has too many arguments PERR MACRO 21:11 Say! wants a string for msg PERR MACRO 12:6 macro calls nested deeper than 64 (MACRO-DEPTH): Again! at 12:6 → Again! at 5:43 → Again! at 5:43 → … PERR BODY 4:69 in the expansion of Bad! at 11:6 42 0"
 # Stage 2: the expander's output for stages-1-source.flt is
 # stages-2-expanded.flt (rows other than comments).
 stage2_rows() { grep -v '^#' | grep -v '^ *$'; }
@@ -1024,3 +1024,39 @@ for f in macro-fields macro-fold; do
     echo "PASS: forthlet stages $f"
   fi
 done
+# Rust's macros done in Forthlet 2D and in Forth (docs/macro-examples.md):
+# the same output, ending in a panic with exit status 3.
+rust_common='done 6  a = 35  b = 14  a = 14  b = 7  done assert failed: a is not 6 7  3628800'
+for kind in flt fth; do
+  if new_only "forthlet macro-rust.$kind"; then
+    if [ "$kind" = flt ]; then load='FLT examples/macro-rust.flt TUPLET'; else load='INCLUDE examples/macro-rust.fth'; fi
+    got="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e 'INCLUDE tuplet.fth' -e "$load" -e BYE </dev/null 2>&1 | tr '\n' ' ' || true)"
+    want_status="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e 'INCLUDE tuplet.fth' -e "$load" -e BYE </dev/null >/dev/null 2>&1; echo $?)"
+    lower="$(printf '%s' "$got" | tr 'A-Z' 'a-z')"
+    case "$lower" in
+      *"$rust_common"*"caught error 42  cleanup runs either way"*"49  panic: out of cheese ") ;;
+      *) echo "FAIL: forthlet macro-rust.$kind"; echo "got: $got"; exit 1 ;;
+    esac
+    if [ "$want_status" != 3 ]; then echo "FAIL: forthlet macro-rust.$kind exit status $want_status, not 3"; exit 1; fi
+    echo "PASS: forthlet macro-rust.$kind"
+  fi
+done
+# CATCH / THROW / HALT (lib/core/meta.fth, the HALT primitive).
+if new_only "forthlet catch throw halt"; then
+  got="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e ': R DUP 0= IF 42 THROW THEN ;' -e "5 ' R CATCH . . 0 ' R CATCH . DROP" -e ': D 3 0 DO I 1 = IF 7 THROW THEN LOOP ;' -e "' D CATCH . DEPTH ." -e '9 THROW' -e '." not here"' </dev/null 2>&1 | tr '\n' ' ' || true)"
+  st="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e '9 THROW' </dev/null >/dev/null 2>&1; echo $?)"
+  got="$(echo $got)"
+  if [ "$got" != "0 5 42 7 0 uncaught error 9" ] || [ "$st" != 9 ]; then
+    echo "FAIL: forthlet catch throw halt"; echo "got: $got (status $st)"; exit 1
+  fi
+  echo "PASS: forthlet catch throw halt"
+fi
+# Anaphoric macros (docs/macro-examples.md, section 10), 2D and Forth.
+if new_only "forthlet macro anaphors"; then
+  got2="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e 'INCLUDE tuplet.fth' -e 'FLT examples/macro-anaphors.flt TUPLET' -e BYE </dev/null 2>&1)"
+  gotf="$(cd "${ROOT_DIR}" && forth/target/debug/forthlet -e 'INCLUDE examples/macro-anaphors.fth' -e BYE </dev/null 2>&1 | head -3)"
+  if [ "$(echo $got2)" != "50 25 12 6 3 1 6 leftover 2" ] || [ "$(echo $gotf)" != "50 25 12 6 3 1 6 leftover 2 none" ]; then
+    echo "FAIL: forthlet macro anaphors"; echo "2D: $got2"; echo "Forth: $gotf"; exit 1
+  fi
+  echo "PASS: forthlet macro anaphors"
+fi

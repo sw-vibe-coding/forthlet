@@ -1,7 +1,7 @@
 \ macros.fth -- template macros (docs/macros.md): Tuplet code that writes
 \ Tuplet code, at compile time. New Forth only.
 \
-\   ▪ Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ … {name} … ⌝
+\   ▪ Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ … {name} … ⌟
 \   Fold! Sum + 0
 \
 \ Expansion is a pass over the source text, before the parser sees it
@@ -12,9 +12,9 @@
 \ row came from, so errors name the source, or the quote and the call
 \ (POS+: "12:9 in the expansion of Fold! at 3:6").
 \
-\ A macro's body is a quote (one row, ⌜ … ⌝ after ⟵; or a rectangle on
-\ the rows below, ⌜ its top-left corner and ⌝ its bottom-right), or a
-\ rail whose rows are  for each x [, i] in xs  and  ⌜ … ⌝ ⟶.
+\ A macro's body is a quote (one row, ⌜ … ⌟ after ⟵; or a rectangle on
+\ the rows below), ⌜ its top-left corner and ⌟ its bottom-right; or a
+\ rail whose rows are  for each x [, i] in xs  and  ⌜ … ⌟ ⟶.
 
 \ ---- Limits -------------------------------------------------------------------
 64 VALUE MACRO-DEPTH       \ macro calls inside expansions, nested
@@ -142,7 +142,7 @@ VARIABLE CEND
 \ 0, c: the sequence slot, d: the op after the loop's rows).
 \ A quote: +0 text +1 length (rows joined by newlines, dedented) +2 its
 \ source row +3 the source column of its left edge.
-: KIND-NAME 0 ;  : KIND-VERB 1 ;  : KIND-INT 2 ;  : KIND-CODE 3 ;
+: KIND-NAME 0 ;  : KIND-VERB 1 ;  : KIND-INT 2 ;  : KIND-CODE 3 ;  : KIND-TEXT 4 ;
 CREATE MACS 64 CELLS ALLOT  VARIABLE #MACS  0 #MACS !
 : M.#SL  CELL+ @ ;  : M.SL ( m i -- a )  3 * CELLS SWAP 2 CELLS + @ + ;
 : M.#OPS  3 CELLS + @ ;  : M.OP ( m i -- a )  5 * CELLS SWAP 4 CELLS + @ + ;
@@ -169,6 +169,7 @@ VARIABLE MNAME  VARIABLE MREC
   DUP S" name" TEXT= IF DROP KIND-NAME EXIT THEN
   DUP S" verb" TEXT= IF DROP KIND-VERB EXIT THEN
   DUP S" code" TEXT= IF DROP KIND-CODE EXIT THEN
+  DUP S" text" TEXT= IF DROP KIND-TEXT EXIT THEN
   Z? IF KIND-INT ELSE -1 THEN ;
 \ MSLOTS ( -- ok ) after ⎛: name ː kind, or name ː kind … (a sequence: the
 \ rest of the call's row), up to ⎠.
@@ -179,9 +180,9 @@ VARIABLE MNAME  VARIABLE MREC
     #TSL @ 16 < 0= IF S" too many slots" MERR 0 EXIT THEN
     #TSL @ IF #TSL @ 1- 3 * 2 + CELLS TSL + @ IF S" a sequence slot comes last" MERR 0 EXIT THEN THEN
     P @ #TSL @ 3 * CELLS TSL + !  ADV
-    COLON? 0= IF S" a slot needs a kind: name, verb or ℤ" MERR 0 EXIT THEN ADV
+    COLON? 0= IF S" a slot needs a kind: name, verb, ℤ or text" MERR 0 EXIT THEN ADV
     HERE-ROW? IF CUR SLOT-KIND ELSE -1 THEN
-    DUP 0< IF DROP S" slot kinds are name, verb and ℤ" MERR 0 EXIT THEN
+    DUP 0< IF DROP S" slot kinds are name, verb, ℤ and text" MERR 0 EXIT THEN
     #TSL @ 3 * 1+ CELLS TSL + !  ADV
     K-ELL K? DUP IF ADV THEN  #TSL @ 3 * 2 + CELLS TSL + !
     1 #TSL +!  COMMA? IF ADV THEN
@@ -196,7 +197,7 @@ VARIABLE IND  VARIABLE QR1  VARIABLE QC1  VARIABLE QR2  VARIABLE QC2
 : QR+C ( c -- )  #QRAW @ 4096 < IF QRAW #QRAW @ + C! 1 #QRAW +! ELSE DROP THEN ;
 : QTC ( c -- )  #QTXT @ 4096 < IF QTXT #QTXT @ + C! 1 #QTXT +! ELSE DROP THEN ;
 : QT+ ( addr u -- )  4096 #QTXT @ - MIN >R QTXT #QTXT @ + R@ CMOVE R> #QTXT +! ;
-: CORNER? ( a -- f )  DUP C@ 226 = IF G3 DUP 35996 = SWAP 35997 = OR ELSE DROP 0 THEN ;
+: CORNER? ( a -- f )  DUP C@ 226 = IF G3 DUP 35996 = OVER 35997 = OR SWAP 35999 = OR ELSE DROP 0 THEN ;
 \ QSLICE ( a1 a2 -- ) copy a row's part of the rectangle; the corners are blanks.
 : QSLICE  SWAP BEGIN 2DUP > WHILE DUP CORNER? IF 32 QR+C 3 + ELSE DUP C@ QR+C 1+ THEN REPEAT 2DROP ;
 \ DEDENT ( -- ) QRAW to QTXT: the common indent and trailing blanks go.
@@ -221,10 +222,14 @@ VARIABLE IND  VARIABLE QR1  VARIABLE QC1  VARIABLE QR2  VARIABLE QC2
     I XLINE 2DUP QC1 @ COL-A >R  QC2 @ 1+ COL-A R> SWAP QSLICE
   LOOP
   DEDENT  QR1 @ QC1 @ IND @ + QUOTE, ;
-\ QUOTE-AT ( -- q | 0 ) at ⌜: the quote up to the next ⌝; P goes past it.
+\ QUOTE-AT ( -- q | 0 ) at ⌜: the quote up to its bottom-right corner ⌟, on
+\ the same row or a later one; P goes past it. ⌝ (top-right) is an error.
+: CLOSER? ( i -- f ) TOK T.KIND DUP K-QR = SWAP K-QBR = OR ;
 : QUOTE-AT
-  P @ BEGIN 1+ DUP #TOK @ < IF DUP TOK T.KIND K-QR = 0= ELSE 0 THEN WHILE REPEAT
-  DUP #TOK @ < 0= IF DROP S" ⌜ has no ⌝" MERR 0 EXIT THEN
+  P @ BEGIN 1+ DUP #TOK @ < IF DUP CLOSER? 0= ELSE 0 THEN WHILE REPEAT
+  DUP #TOK @ < 0= IF DROP S" ⌜ has no ⌟" MERR 0 EXIT THEN
+  DUP TOK T.KIND K-QR = IF
+    S" a quote ends with ⌟ (its bottom-right corner), not ⌝" CUR T.ROW PROW ! MERR DROP 0 EXIT THEN
   CUR T.ROW QR1 !  CUR T.COL QC1 !  DUP TOK T.ROW QR2 !  DUP TOK T.COL QC2 !
   1+ P !  QR1 @ QR2 @ DEF!  QUOTE-RECT ;
 
@@ -245,7 +250,7 @@ VARIABLE IND  VARIABLE QR1  VARIABLE QC1  VARIABLE QR2  VARIABLE QC2
   WHILE 1+ REPEAT
   DUP BEGIN DUP #TOK @ < IF DUP TOK T.ROW 3 PICK = ELSE 0 THEN WHILE 1+ REPEAT
   ROT DROP ;
-: ROW-ERR  S" a macro's rows are  for each x in xs  and  ⌜ … ⌝ ⟶" MERR ;
+: ROW-ERR  S" a macro's rows are  for each x in xs  and  ⌜ … ⌟ ⟶" MERR ;
 \ EACH-ROW ( col -- ) for each x [, i] in xs
 : EACH-ROW
   ADV  HERE-ROW? IF CUR S" each" TEXT= ELSE 0 THEN 0= IF DROP ROW-ERR EXIT THEN ADV
@@ -304,7 +309,7 @@ VARIABLE IND  VARIABLE QR1  VARIABLE QC1  VARIABLE QR2  VARIABLE QC2
   ELSE
   HERE-ROW? 0= IF P @ #TOK @ < IF P @ TOK T.KIND K-QL = ELSE 0 THEN ELSE 0 THEN IF
     QUOTE-AT ?DUP 0= IF EXIT THEN 1 SWAP 0 0 OP+
-  ELSE S" a macro body is a quote ⌜ … ⌝ or a rail" MERR EXIT THEN THEN THEN
+  ELSE S" a macro body is a quote ⌜ … ⌟ or a rail" MERR EXIT THEN THEN THEN
   MAC, MAC+ ;
 
 \ ---- Calls ---------------------------------------------------------------------------
@@ -318,6 +323,7 @@ VARIABLE VS0  VARIABLE VSN  VARIABLE VSNAME
   HERE-ROW? 0= IF DROP 0 EXIT THEN
   DUP KIND-NAME = IF DROP K-ID K? IF CUR TEXT ARGT+ ADV -1 ELSE 0 THEN EXIT THEN
   DUP KIND-VERB = IF DROP CUR TEXT ARGT+ ADV -1 EXIT THEN
+  DUP KIND-TEXT = IF DROP K-STR K? IF CUR TEXT 2 - SWAP 1+ SWAP ARGT+ ADV -1 ELSE 0 THEN EXIT THEN
   DUP KIND-INT = IF DROP
     K-NUM K? IF CUR TEXT ARGT+ ADV -1 EXIT THEN
     CUR S" −" TEXT= CUR S" -" TEXT= OR IF
@@ -327,6 +333,7 @@ VARIABLE VS0  VARIABLE VSN  VARIABLE VSNAME
   DROP 0 ;
 : .KIND ( k -- )
   DUP KIND-NAME = IF DROP ." a name" EXIT THEN  DUP KIND-VERB = IF DROP ." a verb" EXIT THEN
+  DUP KIND-TEXT = IF DROP ." a string" EXIT THEN
   KIND-INT = IF ." a number" ELSE ." a quote (not yet)" THEN ;
 \ WANTS ( slot -- ) the argument here does not fit the slot.
 : WANTS
@@ -424,6 +431,19 @@ VARIABLE DRIFT  VARIABLE FPREV  VARIABLE TCOL  VARIABLE QA  VARIABLE DRIFT0
     DRIFT @ DRIFT0 @ = 0= IF CCOL @ TCOL @ + DRIFT @ + DRIFT @ ANCH+ THEN
   REPEAT 2DROP ;
 VARIABLE QROW#  VARIABLE QSTART  VARIABLE BIGREPORTED
+\ A call after a rail's ┊ (RAILROW: its row) keeps the row's text left of
+\ the call on its first generated row (PRE1), and only the rails (┊) on
+\ the rest, so the rail goes on through the generated rows.
+VARIABLE RAILROW  0 RAILROW !  VARIABLE PRE1
+: SKELETON ( addr n -- )
+  BEGIN DUP 0 > WHILE
+    OVER C@ CONT? IF 1 /STRING ELSE
+    DUP 2 > IF OVER 3 S" ┊" S= ELSE 0 THEN IF OVER 3 X+ 3 /STRING ELSE 32 X+C 1 /STRING THEN THEN
+  REPEAT 2DROP ;
+: PREFIX ( -- )
+  RAILROW @ 0= IF CCOL @ 1- X-SP EXIT THEN
+  RAILROW @ XLINE 2DUP CCOL @ COL-A NIP OVER -
+  PRE1 @ IF X+ 0 PRE1 ! ELSE SKELETON THEN ;
 \ EMIT-QUOTE ( q -- ) the quote's rows, filled in, at the call's column.
 : EMIT-QUOTE
   QREC !  RENAMES  0 QROW#  !
@@ -435,7 +455,7 @@ VARIABLE QROW#  VARIABLE QSTART  VARIABLE BIGREPORTED
         ." PERR MACRO " 0 #PBUF ! CORIG @ ROOT-POS PBUF #PBUF @ TYPE SPACE CORIG @ O.ROOT O.MAC M.NAME $TYPE
         ."  generated more than " MACRO-BYTES N. ."  bytes (MACRO-BYTES)" CR 1 XERRS +! THEN
     ELSE
-      #XOUT @ QSTART !  CCOL @ 1- X-SP  QFILL  QSTART @ X-TRIM
+      #XOUT @ QSTART !  PREFIX  QFILL  QSTART @ X-TRIM
       #XOUT @ QSTART @ - CORIG @ O.ROOT O.BYTES +!
       CORIG @ NEGATE  QREC @ 2 CELLS + @ QROW# @ +  QREC @ 3 CELLS + @ CCOL @ -  ROW-END
     THEN
@@ -480,7 +500,7 @@ CREATE CHAIN 80 CELLS ALLOT
     DUP 1- I - CELLS CHAIN + @ SPACE DUP O.MAC M.NAME $TYPE ."  at " 0 #PBUF ! DUP O.ROW SWAP O.COL 0 (POS)
     PBUF #PBUF @ TYPE ."  →"
   LOOP DROP ."  …" CR 1 XERRS +! ;
-: BLANK-ROW ( r -- )  IN-MAP ROW-END ;
+: BLANK-ROW ( r -- )  RAILROW @ IF PREFIX THEN IN-MAP ROW-END ;
 \ EXPAND-CALL ( r i -- ) row r calls the macro named by token i.
 : EXPAND-CALL
   OVER PROW !  DUP P !
@@ -490,10 +510,11 @@ CREATE CHAIN 80 CELLS ALLOT
   CMAC !  CUR T.COL CCOL !  ADV
   OVER CCOL @ ORIGIN+ DUP CORIG ! 0= IF DROP BLANK-ROW EXIT THEN
   CORIG @ O.DEPTH MACRO-DEPTH > IF DROP CORIG @ TOO-DEEP BLANK-ROW EXIT THEN
-  DROP CALL-ARGS 0= IF BLANK-ROW EXIT THEN DROP
+  DROP CALL-ARGS 0= IF BLANK-ROW EXIT THEN
   0 #BINDS !
   CMAC @ M.#SL 0 ?DO CMAC @ I M.SL DUP 2 CELLS + @ 0= IF I ARGT@ ROT @ COUNT BIND ELSE DROP THEN LOOP
-  1 HYG +!  0 CMAC @ M.#OPS RUN-OPS  0 #BINDS ! ;
+  1 HYG +!  XROW @ >R  0 CMAC @ M.#OPS RUN-OPS  0 #BINDS !
+  XROW @ R> = IF BLANK-ROW ELSE DROP THEN ;   \ it made nothing: an empty row (or the rail)
 \ Expand! Name! args: print the expansion of one call (| rows); define nothing.
 VARIABLE ES-X  VARIABLE ES-R  VARIABLE ES-A
 : SHOW-ROWS ( from -- )
@@ -511,6 +532,14 @@ VARIABLE ES-X  VARIABLE ES-R  VARIABLE ES-A
 \ ---- The passes --------------------------------------------------------------------
 VARIABLE FOUND
 : BANG? ( i -- f )  TOK DUP T.KIND K-ID = IF TEXT + 1- C@ 33 = ELSE DROP 0 THEN ;
+\ CALL-TOK ( r -- i | -1 ) the row's macro call: its first token, or the
+\ token after a rail ┊ on it (RAILROW is then r).
+: CALL-TOK
+  0 RAILROW !  DUP FIRST-TOK DUP 0< IF NIP EXIT THEN
+  DUP BANG? IF NIP EXIT THEN
+  BEGIN DUP 1+ #TOK @ < IF DUP 1+ TOK T.ROW 2 PICK = ELSE 0 THEN WHILE
+    DUP TOK T.KIND K-RAIL = IF DUP 1+ BANG? IF 1+ SWAP RAILROW ! -1 PRE1 ! EXIT THEN THEN 1+
+  REPEAT 2DROP -1 ;
 \ PASS ( -- found ) one pass, XIN to XOUT: mint the macros, expand the calls.
 : PASS
   XIN @ DUP #XIN @ + TOKENIZE  LINES! ROWTOKS
@@ -522,7 +551,7 @@ VARIABLE FOUND
   0 #XOUT !  0 XROW !  0 XFULL !  0 #OAP !  0 RANCH0 !
   #LINES @ 1+ 1 ?DO
     I 1- DEFROW + C@ IF I BLANK-ROW ELSE
-    I FIRST-TOK DUP 0< 0= IF DUP BANG? ELSE 0 THEN IF -1 FOUND ! I SWAP CALL-ROW-X
+    I CALL-TOK DUP 0< 0= IF -1 FOUND ! I SWAP CALL-ROW-X 0 RAILROW !
     ELSE DROP I XLINE X+ I COPY-ANCH I IN-MAP ROW-END THEN THEN
   LOOP
   XFULL @ IF ." PERR MACRO the expanded source is too large" CR 1 XERRS +! THEN

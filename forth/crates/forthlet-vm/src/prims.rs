@@ -102,6 +102,7 @@ prims! {
     EvalPush = "(EVALUATE)";
     Abort = "(ABORT)";
     Host = "HOST";
+    HaltCode = "HALT";
 }
 
 impl Prim {
@@ -437,6 +438,10 @@ impl Vm {
                 self.dot(n)?;
             }
             Bye => return Err(Trap::Halt),
+            HaltCode => {
+                self.exit_code = self.ipop()?;
+                return Err(Trap::Halt);
+            }
             OpenFile => {
                 let fam = self.upop()?;
                 let name = self.string_arg()?;

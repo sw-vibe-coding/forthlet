@@ -24,6 +24,8 @@ matches:
   - trigger: ":q("
     replace: "⌜"
   - trigger: ":q)"
+    replace: "⌟"
+  - trigger: ":q^"
     replace: "⌝"
   - trigger: ":etc"
     replace: "…"

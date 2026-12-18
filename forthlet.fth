@@ -19,9 +19,11 @@
 \ Raw text: inline Forth between U+27E6 and U+27E7 (or [[ and ]]), and a
 \ quoted line ("" is one quote). The token covers the brackets or quotes.
 : K-FORTH 19 ;  : K-STR 20 ;
-\ Macros (docs/macros.md): the quote corners U+231C and U+231D, and the
-\ ellipsis U+2026 after a slot type (a sequence: xs:Z...).
-: K-QL 21 ;  : K-QR 22 ;  : K-ELL 23 ;
+\ Macros (docs/macros.md): the quote corners U+231C (top-left, opens a
+\ quote) and U+231F (bottom-right, closes it; U+231D, top-right, is
+\ lexed only to report it), and the ellipsis U+2026 after a slot type
+\ (a sequence: xs:Z...).
+: K-QL 21 ;  : K-QR 22 ;  : K-ELL 23 ;  : K-QBR 24 ;
 \ Token records: kind, start, len, row, col (row and col from 1; col in
 \ characters, not bytes, so 2D layout lines up).
 : TREC 5 CELLS ;
@@ -93,6 +95,7 @@ VARIABLE LSTART
   DUP 40886 = IF DROP K-RA 3 ONE EXIT THEN
   DUP 40870 = IF DROP 3 LFORTH EXIT THEN
   DUP 35996 = IF DROP K-QL 3 ONE EXIT THEN     DUP 35997 = IF DROP K-QR 3 ONE EXIT THEN
+  DUP 35999 = IF DROP K-QBR 3 ONE EXIT THEN
   DUP 32934 = IF DROP K-ELL 3 ONE EXIT THEN
   DUP 34962 = OVER 35236 = OR OVER 35237 = OR OVER 35232 = OR IF DROP K-OP 3 ONE EXIT THEN
   DUP 32933 = OVER 35492 = OR OVER 35493 = OR IF DROP K-OP 3 ONE EXIT THEN
@@ -150,6 +153,7 @@ VARIABLE NDIG
   DUP K-STR = IF DROP 83 EMIT 84 EMIT 82 EMIT SPACE .TEXT CR EXIT THEN
   DUP K-QL = IF DROP DROP 81 EMIT 76 EMIT CR EXIT THEN
   DUP K-QR = IF DROP DROP 81 EMIT 82 EMIT CR EXIT THEN
+  DUP K-QBR = IF DROP DROP 81 EMIT 66 EMIT 82 EMIT CR EXIT THEN
   DUP K-ELL = IF DROP DROP 69 EMIT 76 EMIT 76 EMIT CR EXIT THEN
   DROP 69 EMIT SPACE T.START C@ . CR ;
 : .TOKENS ( -- ) #TOK @ DUP IF 0 DO I TOK .TOK LOOP ELSE DROP THEN ;

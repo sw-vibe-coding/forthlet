@@ -182,9 +182,13 @@ reads it:
   assembly in C and PL/M) lets Tuplet source use Forth directly. The
   verb's signature is the stack contract.
 - **Macros.** Compile-time Tuplet that writes Tuplet: templates whose
-  quotes are 2D rectangles (`⌜ … ⌝`) with `{holes}`, code generation, and
+  quotes are 2D rectangles (`⌜ … ⌟`) with `{holes}`, code generation, and
   higher-order verbs specialised at compile time. See
-  [docs/macros.md](docs/macros.md) and `examples/macro-*.flt`.
+  [docs/macros.md](docs/macros.md), the user guide
+  [docs/macros-user-guide.md](docs/macros-user-guide.md), Rust's macros
+  done in Forthlet and in Forth in
+  [docs/macro-examples.md](docs/macro-examples.md), and
+  `examples/macro-*.flt`.
 - **Self-hosting.** Later, the VM bootstraps from Forth, and Forthlet is
   written in Forthlet.
 - **Two hosts.** The same Forth layers also run on the COR24 emulator and

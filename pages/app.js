@@ -22,7 +22,7 @@ const labels = {
   booting: "booting…",
   running: "running…",
   ready: "ready",
-  halted: "session ended (BYE): press Reset",
+  halted: "session ended (BYE, HALT or a panic): press Reset",
 };
 
 let booting = false;
@@ -212,6 +212,7 @@ function label(name) {
   if (HOSTED[name]) return `${name}  ✓ compiles (${HOSTED[name]})`;
   if (AFTER[name]) return `${name}  ✓ compiles (${AFTER[name]})`;
   if (name === "macro-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: macro errors)`;
+  if (name === "macro-rust.flt") return `${name}  ✓ compiles (Fail() panics: the session ends, press Reset)`;
   if (WAITING[name]) return `${name}  (design sketch: ${WAITING[name]})`;
   if (DECLARES.has(name)) return `${name}  (declarations: no verbs)`;
   if (name === "inline-forth-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: call Twice(5))`;
