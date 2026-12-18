@@ -1,1 +1,3 @@
 .venv/
+forth/crates/forthlet-desktop/gen/
+tmp/
