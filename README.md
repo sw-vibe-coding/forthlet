@@ -195,6 +195,12 @@ reads it:
   `examples/macro-*.flt`. The live demo's
   [Macros page](https://sw-vibe-coding.github.io/forthlet/macros.html)
   steps through each macro, in Tuplet 2D and in Forth.
+- **Life.** [`examples/life.flt`](examples/life.flt), the showcase app:
+  patterns drawn in the source as 2D blocks (`Pattern!`), a
+  macro-unrolled neighbour count drawn the same way (`Stencil!`), inline
+  Forth for the bit work, and top-level `gen` for the board's storage.
+  The live demo's [Life page](https://sw-vibe-coding.github.io/forthlet/life.html)
+  animates it.
 - **Self-hosting.** Later, the VM bootstraps from Forth, and Forthlet is
   written in Forthlet.
 - **Two hosts.** The same Forth layers also run on the COR24 emulator and

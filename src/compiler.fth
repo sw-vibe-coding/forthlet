@@ -214,11 +214,21 @@ VARIABLE FRAG-AT                       \ where the fragment starts (a token)
 : NEXT-ON  BEGIN 1+ DUP #TOK @ < IF DUP ON-RAIL? 0= ELSE 0 THEN WHILE REPEAT ;
 : XNEXT  X @ NEXT-ON XE @ MIN X ! ;
 \ LAST-END ( i -- e ) the last end of the gen group that starts at token i.
+\ The group stays on its rail: a gen past the rail's ╰ (RBOT) is the next
+\ verb's, though it may sit in the same column.
+: IN-RAIL? ( i -- f )  RCOL @ 0= IF DROP -1 ELSE TOK T.ROW RBOT @ < THEN ;
+\ As in +GENGROUP, a second plain block (gen do) is the next statement.
+VARIABLE LE-PLAIN
+: PLAIN-AT? ( i -- f )  1+ DUP #TOK @ < IF S" do" TOK= ELSE DROP 0 THEN ;
+: JOINS? ( j -- f )
+  DUP #TOK @ < 0= IF DROP 0 EXIT THEN  DUP IN-RAIL? 0= IF DROP 0 EXIT THEN
+  DUP S" gen" TOK= 0= IF DROP 0 EXIT THEN  PLAIN-AT? LE-PLAIN @ AND 0= ;
 : LAST-END
+  DUP PLAIN-AT? LE-PLAIN !
   BEGIN
     BEGIN DUP #TOK @ < IF DUP S" end" TOK= 0= ELSE 0 THEN WHILE 1+ REPEAT
-    DUP #TOK @ < IF DUP NEXT-ON DUP #TOK @ < IF S" gen" TOK= ELSE DROP 0 THEN ELSE 0 THEN
-  WHILE NEXT-ON REPEAT ;
+    DUP #TOK @ < IF DUP NEXT-ON JOINS? ELSE 0 THEN
+  WHILE NEXT-ON DUP PLAIN-AT? LE-PLAIN @ OR LE-PLAIN ! REPEAT ;
 VARIABLE G-HOST  VARIABLE G-PLAIN  VARIABLE LINE1
 : HOST-ERR ( -- )  FRAG-AT @ TOK >R S" HOST" R@ T.ROW R> T.COL PERR-AT  -1 BAD ! ;
 \ +GENLINES ( s -- ) the chosen block's quoted lines, from token s.
@@ -589,6 +599,25 @@ CREATE VARGV 16 CELLS ALLOT  VARIABLE VS  VARIABLE VK  VARIABLE VN
   0 FAILED !  CBODY @ R.XT EXECUTE
   FAILED @ IF CBODY @ R.OUT 0 ?DO DROP LOOP ELSE CBODY @ R.OUT .OUTS CR THEN ;
 ' CALL-ROW! IS CALL-ROW
+
+\ TOP-GEN! ( -- ) at gen, first on a row outside any verb: gen do "…" … end
+\ is Forth that runs as the file compiles, a line at a time, in order with
+\ the definitions: storage (CREATE, VARIABLE), helper words. Lowering
+\ (stage 3) prints it instead. "" in a line is one ".
+: +UNQUOTED ( i -- )
+  TOK TEXT 2 - SWAP 1+ SWAP
+  BEGIN DUP 0 > WHILE OVER C@ 34 = IF 34 +GEN-C 2 /STRING ELSE OVER C@ +GEN-C 1 /STRING THEN REPEAT 2DROP ;
+: TOP-GEN!
+  P @ 1+ DUP #TOK @ < IF S" do" TOK= ELSE DROP 0 THEN 0= IF S" GEN" PERR EXIT THEN
+  ADV ADV
+  BEGIN P @ #TOK @ < IF P @ TKIND K-STR = ELSE 0 THEN WHILE
+    GEN{ P @ +UNQUOTED
+    PMODE @ 1 = IF }GEN EVALUATE THEN
+    PMODE @ 2 = IF }GEN TYPE CR THEN
+    ADV
+  REPEAT
+  P @ #TOK @ < IF CUR S" end" TEXT= ELSE 0 THEN IF ADV ELSE S" GEN" PERR THEN ;
+' TOP-GEN! IS TOP-GEN
 
 \ ---- Entry points ------------------------------------------------------------
 \ EXPAND-SRC ( addr len -- addr' len' ) expand macro calls first (src/macros.fth

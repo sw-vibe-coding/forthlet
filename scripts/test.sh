@@ -489,6 +489,15 @@ new_only "forthlet compile unknown verb" && check_command "forthlet compile unkn
   "error: unknown word: Powr" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Powr(2, 8)"
 
+# Life (examples/life.flt): top-level gen storage, Pattern! and Stencil!
+# (block rows), the board after 0 and 4 generations.
+if new_only "life"; then
+  if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet -e "INCLUDE tuplet.fth" -e "FLT examples/life.flt TUPLET" -e BYE </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/life.out"; then
+    echo "FAIL: life (fixtures/life.out)"; exit 1
+  fi
+  echo "PASS: life: patterns drawn, 4 generations"
+fi
+
 if new_only "forthlet stages power"; then
   if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/power.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-power.out"; then
     echo "FAIL: forthlet stages power (fixtures/stages-power.out)"; exit 1

@@ -43,10 +43,10 @@
 
 : Square.examples ( -- )   ( 16:6 ▪ Square.examples ⎛⎠ ───‣ ⎛⎠ ⟵ )
   0 FRAME
-  DEPTH GEN( 3 Square 9 = IF ." ok: Square(3) = 9" ELSE ." FAIL: Square(3) is not 9" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN
-  DEPTH GEN( 4 Square 16 = IF ." ok: Square(4) = 16" ELSE ." FAIL: Square(4) is not 16" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN
-  DEPTH GEN( −2 Square 4 = IF ." ok: Square(−2) = 4" ELSE ." FAIL: Square(−2) is not 4" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN
-  DEPTH GEN( 5 Square 24 = IF ." ok: Square(5) = 24" ELSE ." FAIL: Square(5) is not 24" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "3 Square 9 = IF ."" ok: Square(3] = 9"" ELSE ."" FAIL: Square(3] is not 9"" THEN CR" end )
+  DEPTH GEN( 3 Square 9 = IF ." ok: Square(3) = 9" ELSE ." FAIL: Square(3) is not 9" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "3 Square 9 = IF ."" ok: Square(3] = 9"" ELSE ."" FAIL: Square(3] is not 9"" THEN CR" end )
+  DEPTH GEN( 4 Square 16 = IF ." ok: Square(4) = 16" ELSE ." FAIL: Square(4) is not 16" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "4 Square 16 = IF ."" ok: Square(4] = 16"" ELSE ."" FAIL: Square(4] is not 16"" THEN CR" end )
+  DEPTH GEN( −2 Square 4 = IF ." ok: Square(−2) = 4" ELSE ." FAIL: Square(−2) is not 4" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "−2 Square 4 = IF ."" ok: Square(−2] = 4"" ELSE ."" FAIL: Square(−2] is not 4"" THEN CR" end )
+  DEPTH GEN( 5 Square 24 = IF ." ok: Square(5) = 24" ELSE ." FAIL: Square(5) is not 24" THEN CR 0 )GEN IF S" Square.examples 9:98 in the expansion of Examples! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "5 Square 24 = IF ."" ok: Square(5] = 24"" ELSE ."" FAIL: Square(5] is not 24"" THEN CR" end )
   UNFRAME ;
 
 == 4. Compiled: the threaded code in the dictionary

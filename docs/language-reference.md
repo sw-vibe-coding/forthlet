@@ -777,6 +777,25 @@ Square (x:Z) maps (y:Z) <- forth [[ DUP * ]]
 `GEN(` records the depth it is given; `k )GEN` checks that the depth is
 the recorded one plus `k`.
 
+### At the top level: storage and helpers
+
+A `gen do "…" … end` block that starts a row at the left margin, outside
+any verb, is plain Forth that runs as the file compiles, a line at a
+time and in order with the definitions around it. It is where a `.flt`
+file declares storage (`CREATE`, `VARIABLE`, `CONSTANT`) and small
+helper words that later verbs and macros use. Lowering (stage 3) prints
+its lines. `""` in a line is one `"`. From `examples/life.flt`:
+
+```text
+gen do "16 CONSTANT H  30 CONSTANT W"
+       "CREATE BOARD H CELLS ALLOT  CREATE NEW H CELLS ALLOT"
+       ": ROWADDR ( r -- a ) H + H MOD CELLS BOARD + ;"
+     end
+```
+
+It leaves nothing on the stack, and no other verb can call it: it is not
+a verb. Inside a verb, `gen` is a statement, as above.
+
 ## Macros
 
 Status: template macros (step 31) and procedural macros (step 32) are

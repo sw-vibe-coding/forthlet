@@ -1191,6 +1191,16 @@ the text it emits. The 2D form, `Enum!`, is section 4.6.
 | sequence arguments in a call row | 16 | `ARGV`, `VARGV` |
 | Forth: holes / bytes per hole / generated text | 10 / 63 / 4 KiB | meta.fth |
 
+A larger use of block arguments: `examples/life.flt` (the live demo's Life
+page) draws each pattern under a `Pattern!` call, one row per drawn row
+after its offset (`0 ⟶ .#.`), and draws the neighbourhood under
+`Stencil!`; each macro turns every drawn row into one line of code whose
+bit mask is worked out while compiling (`[ S" #.#" BITS ] LITERAL`).
+Over a block, `for each` has no index, so the offsets are drawn. A
+minted verb's rail moves right when `{name}` fills in longer: leave
+enough spaces between `⟵` and the rail in the quote for the longest name
+(the extra spaces absorb the growth).
+
 ---
 
 ## 9. Not yet built

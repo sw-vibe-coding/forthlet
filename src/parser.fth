@@ -266,12 +266,15 @@ VARIABLE TAIL  0 TAIL !
 : NEXT-IS-OPEN? ( -- f )  P @ 1+ DUP #TOK @ < IF TOK DUP T.ROW PROW @ = OVER T.KIND K-PUNCT = AND SWAP T.START C@ 40 = AND ELSE DROP 0 THEN ;
 \ CALL-ROW ( -- ) name(a, b): run a call (src/compiler.fth sets it; compile mode).
 DEFER CALL-ROW
+\ TOP-GEN ( -- ) gen do "…" … end at the left margin (src/compiler.fth sets it).
+DEFER TOP-GEN
 
 \ ---- The whole buffer ------------------------------------------------------
 : ROW  ( -- )
   CUR T.ROW PROW !
   K-MINT K? IF MINT-ROW NEXT-ROW EXIT THEN
   K-RTOP K? IF CUR T.ROW CUR T.COL TOP+ NEXT-ROW EXIT THEN
+  K-ID K? IF CUR S" gen" TEXT= IF TOP-GEN NEXT-ROW EXIT THEN THEN
   K-ID K? IF
     NEXT-IS-OPEN? IF PMODE @ 1 = IF CALL-ROW THEN
     ELSE NEXT-IS-LA? IF SET-ROW ELSE GET-ROW THEN THEN

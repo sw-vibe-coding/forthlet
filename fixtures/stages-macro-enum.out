@@ -58,9 +58,9 @@ color.print(1)
 
 : color.print ( v -- )   ( 16:6 ▪ color.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵ )
   1 FRAME
-  DEPTH GEN( 0 SLOT 0 = IF ." red" THEN 0 )GEN IF S" color.print 11:93 in the expansion of Enum! at 16:6 gen" GEN-ABORT THEN
-  DEPTH GEN( 0 SLOT 1 = IF ." green" THEN 0 )GEN IF S" color.print 11:93 in the expansion of Enum! at 16:6 gen" GEN-ABORT THEN
-  DEPTH GEN( 0 SLOT 2 = IF ." blue" THEN 0 )GEN IF S" color.print 11:93 in the expansion of Enum! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "{v} 0 = IF ."" red"" THEN" end )
+  DEPTH GEN( 0 SLOT 0 = IF ." red" THEN 0 )GEN IF S" color.print 11:93 in the expansion of Enum! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "{v} 0 = IF ."" red"" THEN" end )
+  DEPTH GEN( 0 SLOT 1 = IF ." green" THEN 0 )GEN IF S" color.print 11:93 in the expansion of Enum! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "{v} 1 = IF ."" green"" THEN" end )
+  DEPTH GEN( 0 SLOT 2 = IF ." blue" THEN 0 )GEN IF S" color.print 11:93 in the expansion of Enum! at 16:6 gen" GEN-ABORT THEN   ( 16:6 gen do "{v} 2 = IF ."" blue"" THEN" end )
   UNFRAME ;
 
 : color.next ( v -- w )   ( 16:6 ▪ color.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ )
