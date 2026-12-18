@@ -1,0 +1,1 @@
+User request: cargo tauri build --features app failed with E0428/E0061 in forthlet-desktop/src/main.rs (builder entry run() collided with the #[tauri::command] run). Renamed the builder entry to launch(), verified the Linux app build and the .deb bundle end to end.
