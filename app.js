@@ -201,12 +201,9 @@ const WAITING = {
 const HOSTED = Object.fromEntries(
   ["host-fetch.flt", "host-dir.flt", "host-run.flt"].map((n) => [n, "host calls need the forthlet CLI with --allow; here they give -1"]),
 );
-// Examples that need another example compiled first.
-const AFTER = { "stages-1-source.flt": "compile macro-fold.flt first: it mints Fold!" };
 const DECLARES = new Set(["typed-var.flt", "tuple-var.flt"]);
 function label(name) {
   if (HOSTED[name]) return `${name}  ✓ compiles (${HOSTED[name]})`;
-  if (AFTER[name]) return `${name}  ✓ compiles (${AFTER[name]})`;
   if (name === "macro-wrong.flt") return `${name}  ✓ compiles (wrong on purpose: macro errors)`;
   if (name === "macro-rust.flt") return `${name}  ✓ compiles (Fail() panics: the session ends, press Reset)`;
   if (WAITING[name]) return `${name}  (design sketch: ${WAITING[name]})`;

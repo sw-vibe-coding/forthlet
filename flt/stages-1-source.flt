@@ -1,4 +1,15 @@
-# (1) Source: what you write. Two calls of Fold! (macro-fold.flt): one
+# (1) Source: what you write. Fold! (as in macro-fold.flt) mints a verb
+# that folds an operator over its inputs; below it, two calls: one
 # passes an operator, one passes inline Forth as the operator.
+     ▪ Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠ ⟵
+          ⌜                                        ╭
+                                                   ┊ {init} ⟶
+             ▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x over xs
+                                                   ┊    x ❪{op}❫⟶
+                                                   ╰                ⌟
+
      Fold! Total + 0
      Fold! Squares ⟦ DUP * + ⟧ 0
+
+Total(3, 1, 4, 1, 5)
+Squares(3, 1, 4, 1, 5)

@@ -1,0 +1,35 @@
+=== source
+# Say! "text" prints a line, like Rust's println!("text").
+# == macro
+     ▪ Say! ⎛msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" {msg}"" CR" end ⌟
+# == uses
+                                          ╭
+     ▪ Hello ⎛⎠ ───‣ ⎛⎠  ⟵                ┊ Say! "Hello"
+                                          ┊ Say! "from a macro"
+                                          ╰
+Hello()
+=== trace
+call Say! 6:45
+bind msg = Hello
+emit 3
+row      ▪ Hello ⎛⎠ ───‣ ⎛⎠  ⟵                ┊ gen do "."" Hello"" CR" end
+end
+call Say! 7:45
+bind msg = from a macro
+emit 3
+row                                           ┊ gen do "."" from a macro"" CR" end
+end
+=== expanded
+# Say! "text" prints a line, like Rust's println!("text").
+# == macro
+
+# == uses
+                                          ╭
+     ▪ Hello ⎛⎠ ───‣ ⎛⎠  ⟵                ┊ gen do "."" Hello"" CR" end
+                                          ┊ gen do "."" from a macro"" CR" end
+                                          ╰
+Hello()
+=== output
+Hello
+from a macro
+

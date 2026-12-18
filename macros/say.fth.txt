@@ -1,0 +1,18 @@
+=== source
+\ SAY" text" prints a line, like Rust's println!("text").
+\ == macro
+: SAY" ( "text<quote>" -- )  (S"-NOW) 0 ARG
+  GEN{ S" ." +GEN +GEN-Q S"  {0}" +TEMPLATE +GEN-Q S"  CR" +GEN GEN-EVAL ; IMMEDIATE
+\ == uses
+: HELLO  SAY" Hello"  SAY" from a macro" ;
+HELLO
+=== trace
+bind {0} = Hello
+template  {0}
+eval ." Hello" CR
+bind {0} = from a macro
+template  {0}
+eval ." from a macro" CR
+=== output
+Hello
+from a macro

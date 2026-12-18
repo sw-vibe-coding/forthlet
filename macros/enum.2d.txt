@@ -1,0 +1,87 @@
+=== source
+# Enum! t names… mints a constant per name, a count, a printer whose cases
+# the macro builds in a loop (a list, spliced with {cases…}), and a
+# successor that wraps.
+# == macro
+                                                     ╭
+                                                     ┊ for each n , i in names
+                                                     ┊    ⌜ ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧ ⌟ ⟶
+                                                     ┊    ⌜ gen do "{v} {i} = IF ."" {n}"" THEN" end ⌟ ⟶ cases
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧ ⌟ ⟶
+                                                     ┊ ⌜                                  ╭
+                                                     ┊    ▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                                     ┊                                    ╰           ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧ ⌟ ⟶
+                                                     ╰
+# == uses
+     Enum! color red green blue
+green()
+color.count()
+color.next(2)
+color.print(1)
+=== trace
+call Enum! 16:6
+seq names = | red | green | blue
+bind t = color
+each n , i in names
+bind n = red
+bind i = 0
+emit 7
+row      ▪ red ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 0 ⟧
+to cases
+emit 8
+row      gen do "{v} 0 = IF ."" red"" THEN" end
+bind n = green
+bind i = 1
+emit 7
+row      ▪ green ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 1 ⟧
+to cases
+emit 8
+row      gen do "{v} 1 = IF ."" green"" THEN" end
+bind n = blue
+bind i = 2
+emit 7
+row      ▪ blue ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 2 ⟧
+to cases
+emit 8
+row      gen do "{v} 2 = IF ."" blue"" THEN" end
+emit 9
+fn {count of names} = 3
+row      ▪ color.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ 3 ⟧
+emit 10
+splice cases
+row                                      ╭
+row      ▪ color.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵   ┊ gen do "{v} 0 = IF ."" red"" THEN" end
+row                                      ┊ gen do "{v} 1 = IF ."" green"" THEN" end
+row                                      ┊ gen do "{v} 2 = IF ."" blue"" THEN" end
+row                                      ╰
+emit 13
+fn {count of names} = 3
+row      ▪ color.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ 3 MOD ⟧
+end
+=== expanded
+# Enum! t names… mints a constant per name, a count, a printer whose cases
+# the macro builds in a loop (a list, spliced with {cases…}), and a
+# successor that wraps.
+# == macro
+
+# == uses
+     ▪ red ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 0 ⟧
+     ▪ green ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 1 ⟧
+     ▪ blue ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 2 ⟧
+     ▪ color.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ 3 ⟧
+                                     ╭
+     ▪ color.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵   ┊ gen do "{v} 0 = IF ."" red"" THEN" end
+                                     ┊ gen do "{v} 1 = IF ."" green"" THEN" end
+                                     ┊ gen do "{v} 2 = IF ."" blue"" THEN" end
+                                     ╰
+     ▪ color.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ 3 MOD ⟧
+green()
+color.count()
+color.next(2)
+color.print(1)
+=== output
+1 
+3 
+0 
+green

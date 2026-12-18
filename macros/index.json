@@ -1,0 +1,27 @@
+[
+  { "group": "Rust's macros, the Forthlet way", "items": [
+    { "id": "note", "title": "Note!", "forth": "NOTE{", "like": "// a comment" },
+    { "id": "dbg", "title": "Dbg!", "forth": "DBG", "like": "dbg!(a, b)" },
+    { "id": "say", "title": "Say!", "forth": "SAY\"", "like": "println!(\"…\")" },
+    { "id": "assert", "title": "Assert!", "forth": "ASSERT", "like": "assert_eq!(a, 6)" },
+    { "id": "table", "title": "Table!", "forth": "TABLE:", "like": "a const table" },
+    { "id": "panic", "title": "Panic!", "forth": "PANIC\"", "like": "panic!(\"…\")" },
+    { "id": "try", "title": "Throw! and Try!", "forth": "TRY:", "like": "try / catch / finally" },
+    { "id": "boxed", "title": "Boxed!", "forth": "BOXED\"", "like": "a border, worked out while compiling" }
+  ]},
+  { "group": "Anaphors: macros that bind it", "items": [
+    { "id": "awhile", "title": "Awhile!", "forth": "AWHILE", "like": "On Lisp's awhile" },
+    { "id": "aif", "title": "Aif!", "forth": "AIF", "like": "On Lisp's aif, awhen" }
+  ]},
+  { "group": "Code generation", "items": [
+    { "id": "fields", "title": "Fields!", "forth": "FIELDS:", "like": "a struct's accessors" },
+    { "id": "enum", "title": "Enum!", "forth": "ENUM:", "like": "enum with Display" },
+    { "id": "enum-apps", "title": "Enum! apps: Cycle, Rock Paper Scissors", "forth": "ENUM:", "like": "a traffic light, a game" },
+    { "id": "examples", "title": "Examples!", "forth": "EXAMPLES:", "like": "table-driven tests" }
+  ]},
+  { "group": "Higher-order, specialised while compiling", "items": [
+    { "id": "fold", "title": "Fold!", "forth": "FOLD:", "like": "iter().fold(init, op)" },
+    { "id": "compose", "title": "Compose!", "forth": "COMPOSE:", "like": "g ∘ f" },
+    { "id": "class-report", "title": "Fold! apps: a class report", "forth": "FOLD-WITH:", "like": "sum, max, min, count_if" }
+  ]}
+]

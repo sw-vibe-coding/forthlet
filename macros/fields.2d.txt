@@ -1,0 +1,49 @@
+=== source
+# Fields! shape f… mints an accessor per field: point.y(p) is the address
+# of p's y cell.
+# == macro
+                                                        ╭
+     ▪ Fields! ⎛shapeːname  fieldsːname…⎠ ───‣ ⎛code⎠ ⟵ ┊ for each f , i in fields
+                                                        ┊    ⌜ ▪ {shape}.{f} ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ {i} CELLS + ⟧ ⌟ ⟶
+                                                        ╰
+# == uses
+     Fields! point x y color
+
+point.x(1000)
+point.y(1000)
+point.color(1000)
+=== trace
+call Fields! 9:6
+seq fields = | x | y | color
+bind shape = point
+each f , i in fields
+bind f = x
+bind i = 0
+emit 6
+row      ▪ point.x ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 0 CELLS + ⟧
+bind f = y
+bind i = 1
+emit 6
+row      ▪ point.y ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 1 CELLS + ⟧
+bind f = color
+bind i = 2
+emit 6
+row      ▪ point.color ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 2 CELLS + ⟧
+end
+=== expanded
+# Fields! shape f… mints an accessor per field: point.y(p) is the address
+# of p's y cell.
+# == macro
+
+# == uses
+     ▪ point.x ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 0 CELLS + ⟧
+     ▪ point.y ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 1 CELLS + ⟧
+     ▪ point.color ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ 2 CELLS + ⟧
+
+point.x(1000)
+point.y(1000)
+point.color(1000)
+=== output
+1000 
+1004 
+1008 

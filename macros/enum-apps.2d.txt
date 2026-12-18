@@ -1,0 +1,152 @@
+=== source
+# Apps on Enum!: a traffic light (Cycle) and rock, paper, scissors (Beats).
+# One call mints the names and the words that go with them.
+# == macro
+                                                     ╭
+                                                     ┊ for each n , i in names
+                                                     ┊    ⌜ ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧ ⌟ ⟶
+                                                     ┊    ⌜ gen do "{v} {i} = IF ."" {n}"" THEN" end ⌟ ⟶ cases
+     ▪ Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠ ⟵     ┊ ⌜ ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧ ⌟ ⟶
+                                                     ┊ ⌜                                  ╭
+                                                     ┊    ▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                                     ┊                                    ╰           ⌟ ⟶
+                                                     ┊ ⌜ ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧ ⌟ ⟶
+                                                     ╰
+# == uses
+     Enum! light red green yellow
+     Enum! move rock paper scissors
+
+                                                    ╭
+                                                    ┊ l ⟵ forth ⟦ red ⟧
+     ▪ Cycle ⎛stepsːℤ⎠ ───‣ ⎛⎠ ⟵                    ┊ loop steps times
+                                                    ┊    gen do "{l} light.print SPACE" end
+                                                    ┊    l ⟵ forth ⟦ {l} light.next ⟧
+                                                    ╰
+
+     ▪ Beats ⎛aːℤ  bːℤ⎠ ───‣ ⎛fː𝔹⎠ ⟵ forth ⟦ move.next = ⟧
+
+Cycle(5)
+Beats(1, 0)
+Beats(0, 1)
+=== trace
+call Enum! 15:6
+seq names = | red | green | yellow
+bind t = light
+each n , i in names
+bind n = red
+bind i = 0
+emit 6
+row      ▪ red ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 0 ⟧
+to cases
+emit 7
+row      gen do "{v} 0 = IF ."" red"" THEN" end
+bind n = green
+bind i = 1
+emit 6
+row      ▪ green ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 1 ⟧
+to cases
+emit 7
+row      gen do "{v} 1 = IF ."" green"" THEN" end
+bind n = yellow
+bind i = 2
+emit 6
+row      ▪ yellow ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 2 ⟧
+to cases
+emit 7
+row      gen do "{v} 2 = IF ."" yellow"" THEN" end
+emit 8
+fn {count of names} = 3
+row      ▪ light.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ 3 ⟧
+emit 9
+splice cases
+row                                      ╭
+row      ▪ light.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵   ┊ gen do "{v} 0 = IF ."" red"" THEN" end
+row                                      ┊ gen do "{v} 1 = IF ."" green"" THEN" end
+row                                      ┊ gen do "{v} 2 = IF ."" yellow"" THEN" end
+row                                      ╰
+emit 12
+fn {count of names} = 3
+row      ▪ light.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ 3 MOD ⟧
+end
+call Enum! 16:6
+seq names = | rock | paper | scissors
+bind t = move
+each n , i in names
+bind n = rock
+bind i = 0
+emit 6
+row      ▪ rock ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 0 ⟧
+to cases
+emit 7
+row      gen do "{v} 0 = IF ."" rock"" THEN" end
+bind n = paper
+bind i = 1
+emit 6
+row      ▪ paper ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 1 ⟧
+to cases
+emit 7
+row      gen do "{v} 1 = IF ."" paper"" THEN" end
+bind n = scissors
+bind i = 2
+emit 6
+row      ▪ scissors ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 2 ⟧
+to cases
+emit 7
+row      gen do "{v} 2 = IF ."" scissors"" THEN" end
+emit 8
+fn {count of names} = 3
+row      ▪ move.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ 3 ⟧
+emit 9
+splice cases
+row                                      ╭
+row      ▪ move.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵    ┊ gen do "{v} 0 = IF ."" rock"" THEN" end
+row                                      ┊ gen do "{v} 1 = IF ."" paper"" THEN" end
+row                                      ┊ gen do "{v} 2 = IF ."" scissors"" THEN" end
+row                                      ╰
+emit 12
+fn {count of names} = 3
+row      ▪ move.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ 3 MOD ⟧
+end
+=== expanded
+# Apps on Enum!: a traffic light (Cycle) and rock, paper, scissors (Beats).
+# One call mints the names and the words that go with them.
+# == macro
+
+# == uses
+     ▪ red ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 0 ⟧
+     ▪ green ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 1 ⟧
+     ▪ yellow ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 2 ⟧
+     ▪ light.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ 3 ⟧
+                                     ╭
+     ▪ light.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵   ┊ gen do "{v} 0 = IF ."" red"" THEN" end
+                                     ┊ gen do "{v} 1 = IF ."" green"" THEN" end
+                                     ┊ gen do "{v} 2 = IF ."" yellow"" THEN" end
+                                     ╰
+     ▪ light.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ 3 MOD ⟧
+     ▪ rock ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 0 ⟧
+     ▪ paper ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 1 ⟧
+     ▪ scissors ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ 2 ⟧
+     ▪ move.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ 3 ⟧
+                                     ╭
+     ▪ move.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵    ┊ gen do "{v} 0 = IF ."" rock"" THEN" end
+                                     ┊ gen do "{v} 1 = IF ."" paper"" THEN" end
+                                     ┊ gen do "{v} 2 = IF ."" scissors"" THEN" end
+                                     ╰
+     ▪ move.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ 3 MOD ⟧
+
+                                                    ╭
+                                                    ┊ l ⟵ forth ⟦ red ⟧
+     ▪ Cycle ⎛stepsːℤ⎠ ───‣ ⎛⎠ ⟵                    ┊ loop steps times
+                                                    ┊    gen do "{l} light.print SPACE" end
+                                                    ┊    l ⟵ forth ⟦ {l} light.next ⟧
+                                                    ╰
+
+     ▪ Beats ⎛aːℤ  bːℤ⎠ ───‣ ⎛fː𝔹⎠ ⟵ forth ⟦ move.next = ⟧
+
+Cycle(5)
+Beats(1, 0)
+Beats(0, 1)
+=== output
+red green yellow red green 
+-1 
+0 

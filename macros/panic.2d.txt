@@ -1,0 +1,27 @@
+=== source
+# Panic! status "text" prints the text and stops the program with that exit status.
+# == macro
+     ▪ Panic! ⎛statusːℤ  msgːtext⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "."" panic: {msg}"" CR {status} HALT" end ⌟
+# == uses
+                                          ╭
+     ▪ Fail ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ Panic! 3 "out of cheese"
+                                          ╰
+Fail()
+=== trace
+call Panic! 6:45
+bind status = 3
+bind msg = out of cheese
+emit 3
+row      ▪ Fail ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ gen do "."" panic: out of cheese"" CR 3 HALT" end
+end
+=== expanded
+# Panic! status "text" prints the text and stops the program with that exit status.
+# == macro
+
+# == uses
+                                          ╭
+     ▪ Fail ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ gen do "."" panic: out of cheese"" CR 3 HALT" end
+                                          ╰
+Fail()
+=== output
+panic: out of cheese

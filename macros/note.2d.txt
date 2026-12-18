@@ -1,0 +1,37 @@
+=== source
+# Note! takes anything and makes no code at all: a comment that is a macro.
+# == macro
+     ▪ Note! ⎛wordsːverb…⎠ ───‣ ⎛code⎠ ⟵ ⌜ ⌟
+# == uses
+     Note! The verbs below are ordinary functions; the macros only add to them.
+                                          ╭
+                                          ┊ 1 ⟶
+     ▪ Factorial ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵      ┊ loop i over 1‥n    iff n is not negative
+                                          ┊    Note! multiply the output by each i
+                                          ┊    i ❪×❫⟶
+                                          ╰
+Factorial(5)
+=== trace
+call Note! 5:6
+seq words = | The | verbs | below | are | ordinary | functions | ; | the | macros | only | add | to | them | .
+emit 3
+end
+call Note! 9:48
+seq words = | multiply | the | output | by | each | i
+emit 3
+end
+=== expanded
+# Note! takes anything and makes no code at all: a comment that is a macro.
+# == macro
+
+# == uses
+
+                                          ╭
+                                          ┊ 1 ⟶
+     ▪ Factorial ⎛nːℤ⎠ ───‣ ⎛fːℤ⎠  ⟵      ┊ loop i over 1‥n    iff n is not negative
+                                          ┊
+                                          ┊    i ❪×❫⟶
+                                          ╰
+Factorial(5)
+=== output
+120 

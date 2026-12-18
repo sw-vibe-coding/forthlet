@@ -1,0 +1,55 @@
+=== source
+# Dbg! a b prints each variable's name and its value, like Rust's dbg!(a, b).
+# == macro
+                                          ╭
+                                          ┊ ⌜ gen do ⌟ ⟶
+     ▪ Dbg! ⎛varsːname…⎠ ───‣ ⎛code⎠ ⟵    ┊ for each v in vars
+                                          ┊    ⌜    "."" {v} = "" {{v}} . CR" ⌟ ⟶
+                                          ┊ ⌜ end ⌟ ⟶
+                                          ╰
+# == uses
+                                          ╭
+     ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵       ┊ loop while b ≠ 0
+                                          ┊    Dbg! a b
+                                          ┊    a , b ⟵ b , a ❪mod❫ b
+                                          ┊ a ⟶
+                                          ╰
+Gcd(48, 18)
+=== trace
+call Dbg! 12:48
+seq vars = | a | b
+emit 4
+row                                           ┊    gen do
+each v in vars
+bind v = a
+emit 6
+row                                           ┊    "."" a = "" {a} . CR"
+bind v = b
+emit 6
+row                                           ┊    "."" b = "" {b} . CR"
+emit 7
+row                                           ┊    end
+end
+=== expanded
+# Dbg! a b prints each variable's name and its value, like Rust's dbg!(a, b).
+# == macro
+
+# == uses
+                                          ╭
+     ▪ Gcd ⎛aːℤ  bːℤ⎠ ───‣ ⎛gːℤ⎠  ⟵       ┊ loop while b ≠ 0
+                                          ┊    gen do
+                                          ┊    "."" a = "" {a} . CR"
+                                          ┊    "."" b = "" {b} . CR"
+                                          ┊    end
+                                          ┊    a , b ⟵ b , a ❪mod❫ b
+                                          ┊ a ⟶
+                                          ╰
+Gcd(48, 18)
+=== output
+a = 48 
+b = 18 
+a = 18 
+b = 12 
+a = 12 
+b = 6 
+6 

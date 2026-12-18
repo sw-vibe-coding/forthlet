@@ -1,0 +1,92 @@
+=== source
+# Try! name try catch finally mints verb name: run try; if it throws n, run
+# catch with n; then run finally, either way. Throw! n raises error n.
+# == macro
+     ▪ Throw! ⎛errːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do "{err} THROW" end ⌟
+     ▪ Try! ⎛nameːname  tryːverb  catchːverb  finallyːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ['] {try} CATCH ?DUP IF {catch} THEN {finally} ⟧ ⌟
+# == support
+                                          ╭
+                                          ┊ gen do "."" checking"" CR" end
+     ▪ Check ⎛nːℤ⎠ ───‣ ⎛rːℤ⎠  ⟵          ┊ gen do "{n} 0= IF 42 THROW THEN" end
+                                          ┊ n ⟶
+                                          ┊ n ❪×❫⟶
+                                          ╰
+                                          ╭
+                                          ┊ gen do "."" trying"" CR" end
+     ▪ Risky ⎛⎠ ───‣ ⎛⎠  ⟵                ┊ gen do "5 Check . CR 0 Check . CR" end
+                                          ┊ gen do "."" not reached"" CR" end
+                                          ╰
+     ▪ Report ⎛errːℤ⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ." caught error " . CR ⟧
+     ▪ Cleanup ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ." cleanup runs either way" CR ⟧
+# == uses
+                                          ╭
+     ▪ Boom ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ Throw! 7
+                                          ╰
+     Try! Attempt Risky Report Cleanup
+     Try! Attempt2 Boom Report Cleanup
+Attempt()
+Attempt2()
+Check(7)
+=== trace
+call Throw! 22:45
+bind err = 7
+emit 4
+row      ▪ Boom ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ gen do "7 THROW" end
+end
+call Try! 24:6
+bind name = Attempt
+bind try = Risky
+bind catch = Report
+bind finally = Cleanup
+emit 5
+row      ▪ Attempt ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ['] Risky CATCH ?DUP IF Report THEN Cleanup ⟧
+end
+call Try! 25:6
+bind name = Attempt2
+bind try = Boom
+bind catch = Report
+bind finally = Cleanup
+emit 5
+row      ▪ Attempt2 ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ['] Boom CATCH ?DUP IF Report THEN Cleanup ⟧
+end
+=== expanded
+# Try! name try catch finally mints verb name: run try; if it throws n, run
+# catch with n; then run finally, either way. Throw! n raises error n.
+# == macro
+
+# == support
+                                          ╭
+                                          ┊ gen do "."" checking"" CR" end
+     ▪ Check ⎛nːℤ⎠ ───‣ ⎛rːℤ⎠  ⟵          ┊ gen do "{n} 0= IF 42 THROW THEN" end
+                                          ┊ n ⟶
+                                          ┊ n ❪×❫⟶
+                                          ╰
+                                          ╭
+                                          ┊ gen do "."" trying"" CR" end
+     ▪ Risky ⎛⎠ ───‣ ⎛⎠  ⟵                ┊ gen do "5 Check . CR 0 Check . CR" end
+                                          ┊ gen do "."" not reached"" CR" end
+                                          ╰
+     ▪ Report ⎛errːℤ⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ." caught error " . CR ⟧
+     ▪ Cleanup ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ." cleanup runs either way" CR ⟧
+# == uses
+                                          ╭
+     ▪ Boom ⎛⎠ ───‣ ⎛⎠  ⟵                 ┊ gen do "7 THROW" end
+                                          ╰
+     ▪ Attempt ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ['] Risky CATCH ?DUP IF Report THEN Cleanup ⟧
+     ▪ Attempt2 ⎛⎠ ───‣ ⎛⎠ ⟵ forth ⟦ ['] Boom CATCH ?DUP IF Report THEN Cleanup ⟧
+Attempt()
+Attempt2()
+Check(7)
+=== output
+trying
+checking
+25 
+checking
+caught error 42 
+cleanup runs either way
+
+caught error 7 
+cleanup runs either way
+
+checking
+49 
