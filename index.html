@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin
   href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.63.2/webfonts/JuliaMono-Regular.woff2">
-<link rel="stylesheet" href="style.css?v=3cb6b28">
+<link rel="stylesheet" href="style.css?v=cd7fed4">
 </head>
 <body>
 <header>
@@ -72,6 +72,13 @@
         <button id="reset">Reset</button>
       </span>
     </div>
+    <div id="allow-bar" hidden>
+      <span></span>
+      <span class="buttons">
+        <button class="yes">Allow</button>
+        <button class="no">Deny</button>
+      </span>
+    </div>
     <pre id="term" aria-live="polite"></pre>
     <div class="prompt"><span>›</span><input id="input" autocomplete="off"
       autocapitalize="off" spellcheck="false" aria-label="Forth input"></div>
@@ -85,6 +92,6 @@
   <a href="https://github.com/sw-vibe-coding/forthlet/blob/main/forth/PROVENANCE.md" target="_blank">Provenance</a><span class="sep">·</span>
   <span id="build" title="Built on this host, from this commit, at this time">Build</span>
 </footer>
-<script type="module" src="app.js?v=3cb6b28"></script>
+<script type="module" src="app.js?v=cd7fed4"></script>
 </body>
 </html>
