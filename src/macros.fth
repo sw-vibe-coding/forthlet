@@ -720,3 +720,29 @@ VARIABLE LB
     ." == 2. Expanded: each macro call replaced by the code it makes" CR .EXPANDED CR
   ELSE 2DROP ." == 2. Expanded: no macro calls, so the same as the source" CR CR THEN
   COMPILE-SHOW ;
+
+\ $. ( $0 -- ) a counted string or -: zero means "none" (an EACH op's
+\ optional index or sequence slot prints -).
+: $.  DUP 0= IF DROP ." -" ELSE COUNT TYPE THEN ;
+\ .KIND ( n -- ) a slot's declared kind, from KIND-NAME .. KIND-BLOCK.
+: .KIND ( n -- )
+  DUP 0 = IF ." name" ELSE DUP 1 = IF ." verb" ELSE DUP 2 = IF ." int"
+  ELSE DUP 3 = IF ." code" ELSE DUP 4 = IF ." text" ELSE ." block"
+  THEN THEN THEN THEN THEN DROP ;
+\ MACROS ( -- ) every minted macro's name, in minting order.
+: MACROS  #MACS @ 0 ?DO I CELLS MACS + @ M.NAME COUNT TYPE SPACE LOOP CR ;
+\ .MACRO ( "name" -- ) one macro: its slots (name and kind) and its ops
+\ (EMIT: the quote and where it came from; EACH: element, index, sequence
+\ and the op the loop's rows fold into).
+: .MACRO ( "name" -- )
+  WORD COUNT MACRO DUP 0= IF DROP ." not a macro" CR EXIT THEN
+  DUP M.NAME COUNT TYPE ." : " DUP M.#SL . ." slots, " DUP M.#OPS . ." ops" CR
+  DUP M.#SL 0 ?DO DUP I M.SL DUP @ COUNT TYPE SPACE CELL+ @ .KIND CR LOOP
+  DUP M.#OPS 0 ?DO
+    DUP I M.OP DUP @ 1 = IF
+      ."   quote: " CELL+ @ DUP @ OVER CELL+ @ TYPE
+      ."   (from row " DUP 2 CELLS + @ . ." col " DUP 3 CELLS + @ . ." )" CR DROP
+    ELSE DUP @ 2 = IF
+      ."   each " DUP CELL+ @ $. SPACE DUP 2 CELLS + @ $. ."  in " DUP 3 CELLS + @ $. ."   after-op " DUP 4 CELLS + @ . CR DROP
+    ELSE ."   code " @ . CR DROP THEN THEN
+  LOOP DROP ;
