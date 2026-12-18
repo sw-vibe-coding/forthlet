@@ -1,9 +1,14 @@
-# Templating. A macro's name ends in ?, when minted and when used. It runs
+# Templating. A macro's name ends in !, when minted and when used. It runs
 # at compile time; each ⌜ … ⌝ quote is a template whose {holes} are filled
-# in, and ⟶ adds the filled-in code to the macro's output.
+# in, and ⟶ adds the filled-in code to the macro's output. Here one call
+# mints an accessor per field: point.y(p) is the address of p's y cell.
                                                         ╭
      ▪ Fields! ⎛shapeːname  fieldsːname…⎠ ───‣ ⎛code⎠ ⟵ ┊ for each f , i in fields
-                                                        ┊    ⌜ ▪ {shape}.{f} ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ p ❪+❫ {i} cells ⌝ ⟶
+                                                        ┊    ⌜ ▪ {shape}.{f} ⎛pːaddr⎠ ───‣ ⎛aːaddr⎠ ⟵ forth ⟦ {i} CELLS + ⟧ ⌝ ⟶
                                                         ╰
 
      Fields! point x y color
+
+point.x(1000)
+point.y(1000)
+point.color(1000)

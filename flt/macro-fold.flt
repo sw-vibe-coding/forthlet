@@ -14,8 +14,18 @@
                                                    ┊    x ❪{op}❫⟶
                                                    ╰                ⌝
 
-     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⟵ {f} ⊳ {g} ⌝
+# Compose! name f g: name runs f, then g, on one number.
+     ▪ Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵  ⌜ ▪ {name} ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ {f} {g} ⟧ ⌝
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
 
      Fold! Sum + 0
      Fold! Product × 1
      Compose! Fourth Square Square
+
+# Expand! shows what a call makes, and defines nothing.
+     Expand! Compose! Eighth Fourth Square
+
+Sum(1, 2, 3, 4)
+Product(1, 2, 3, 4)
+Fourth(3)
