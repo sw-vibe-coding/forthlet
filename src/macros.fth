@@ -692,19 +692,20 @@ VARIABLE FOUND
 \ ---- Views ---------------------------------------------------------------------------
 \ MACROS ( -- ) list the 2D macros known now (minted by any compile in this
 \ session), each with its signature: what Expand! and a call can use.
+\ .MACRO name (below) shows one in full: its slots and its program.
 \ Forth macros are ordinary words: WORDS lists them with the rest.
 : .KIND-SHORT ( k -- )
   DUP KIND-NAME = IF DROP ." name" EXIT THEN  DUP KIND-VERB = IF DROP ." verb" EXIT THEN
   DUP KIND-INT = IF DROP ." ℤ" EXIT THEN  DUP KIND-TEXT = IF DROP ." text" EXIT THEN
   KIND-BLOCK = IF ." block" ELSE ." code" THEN ;
-: .MACRO ( m -- )
+: .SIGNATURE ( m -- )
   DUP M.NAME $TYPE ."  ⎛"
   DUP M.#SL 0 ?DO I IF ."   " THEN DUP I M.SL DUP @ $TYPE ." ː" DUP CELL+ @ DUP .KIND-SHORT
     KIND-BLOCK = IF DROP ELSE 2 CELLS + @ IF ." …" THEN THEN LOOP
   DROP ." ⎠ ───‣ ⎛code⎠" ;
 : MACROS
   #MACS @ 0= IF ." no macros yet: compile a file that mints one (▪ Name! …)" CR EXIT THEN
-  #MACS @ 0 ?DO I CELLS MACS + @ .MACRO CR LOOP ;
+  #MACS @ 0 ?DO I CELLS MACS + @ .SIGNATURE CR LOOP ;
 VARIABLE LB
 \ .EXPANDED ( addr u -- ) a text, with at most one blank row in a row.
 : .EXPANDED
@@ -724,25 +725,18 @@ VARIABLE LB
 \ $. ( $0 -- ) a counted string or -: zero means "none" (an EACH op's
 \ optional index or sequence slot prints -).
 : $.  DUP 0= IF DROP ." -" ELSE COUNT TYPE THEN ;
-\ .KIND ( n -- ) a slot's declared kind, from KIND-NAME .. KIND-BLOCK.
-: .KIND ( n -- )
-  DUP 0 = IF ." name" ELSE DUP 1 = IF ." verb" ELSE DUP 2 = IF ." int"
-  ELSE DUP 3 = IF ." code" ELSE DUP 4 = IF ." text" ELSE ." block"
-  THEN THEN THEN THEN THEN DROP ;
-\ MACROS ( -- ) every minted macro's name, in minting order.
-: MACROS  #MACS @ 0 ?DO I CELLS MACS + @ M.NAME COUNT TYPE SPACE LOOP CR ;
 \ .MACRO ( "name" -- ) one macro: its slots (name and kind) and its ops
 \ (EMIT: the quote and where it came from; EACH: element, index, sequence
 \ and the op the loop's rows fold into).
 : .MACRO ( "name" -- )
   WORD COUNT MACRO DUP 0= IF DROP ." not a macro" CR EXIT THEN
   DUP M.NAME COUNT TYPE ." : " DUP M.#SL . ." slots, " DUP M.#OPS . ." ops" CR
-  DUP M.#SL 0 ?DO DUP I M.SL DUP @ COUNT TYPE SPACE CELL+ @ .KIND CR LOOP
+  DUP M.#SL 0 ?DO DUP I M.SL DUP @ COUNT TYPE SPACE CELL+ @ .KIND-SHORT CR LOOP
   DUP M.#OPS 0 ?DO
     DUP I M.OP DUP @ 1 = IF
       ."   quote: " CELL+ @ DUP @ OVER CELL+ @ TYPE
       ."   (from row " DUP 2 CELLS + @ . ." col " DUP 3 CELLS + @ . ." )" CR DROP
     ELSE DUP @ 2 = IF
-      ."   each " DUP CELL+ @ $. SPACE DUP 2 CELLS + @ $. ."  in " DUP 3 CELLS + @ $. ."   after-op " DUP 4 CELLS + @ . CR DROP
+      ."   each " DUP CELL+ @ $. SPACE DUP 2 CELLS + @ $. ."  in " 2DUP 3 CELLS + @ M.SL @ COUNT TYPE ."   after-op " DUP 4 CELLS + @ . CR DROP
     ELSE ."   code " @ . CR DROP THEN THEN
   LOOP DROP ;

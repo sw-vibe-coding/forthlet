@@ -1,4 +1,4 @@
-no host calls here: proc.run echo hello from the shell; exit 3
+no host service proc.run in the browser
 -1 
 0 
 0 

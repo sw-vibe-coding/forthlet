@@ -22,6 +22,14 @@ fn session(src: &[u8]) -> String {
         match code {
             2 => continue,
             0 => break,
+            // A parked host call (status 4): answered as the browser's worker
+            // does (pages/forthlet-worker.js) for every service but net.get,
+            // which it fetches; no example here asks for it.
+            4 => {
+                let req = vm.take_host_request().unwrap_or_default();
+                let service = req.split(' ').next().unwrap_or_default().to_string();
+                vm.answer_host(3, format!("no host service {service} in the browser").into_bytes());
+            }
             c => panic!("status {c}: {}", String::from_utf8_lossy(&out)),
         }
     }
