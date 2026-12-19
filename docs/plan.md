@@ -320,6 +320,74 @@ Candidate steps:
 - tuple pattern dispatch
 - recoverable error tagged tuples such as `Ok` and `Err`
 
+## Deferred: `ENUMS`, list the enum types (after the demo, weekend of 2026-12-19)
+
+Decided on 2026-12-18: build it the proper way (each enum records itself),
+not by guessing from names; implement only after the demo.
+
+**Goal.** `ENUMS` lists every enum type made in this session with its
+members, for both kinds of enum:
+
+```
+ENUMS
+color: red green blue
+pet: cat dog
+LIGHT: RED GREEN YELLOW
+```
+
+Today the only ways are to read `.REGISTRY` or `WORDS` and spot the
+`TYPE.count` verbs. A scan for names ending in `.count` was rejected: it
+is a guess (any verb named `….count` would match), and it misses the Forth
+`ENUM:`, which makes `#LIGHT`.
+
+**Design.**
+
+- **A table of enums.** `+ENUM ( addr u count-xt print-xt -- )` records a
+  type: its name, and the words that give its count and print a member.
+  `ENUMS` walks the table. For each type it prints the name, then calls
+  print for 0 … count−1, so the members come from the enum's own words and
+  are never stored twice. Recording a name again replaces its entry, which
+  is what re-running `Enum! pet …` should do. Reset clears it, as it does
+  the dictionary.
+- **Where it lives:** `forth/lib/core/meta.fth`, next to `GEN{` and
+  `GEN-EVAL`, the Forth macro support. Both enum kinds can then use it,
+  and the Forth `ENUM:` works without the 2D front end. The table is a
+  few words and one small buffer. If even that is too much in the boot
+  dictionary, the alternative is `tools.fth`, with `Enum!` and `ENUM:`
+  loading it.
+- **The 2D `Enum!`** (`examples/macro-enum.flt`, and its copies in
+  `examples/macros/enum*.flt` and `enum-app.flt`) gets one more quote.
+  It emits a top-level `gen` block (from step 34, a `gen do … end` at the
+  left margin), which runs as the expansion compiles:
+  `gen do "S"" {t}"" ' {t}.count ' {t}.print +ENUM" end`
+- **The Forth `ENUM:`** (`pages/examples/10-macro-enum.fth`) gets the
+  same, in Forth: `S" {0}" ' #{0} ' .{0} +ENUM`, through one more
+  `GEN-EVAL`.
+
+**Risks to check.**
+
+- **A top-level `gen` emitted by a quote:** so far top-level `gen` has
+  only been written by hand. Check that a quote at the left margin expands
+  and runs in order (after the `.count` and `.print` verbs it names).
+- **`'` of a minted verb** gives the registry entry; executing that runs
+  the verb, so the count and print xts work. `'` does not fail on a
+  missing word, so `+ENUM` should check that its xts are not 0.
+
+**Tests and docs.**
+
+- **A new test:** compile `macro-enum.flt`, then `Enum! pet cat dog`, then
+  `ENUMS`, and expect `color: red green blue` and `pet: cat dog`. Also run
+  the Forth `ENUM:` example and expect `LIGHT: …` and `DAY: …`.
+- **Re-bless the outputs this changes:** `fixtures/stages-macro-enum.out`,
+  `pages/examples/10-macro-enum.out` (`.MACRO Enum!` gains a quote), and
+  the Macros page data (`scripts/macro-pages.sh`, for the Enum entries).
+- **Update the docs:** `docs/macros-user-guide.md` (the `Enum!` section,
+  and the 3.10 views table: `MACROS`, `.MACRO`, `ENUMS`),
+  `docs/flt-vs-fth.md` (the views row) and the demo examples' trailing
+  hints.
+
+**Cost:** about 30–45 minutes, plus a republish of the live demo.
+
 ## Planning Backlog From Ideas
 
 Keep these items visible until promoted into a saga:
