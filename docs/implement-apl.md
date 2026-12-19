@@ -6,6 +6,11 @@ explains what is there today and plans the next layer: arrays of any
 rank (matrices and beyond), `⍴` for shape and reshape, and the operators
 worth adding next. None of the plan is implemented yet.
 
+[apl-from-xetal.md](apl-from-xetal.md) revisits the valence
+(monadic, dyadic, niladic) and axis questions below with ideas from
+X_eTaL: one arity per verb, the leading axis by default, and an
+explicit `Verb[k]` axis specifier.
+
 ## 1. Why APL fits Forthlet
 
 APL and Forth are both small languages of composable words, and both
