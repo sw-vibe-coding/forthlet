@@ -1,0 +1,1 @@
+Done on the step-038-desktop-tauri lane: demo/app terminal compiles one-row definitions (▪ rows) as 2D source, like the CLI REPL; rebased into main by PR #1.

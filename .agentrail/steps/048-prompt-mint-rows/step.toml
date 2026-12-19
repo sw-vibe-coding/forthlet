@@ -1,8 +1,9 @@
 number = 48
 slug = "prompt-mint-rows"
-status = "pending"
+status = "completed"
 description = "User request: the desktop/live-demo terminal rejected ▪ one-row definitions..."
 role = "meta"
 context_files = []
 created_at = "2026-12-18T11:28:50"
-commits = ["d020b497445142f7b1415395b893e47be24f1b01"]
+completed_at = "2026-12-18T17:33:07"
+commits = ["46acdf485b40c9455957e78b17068bb04d5ca60f"]

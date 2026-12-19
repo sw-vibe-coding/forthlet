@@ -1,0 +1,1 @@
+Done on the step-038-desktop-tauri lane: MACROS lists minted macros, .MACRO name dumps one; rebased into main by PR #1. d8f1cb3 merged it with main's MACROS (signatures) after both lanes defined it.

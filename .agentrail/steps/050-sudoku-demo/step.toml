@@ -1,4 +1,4 @@
-number = 45
+number = 50
 slug = "sudoku-demo"
 status = "pending"
 description = "A Sudoku solver in Tuplet: the puzzle as a 2D grid in the source, macros gene..."

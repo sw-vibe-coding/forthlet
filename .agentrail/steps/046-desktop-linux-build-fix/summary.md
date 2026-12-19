@@ -1,0 +1,1 @@
+Done on the step-038-desktop-tauri lane: fixed the first desktop app build (builder entry run collided with the run command); rebased into main by PR #1.

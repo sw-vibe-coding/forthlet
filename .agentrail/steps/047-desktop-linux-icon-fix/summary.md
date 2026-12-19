@@ -1,0 +1,1 @@
+Done on the step-038-desktop-tauri lane: generated the icon set from the dragon (placeholders crashed the Linux app); fixed the icon command path in docs; rebased into main by PR #1.

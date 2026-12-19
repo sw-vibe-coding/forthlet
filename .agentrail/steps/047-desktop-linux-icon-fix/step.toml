@@ -1,8 +1,9 @@
 number = 47
 slug = "desktop-linux-icon-fix"
-status = "pending"
+status = "completed"
 description = "User request: ./target/release/forthlet-desktop panicked in gdk-pixbuf (data...."
 role = "meta"
 context_files = []
 created_at = "2026-12-18T10:52:44"
-commits = ["cdfb60627b5d780e382b93d555cf9f25854008c5"]
+completed_at = "2026-12-18T17:33:07"
+commits = ["c239ed0eb7f5e5ad798e94692011b85ec9bf08d4"]
