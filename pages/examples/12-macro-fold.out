@@ -25,3 +25,9 @@ Honours: 2
 | : FOURTH SQ SQ ;
 | : TEST-FOURTH 2 FOURTH 16 CHECK 3 FOURTH 81 CHECK -1 FOURTH 1 CHECK ;
 ok ok ok 
+| ▪ Eighth ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ Fourth Square ⟧
+10 
+24 
+81 
+Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠
+Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠

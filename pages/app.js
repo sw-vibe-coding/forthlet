@@ -57,7 +57,12 @@ worker.onmessage = (e) => {
     write(m.text);
     if (capture !== null) capture += m.text;
   }
-  else if (m.type === "echo") write(m.text + " ", "echo");
+  else if (m.type === "echo") {
+    // An example (or you) loaded the 2D front end: do not load it again
+    // (that would empty its tables, such as the minted macros).
+    if (/^\s*INCLUDE\s+tuplet\.fth\s*$/i.test(m.text)) tupletLoaded = true;
+    write(m.text + " ", "echo");
+  }
   else if (m.type === "status") {
     if (m.status === "booting") booting = true;
     if (m.status === "ready" && booting) {
