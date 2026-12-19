@@ -9,7 +9,8 @@ written; Forth's stack can't show either.** This document looks at how
 statically typed APL-family language by the same author, settles these
 questions, and proposes how each idea could be expressed in Forthlet.
 
-It is a design note. Nothing in it is built yet. The X_eTaL rules are
+It is a design note. Nothing in it is built yet, except the prototype
+of section 9 ([`examples/apl360.fth`](../examples/apl360.fth)). The X_eTaL rules are
 cited by their numbers in X_eTaL's `docs/lang-choices.md` (F
 functions, L lambdas, A arrays and axes, D decorations, TR trains); the
 explanations are in its `docs/all-about-functions.md` and
@@ -25,9 +26,10 @@ explanations are in its `docs/all-about-functions.md` and
 6. [Proposals: the remaining limits](#6-proposals-the-remaining-limits)
 7. [Calls with zero, one, two or more arguments](#7-calls-with-zero-one-two-or-more-arguments)
 8. [Partial application and composition](#8-partial-application-and-composition)
-9. [What not to borrow](#9-what-not-to-borrow)
-10. [One expression, four ways](#10-one-expression-four-ways)
-11. [Changes to the plan in implement-apl.md](#11-changes-to-the-plan-in-implement-aplmd)
+9. [A historical APL inside Forthlet](#9-a-historical-apl-inside-forthlet)
+10. [What not to borrow](#10-what-not-to-borrow)
+11. [One expression, four ways](#11-one-expression-four-ways)
+12. [Changes to the plan in implement-apl.md](#12-changes-to-the-plan-in-implement-aplmd)
 
 ---
 
@@ -731,7 +733,7 @@ The verb a hole-call makes takes its inputs in the order of the holes.
 
 X_eTaL gets the same effect from currying (`u:m_inus 10`, `('-)_ 10`,
 section 2). Holes keep it explicit, work on any slot rather than only
-the first, and suit tuple signatures; currying stays out (section 9).
+the first, and suit tuple signatures; currying stays out (section 10).
 
 ### 8.2 Level 1: everything known before the program runs
 
@@ -832,7 +834,306 @@ Changes needed:
 6. **Later, for level 3:** verb types in signatures, closure records,
    and `CALL`.
 
-## 9. What not to borrow
+## 9. A historical APL inside Forthlet
+
+Sections 4 to 8 adapt APL's ideas to Forthlet's two surfaces, Tuplet
+calls and postfix Forth. This section asks the opposite question: how
+can Forthlet host a historical APL, APL\360 (1966) or APLSV (1973),
+**as it was written**, so that a user can paste a line of APL and run
+it? It needs three things:
+
+1. a value that knows its own shape;
+2. a way to mint a glyph such as `⍴` with both its meanings, monadic
+   and dyadic, and pick the right one at each use;
+3. a parser that reads APL right to left and lowers it to postfix
+   Forth.
+
+All three are prototyped in [`examples/apl360.fth`](../examples/apl360.fth)
+(about 460 lines of Forth, loaded with `INCLUDE` or named on the command
+line). Every transcript below was run on the current build with
+[`scripts/apl360-demo.sh`](../scripts/apl360-demo.sh), which replays
+[`examples/apl360-demo.txt`](../examples/apl360-demo.txt) and compares
+the output with
+[`examples/apl360-demo.out`](../examples/apl360-demo.out).
+
+### 9.1 The answer in one paragraph
+
+**In APL the valence of a glyph is a fact about the text, not the
+stack.** A function is dyadic exactly when a value stands on its left:
+a number, a name or a closing parenthesis. Anything else on its left,
+such as `(`, `←`, another function or the start of the line, makes it
+monadic. So an ambivalent glyph is minted as **one table entry that
+holds two ordinary Forth words**, and the parser, which sees the token
+on the left, chooses one of them while it lowers the line. Nothing is
+decided at run time, and nothing is guessed. This is section 3's rule
+again: "in syntax where the count is written down, a name may choose
+between meanings". APL text always writes the count down.
+
+### 9.2 Values: an array that knows its shape
+
+Inside the APL island every value is an array with a header: the rank,
+then each dimension, then the elements in row-major order. A scalar is
+rank 0 with one element.
+
+```
+[rank][d1]..[dr][x0][x1]..       2 3⍴⍳6  is  [2][2][3][1][2][3][4][5][6]
+```
+
+This removes limitation V3 (a number and an array look alike) inside
+the island, without the tag of 6.1: every cell the APL code sees is an
+array address, so there is nothing to confuse it with. Arrays are never
+changed after they are made, which keeps memory simple:
+
+- results go to a **scratch arena** that is emptied before each line;
+- **assignment copies** the value into the **workspace**;
+- between lines, when the workspace is half full, the live values (those
+  held by names) are copied out to the empty scratch arena and back. It
+  is a two-space collector with nothing to fix up but the names, because
+  an array never points to another array. A glider runs 1,000
+  generations of Life in a 40,000-cell workspace.
+
+### 9.3 Minting an ambivalent glyph
+
+A scalar function is written once, on cells. `SCALAR1` and `SCALAR2`
+mint the array-level word from it, with APL's scalar extension and
+`LENGTH ERROR` or `RANK ERROR` for shapes that do not match:
+
+```forth
+' -      SCALAR2 Minus     ' NEGATE SCALAR1 Negate
+```
+
+A glyph then names its two meanings in one line. `_` marks a meaning
+the glyph does not have. The last column is the cell-level word that
+operators (`/`, `\`, `∘.`) use:
+
+```forth
+\     glyph  monadic       dyadic      cell
+GLYPH -      Negate        Minus       -
+GLYPH ⍴      Shape         Reshape     _
+GLYPH ⌽      Reverse       Rotate      _
+GLYPH =      _             Equal       EQ
+GLYPH /      _             Compress    _
+```
+
+This is the `Valence!` of 4.2, or the family of 7.2, in its simplest
+form. The members are ordinary Forth words, so postfix code calls them
+by name, with no glyph and no ambiguity:
+
+```
+6 SCALAR Iota 2 SCALAR SWAP Rotate DISPLAY        3 4 5 6 1 2
+```
+
+A user mints a new glyph the same way. APL's `*` is power:
+
+```forth
+: POW ( a b -- a^b ) 1 SWAP 0 ?DO OVER * LOOP NIP ;
+' POW SCALAR2 Power
+GLYPH * _ Power POW
+```
+
+```
+APL 2*⍳5             2  4  8 16 32
+APL *2               SYNTAX ERROR: * has no monadic meaning
+```
+
+**Why a table, not a Forth word named `⍴`?** Forth's dictionary is one
+namespace, and `+ - = < / ,` are already Forth words that the rest of
+the system relies on. The glyph table is the APL island's own
+namespace. Its entries name Forth words, so `SEE Reshape` and the
+lowered code stay readable Forth.
+
+**Why not a run-time valence flag?** Section 7.3's presence mask would
+work, but it adds a cell and a branch to every call, and APL text never
+needs it: the left argument is always visible to the parser.
+
+### 9.4 The right-to-left parser
+
+The line is first split into tokens: numbers (with `¯` for negative),
+names, single glyphs (one UTF-8 character each), `(`, `)` and `←`.
+`⍝` starts a comment. The parser then reads the tokens **from the
+right**, and writes Forth in the same order it reads. That is APL's
+order of evaluation: in `A f B` the right argument `B` is computed
+before the left one, so it lowers to
+
+```
+B  A  SWAP  f₂            \ f₂ is the glyph's dyadic word, ( left right -- z )
+```
+
+The whole grammar, read from the right:
+
+| Seen, from the right | Lowered Forth | Rule |
+|---|---|---|
+| numbers side by side `1 0 1` | `1 0 1 3 VEC` (one number: `5 SCALAR`) | a strand is one value |
+| a name `X` | `$X GET` | a name with no value is a `VALUE ERROR` before the line runs |
+| `( … )` | the inside, lowered by the same parser | |
+| `X←` | `$X SET` | the value stays on the stack, so `(X←3)+1` is 4 |
+| a value, then `f` | `A SWAP f₂` | dyadic |
+| anything else, then `f` | `f₁` | monadic |
+| `f/` or `f\` | `['] cell REDUCE` or `SCAN` | `/` after a function is an operator |
+| a value, then `/` | `A SWAP Compress` | `/` after a value is a function |
+| `∘.f` | `A SWAP ['] cell OUTER` | dyadic only |
+
+The two `/` rows are the same token-to-the-left rule that decides
+valence. A left argument is a single value (a strand, a name or a
+parenthesis), and a right argument is everything to the right. That is
+APL's "long right scope" with no precedence table.
+
+`)LOWER` shows the Forth before it runs. Each line becomes one
+`:NONAME` word, compiled, run once and then forgotten (`HERE` is put
+back):
+
+```
+      +/⍳10
+| :NONAME 10 SCALAR Iota ['] + REDUCE ;
+55
+      1 0 1/⍳3
+| :NONAME 3 SCALAR Iota 1 0 1 3 VEC SWAP Compress ;
+1 3
+      (⍳3)∘.×⍳4
+| :NONAME 4 SCALAR Iota 3 SCALAR Iota SWAP ['] * OUTER ;
+ 1  2  3  4
+ 2  4  6  8
+ 3  6  9 12
+```
+
+Reduce and scan fold from the right, as APL's do, so `-/⍳3` is 2 here
+(V7 in section 1), and a result is printed the APL way: `¯` for
+negatives, a matrix by rows, columns aligned. A line whose last step is
+an assignment prints nothing.
+
+### 9.5 Pasting Conway's Life
+
+The Life one-liner most people have seen is Dyalog APL's, from John
+Scholes's video:
+
+```
+life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵}
+```
+
+It is not APL\360. It uses a dfn (`{…}` with `⍵`, Dyalog), enclose
+(`⊂`) and mix (`↑`), which need APL2's nested arrays, and an outer
+product whose function is rotate. Pasted into the prototype, it is
+refused with the reason, rather than misread:
+
+```
+      life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵}
+SYNTAX ERROR: {⍵} is a dfn (Dyalog APL, 1990s); APL\360 defines functions with ∇
+```
+
+The same rule fits on one APL\360 line, with flat arrays. Summing a
+board with its left and right rotations, and then that sum with its up
+and down rotations, counts each cell's 3 × 3 block, the cell included;
+a cell is then alive if the count is 3, or if it is alive and the count
+is 4. That is Dyalog's `3 4=` and `1 ⍵∨.∧` with ordinary scalar
+functions:
+
+```
+L←(3=S)∨L∧4=S←T+(1⊖T)+¯1⊖T←L+(1⌽L)+¯1⌽L
+```
+
+Read it from the right: `T` is assigned first, then `S` from `T`, then
+`4=S` and `L∧`, and only then the parenthesised `(3=S)` on the left,
+which uses the `S` just assigned. This works only because evaluation
+really is right to left, and the lowering keeps it so. Pasted into a
+session (`APL-SESSION`, then one APL line per input line, `)OFF` to
+leave), with a glider on a 6 × 6 torus:
+
+```
+      L←6 6⍴0 1 0 0 0 0 0 0 1 0 0 0 1 1 1 0 0 0,18⍴0
+      L
+0 1 0 0 0 0
+0 0 1 0 0 0
+1 1 1 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+      )LOWER
+      L←(3=S)∨L∧4=S←T+(1⊖T)+¯1⊖T←L+(1⌽L)+¯1⌽L
+| :NONAME $L GET -1 SCALAR SWAP Rotate $L GET 1 SCALAR SWAP Rotate SWAP Plus $L GET SWAP Plus $T SET -1 SCALAR SWAP RotateFirst $T GET 1 SCALAR SWAP RotateFirst SWAP Plus $T GET SWAP Plus $S SET 4 SCALAR SWAP Equal $L GET SWAP And $S GET 3 SCALAR SWAP Equal SWAP Or $L SET ;
+      )LOWER
+      L
+0 0 0 0 0 0
+1 0 1 0 0 0
+0 1 1 0 0 0
+0 1 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+```
+
+Three more generations (the same line pasted three times) move the
+glider one cell down and to the right:
+
+```
+      L
+0 0 0 0 0 0
+0 0 1 0 0 0
+0 0 0 1 0 0
+0 1 1 1 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+```
+
+From the Forth prompt a single line also works without a session:
+`APL +/,L` prints `5`. On a 20 × 20 board a generation takes about
+4 ms (1,000 generations in 4.4 s).
+
+### 9.6 Errors are APL's, and never guesses
+
+| Input | Output |
+|---|---|
+| `=3` | `SYNTAX ERROR: = has no monadic meaning` |
+| `2+` | `SYNTAX ERROR: + needs a right argument` |
+| `1 2 3+4 5` | `LENGTH ERROR` |
+| `7÷2` | `DOMAIN ERROR` (integers only, so an inexact quotient is refused) |
+| `Y` (never assigned) | `VALUE ERROR: Y` |
+| `'abc'`, `X[2]`, `+.×` | `NONCE ERROR: …` (APL's "not implemented here") |
+| `⊂`, `⍨`, `{⍵}` | `SYNTAX ERROR` naming the later APL the glyph belongs to |
+
+Errors are `THROW`n and caught once per line, so a failed line leaves the
+workspace and the stacks as they were.
+
+### 9.7 What a later step would add
+
+| Feature | How it fits this design |
+|---|---|
+| **∇ functions** (`∇Z←A LIFE B`) | APL\360 parses `F X` differently when `F` is a function, so names need a class. A ∇ header fixes the valence (niladic, monadic or dyadic), and the function is entered in the glyph table under its name, as an entry with one meaning. Ambivalence stays a property of primitives, as in APL\360. |
+| **Axis brackets** `⌽[1]`, `+/[1]` | the `[k]` specifier of 5.2, with `AXIS` of 5.3 |
+| **Inner product** `+.×`, `∨.∧` | one more operator row: `['] g ['] f INNER` |
+| **Characters and indexing** | a type cell in the header (6.1's tag) |
+| **Dyalog's Life** | dfns lower to `:NONAME` with `⍺` and `⍵` as locals; a dfn is ambivalent, and `⍺←0` is the default of 7.2. The nesting it uses (`⊂`, `↑`, `∘.⌽`) can be the rank trick of 5.4, `Rotate[1 2](V[-1 0 1], board)`, which gives a 3 × 3 × n × m array instead of nine boxes. |
+| **A Tuplet spelling** | `apl ⟦ L←(3=S)∨L∧4=S←… ⟧` beside `forth ⟦ … ⟧`: the same parser, run as a macro, so `--stages` shows the lowered Forth. |
+
+### 9.8 Design rationale and the -ilities
+
+- **Usability.** The user pastes APL as it was printed in 1970s
+  manuals, with the APL character set (Forthlet's source is already
+  UTF-8). Errors carry APL's names.
+- **Understandability and traceability.** Each APL line becomes one
+  ordinary Forth word, and `)LOWER` prints it. Every array-level
+  word is a named Forth word that can be tested postfix.
+- **Reliability.** Valence comes from the tokens; shapes are checked;
+  an unsupported glyph is refused by name. Nothing silently takes
+  "whatever cell is below", which was V1's failure in section 1.
+- **Maintainability.** A scalar function is one cell-level word and one
+  `SCALAR2` line; a glyph is one `GLYPH` line. The parser has no
+  per-glyph code.
+- **Upgradability.** The dialect is data: APL2 or Dyalog glyphs move
+  from the refusal list to the table as they are built.
+- **Performance.** Valence costs nothing at run time. Scalar functions
+  call their cell word through `EXECUTE` once per element; 5.3's
+  specialisation by macro is the next step if that matters.
+- **Reproducibility.** `scripts/apl360-demo.sh` replays the session and
+  compares it with the recorded output; `--record` updates it.
+- **Limits, stated:** integers only (Forthlet cells), rank 0 to 2, no
+  characters, indexing, axes, ∇ functions or inner product; the
+  workspace is 40,000 cells.
+
+**Relation to section 10.** Section 10 advises against making Forthlet
+itself right to left. This does not contradict it: APL is hosted as a
+quoted language that lowers to postfix, the way inline Forth is hosted
+in Tuplet, and Forthlet's own syntax is unchanged.
+
+## 10. What not to borrow
 
 - **Currying.** X_eTaL builds a two-argument function from one-argument
   ones. Forthlet's verbs take tuples, which is X_eTaL's own convention
@@ -841,7 +1142,9 @@ Changes needed:
   (8.1) give partial application on any slot instead.
 - **Right-to-left juxtaposition.** Postfix is already one uniform rule
   with no precedence, the benefit X_eTaL wants from right-to-left.
-  `5 ⍳ +/` and `+/ ⍳ 5` are the same idea mirrored.
+  `5 ⍳ +/` and `+/ ⍳ 5` are the same idea mirrored. (Section 9 hosts
+  APL\360 as a quoted language that lowers to postfix; Forthlet's own
+  syntax stays postfix.)
 - **Full type inference.** The registry counts cells, and 6.1 adds one
   type distinction. A Hindley–Milner checker is far beyond what a
   ~2,100-line front end in Forth should carry.
@@ -851,7 +1154,7 @@ Changes needed:
   typography-out answers Forthlet's "source can't be fully ASCII" gap,
   and is worth a separate note. It is not needed for valence or axes.
 
-## 10. One expression, four ways
+## 11. One expression, four ways
 
 The X_eTaL lines follow its documentation; they were not run here. The
 "today" line was run on the current build.
@@ -874,7 +1177,7 @@ And row sums of a 2 × 3 matrix (`6 15`):
 | Forthlet, proposed (Tuplet) | `+/[2](⍴(2 3, ⍳(6)))` |
 | Forthlet, proposed (Forth) | `V[ 2 3 ] 6 ⍳ ⍴ +/[2] ⎕` |
 
-## 11. Changes to the plan in implement-apl.md
+## 12. Changes to the plan in implement-apl.md
 
 Against its section 6 order:
 
@@ -897,12 +1200,15 @@ New work items, each its own step:
 
 - the lexer: APL glyphs as names (6.3), `[k]` after a verb (5.2), and
   strands inside call arguments (6.4);
-- nested calls in Tuplet syntax (V8), needed by 4.2 and section 10;
+- nested calls in Tuplet syntax (V8), needed by 4.2 and section 11;
 - call shapes (section 7): families keyed by shape list (7.2, 7.6),
   `()` placeholders and `ℤ?` slots (7.3), defaults, and `T*` lists
   lowered to arrays (7.6); this replaces the `Valence!` macro of 4.2;
 - the effect flag (4.3), the scalar prelude (6.2), derived functions
   on first use (6.3), and the train macros (6.6).
+- a hosted APL\360 (section 9): ∇ functions with a name class, axis
+  brackets and inner product on the prototype in
+  `examples/apl360.fth`, then `apl ⟦ … ⟧` in Tuplet;
 - partial application and composition (section 8): `◌` holes, level 1
   specialisation by macros, then level 2 lambda lifting; closures
   (level 3) wait for array memory management.
