@@ -320,7 +320,7 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
 
 ## Documentation
 
-- [`docs/ftl-vs-fth.md`](docs/ftl-vs-fth.md): macros two ways, traditional
+- [`docs/flt-vs-fth.md`](docs/flt-vs-fth.md): macros two ways, traditional
   Forth slots and text templates vs Tuplet 2D macros, with pros and cons.
 - [`docs/rationale.md`](docs/rationale.md): why Forthlet exists, what it
   adds to Forth, and where it breaks with tradition
