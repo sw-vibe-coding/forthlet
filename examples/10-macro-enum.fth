@@ -89,3 +89,4 @@ VARIABLE ANN-WON  0 ANN-WON !
 INCLUDE tuplet.fth
 FLT tuplet/macro-enum.flt TUPLET
 MACROS
+.MACRO Enum!

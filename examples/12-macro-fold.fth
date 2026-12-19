@@ -89,3 +89,4 @@ TEST-FOURTH CR
 INCLUDE tuplet.fth
 FLT tuplet/macro-fold.flt TUPLET
 MACROS
+.MACRO Fold!
