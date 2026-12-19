@@ -36,3 +36,14 @@ Ann 4 Bob 3
 0 
 green
 Enum! ⎛tːname  namesːname…⎠ ───‣ ⎛code⎠
+Enum!: 2 slots, 6 ops
+t name
+names name
+  each n i in names  after-op 3 
+  quote: ▪ {n} ⎛⎠ ───‣ ⎛vːℤ⎠ ⟵ forth ⟦ {i} ⟧  (from row 7 col 61 )
+  quote: gen do "{v} {i} = IF ."" {n}"" THEN" end  (from row 8 col 61 )
+  quote: ▪ {t}.count ⎛⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ {count of names} ⟧  (from row 9 col 58 )
+  quote:                                 ╭
+▪ {t}.print ⎛vːℤ⎠ ───‣ ⎛⎠ ⟵     ┊ {cases…}
+                                ╰  (from row 10 col 59 )
+  quote: ▪ {t}.next ⎛vːℤ⎠ ───‣ ⎛wːℤ⎠ ⟵ forth ⟦ 1+ {count of names} MOD ⟧  (from row 13 col 58 )

@@ -31,3 +31,12 @@ ok ok ok
 81 
 Fold! ⎛nameːname  opːverb  initːℤ⎠ ───‣ ⎛code⎠
 Compose! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠
+Fold!: 3 slots, 1 ops
+name name
+op verb
+init ℤ
+  quote:                                       ╭
+                                      ┊ {init} ⟶
+▪ {name} ⎛xsːℤ…⎠ ───‣ ⎛rːℤ⎠ ⟵         ┊ loop x over xs
+                                      ┊    x ❪{op}❫⟶
+                                      ╰  (from row 11 col 14 )
