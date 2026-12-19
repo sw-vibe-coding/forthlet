@@ -489,6 +489,12 @@ new_only "forthlet compile unknown verb" && check_command "forthlet compile unkn
   "error: unknown word: Powr" \
   "${ROOT_DIR}/scripts/run-flt.sh" "${ROOT_DIR}/examples/power.flt" "Powr(2, 8)"
 
+# tools.fth (INCLUDE on demand): return-stack pairs, WITHIN, U<, and the
+# WORDS filters.
+new_only "tools" && check_command "tools.fth: 2>R 2R@ 2R> WITHIN U< WORDS-LIKE" \
+  "2 1 2 1 -1 0 0 -1 0 WITHIN" \
+  bash -c "printf 'INCLUDE tools.fth\\n: T1 1 2 2>R 2R@ . . 2R> . . ; T1\\n5 1 10 WITHIN . 10 1 10 WITHIN . -1 1 10 WITHIN .\\n1 -1 U< . -1 1 U< .\\nWORDS-LIKE WITHIN\\n' | '${ROOT_DIR}'/forth/target/debug/forthlet 2>&1 | (source '${ROOT_DIR}'/scripts/forth-host.sh; forth_words)"
+
 # Life (examples/life.flt): top-level gen storage, Pattern! and Stencil!
 # (block rows), the board after 0 and 4 generations.
 if new_only "life"; then
