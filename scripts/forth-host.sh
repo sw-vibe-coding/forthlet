@@ -32,6 +32,19 @@ forth_new_bin() {
   echo "$bin"
 }
 
+# forth_core FILE... -- the files, with forthlet.fth replaced by the src/
+# modules its INCLUDE lines load (sw-cor24-forth has no INCLUDE).
+forth_core() {
+  local f
+  for f in "$@"; do
+    if [ "$(basename "$f")" = forthlet.fth ]; then
+      sed -n "s#^INCLUDE tuplet/\(.*\)\$#$FORTHLET_ROOT/src/\1#p" "$f"
+    else
+      echo "$f"
+    fi
+  done
+}
+
 forth_run() {
   local f
   for f in "$@"; do
@@ -61,7 +74,10 @@ forth_run() {
       [ -f "$dir/forth.s" ] || { forth_fail "no kernel at $dir/forth.s"; return 1; }
       local input raw
       # cor24-emu -u takes the input as one string with literal \n escapes.
-      input="$(cat "$FORTHLET_ROOT/host/cor24.fth" "$@" | sed 's/$/\\n/' | tr -d '\n')"
+      local files
+      files="$(forth_core "$@")"
+      # shellcheck disable=SC2086
+      input="$(cat "$FORTHLET_ROOT/host/cor24.fth" $files | sed 's/$/\\n/' | tr -d '\n')"
       raw="$("$runner" "$dir/forth.s" --speed 0 -u "$input" -n "$FORTHLET_STEPS" 2>&1)" ||
         { forth_fail "run-kernel.sh failed: $(printf '%s' "$raw" | tail -3)"; return 1; }
       [[ "$raw" == *"UART output:"* ]] ||

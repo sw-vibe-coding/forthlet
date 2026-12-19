@@ -10,7 +10,7 @@ case "$FORTHLET_HOST" in
     ;;
   cor24)
     dir="${FORTHLET_COR24_DIR:-$HOME/github/sw-embed/sw-cor24-forth}"
-    input="$(cat "$FORTHLET_ROOT/host/cor24.fth" "$FORTHLET_ROOT/forthlet.fth" | sed 's/$/\\n/' | tr -d '\n')FS\\n"
+    input="$(cat "$FORTHLET_ROOT/host/cor24.fth" $(forth_core "$FORTHLET_ROOT/forthlet.fth") | sed 's/$/\\n/' | tr -d '\n')FS\\n"
     exec "$dir/scripts/run-kernel.sh" "$dir/forth.s" --terminal --echo --speed 0 -u "$input"
     ;;
   *) forth_fail "unknown host"; exit 1 ;;

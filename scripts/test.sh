@@ -88,8 +88,8 @@ echo "PASS: forthlet spans fixture matches examples/power.flt"
 
 # forthlet.fth is shared with sw-cor24-forth, whose \ comment ends at any
 # byte whose low 7 bits are a newline (as in the rail glyph): keep it ASCII.
-if perl -ne 'exit 1 if /[^\x00-\x7f]/' "${ROOT_DIR}/forthlet.fth"; then
-  echo "PASS: forthlet.fth is ASCII (sw-cor24-forth reads it)"
+if perl -ne 'exit 1 if /[^\x00-\x7f]/' "${ROOT_DIR}/forthlet.fth" "${ROOT_DIR}/host/cor24.fth" $(cd "${ROOT_DIR}" && source scripts/forth-host.sh && FORTHLET_ROOT="${ROOT_DIR}" forth_core forthlet.fth); then
+  echo "PASS: forthlet.fth and its src/ modules are ASCII (sw-cor24-forth reads them)"
 else
   echo "FAIL: forthlet.fth has non-ASCII bytes; COR24 would misread them"; exit 1
 fi
