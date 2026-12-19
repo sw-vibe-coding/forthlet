@@ -23,9 +23,11 @@ explanations are in its `docs/all-about-functions.md` and
 4. [Proposals: valence](#4-proposals-valence)
 5. [Proposals: axes, defaults and explicit specifiers](#5-proposals-axes-defaults-and-explicit-specifiers)
 6. [Proposals: the remaining limits](#6-proposals-the-remaining-limits)
-7. [What not to borrow](#7-what-not-to-borrow)
-8. [One expression, four ways](#8-one-expression-four-ways)
-9. [Changes to the plan in implement-apl.md](#9-changes-to-the-plan-in-implement-aplmd)
+7. [Calls with zero, one, two or more arguments](#7-calls-with-zero-one-two-or-more-arguments)
+8. [Partial application and composition](#8-partial-application-and-composition)
+9. [What not to borrow](#9-what-not-to-borrow)
+10. [One expression, four ways](#10-one-expression-four-ways)
+11. [Changes to the plan in implement-apl.md](#11-changes-to-the-plan-in-implement-aplmd)
 
 ---
 
@@ -181,6 +183,11 @@ shape?". Instead:
   `Iota`, and index-of is `IndexOf`. The exception goes in a table in
   the docs, and the Valence! entry records which member the bare Forth
   alias is.
+
+Section 7.2 replaces `Valence!` with something simpler: minting the
+same name with a different number of inputs adds a member to its
+family, and section 7 works out empty slots, defaults and
+variable-length calls.
 
 This needs two things the lexer doesn't do yet: APL glyphs as name
 tokens (V5, 6.3), and nested calls in Tuplet syntax (V8), without
@@ -397,12 +404,441 @@ SWAP LEN / ;` then `10 ⍳ AVG .` prints `5`. The macro's job is to
 check that F and H take one input and G two, and to mint a verb with a
 signature.
 
-## 7. What not to borrow
+## 7. Calls with zero, one, two or more arguments
+
+Section 4 gives each verb one arity and lets a glyph name two verbs in
+Tuplet calls. This section works out the call side in general: how a
+Tuplet call can pass nothing, one argument, two, an explicitly empty
+slot, or a list, and what each costs. Four mechanisms are compared,
+and they turn out to be cases of one model: **a call's arguments are a
+list of tuples.**
+
+### 7.1 What works today
+
+Checked on the current build:
+
+| Call | Result |
+|---|---|
+| `Answer()`, minted with `⎛⎠ ───‣ ⎛xːℤ⎠` | `42`: niladic calls already work |
+| `Answer`, no parentheses | prints nothing and reports no error |
+| `Minus(10, 3)` | `7` |
+| `Minus(10)` | `error: arity mismatch: Minus expects 2 inputs, got 1` |
+| `Neg` minted twice, with 1 input then 2 | the second definition replaces the first: `Neg(5)` is an arity error |
+| `Answer(())`, `Minus((), 5)`, `Minus(10, ())` | `PERR CALL`: `()` is not accepted as an argument |
+
+So the parser and the checker already count the arguments written in
+a call. What is missing is a name that holds more than one input
+count, and a way to write an empty slot.
+
+### 7.2 Overloading by count
+
+Minting the same name with a different input count adds a member to
+the name's family instead of replacing it:
+
+```
+     ▪ Answer ⎛⎠           ───‣ ⎛xːℤ⎠ ⟵ forth ⟦ 42 ⟧
+     ▪ Minus  ⎛bːℤ⎠        ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ NEGATE ⟧
+     ▪ Minus  ⎛aːℤ  bːℤ⎠   ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ - ⟧
+     ▪ Rot    ⎛aːℤ…⎠       ───‣ ⎛rːℤ…⎠ ⟵ …reverse…
+     ▪ Rot    ⎛kːℤ  aːℤ…⎠  ───‣ ⎛rːℤ…⎠ ⟵ …rotate…
+```
+
+The count written in the call picks the member before the program
+runs, so the lowered Forth is an ordinary call:
+
+```
+Answer()          niladic    → Answer·0         42
+Minus(5)          monadic    → 5 Minus·1        -5
+Minus(10, 3)      dyadic     → 10 3 Minus·2     7
+Rot(a)            monadic    → reverse
+Rot(2, a)         dyadic     → rotate
+Minus(1, 2, 3)    error: Minus takes 1 input or 2, got 3
+Answer            error: Answer is a verb: call it as Answer()
+```
+
+This replaces the `Valence!` macro of 4.2: minting the same name twice
+does its job, and a glyph such as `⍴` is a family whose members are
+`Shape` and `Reshape`.
+
+**Defaults, for one body.** Where the monadic meaning is the dyadic one
+with a fixed left argument, as APL's `{⍺←0 ⋄ ⍺-⍵}`, one definition is
+enough:
+
+```
+     ▪ Minus ⎛aːℤ ≔ 0  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ - ⟧
+Minus(5)        → 0 5 Minus        -5     (the compiler fills in the left argument)
+Minus(10, 3)    → 10 3 Minus       7
+```
+
+Use a default when the monadic meaning really is the dyadic one with a
+fixed argument (negate is 0 minus x). Use a family when the meanings
+differ: reverse is not "rotate by something", and shape is not
+"reshape by something".
+
+### 7.3 Placeholders: `()` for an empty slot
+
+A call may write `()`, the empty tuple `⎛⎠`, for a slot it leaves
+empty. A signature marks a slot that may be empty with `ℤ?`, meaning
+"ℤ or `()`":
+
+```
+     ▪ Amb ⎛aːℤ?  bːℤ?⎠ ───‣ ⎛cːℤ⎠
+
+Amb((), ())      niladic       → Amb·00
+Amb(5, ())       left only     → 5 Amb·10
+Amb((), 5)       right only    → 5 Amb·01      APL's monadic: ⍵ only
+Amb(10, 3)       dyadic        → 10 3 Amb·11
+```
+
+**The catch: `()` is zero cells.** A tuple argument is passed as its
+cells, so `Minus(10, ())` and `Minus((), 10)` both push `10`. Which
+slot was empty is visible only in the source. Two lowerings follow
+from that:
+
+1. **A member per pattern, chosen before the program runs.** The
+   compiler sees the positions. Each allowed pattern is a member with
+   its own body; a pattern with no member is an error that names it:
+
+   ```
+        ▪ Minus ⎛()  bːℤ⎠    ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ NEGATE ⟧
+        ▪ Minus ⎛aːℤ  bːℤ⎠   ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ - ⟧
+
+   Minus((), 5)     -5
+   Minus(10, 3)     7
+   Minus(5, ())     error: Minus has no member for (ℤ, ())
+   ```
+
+   There is no run-time cost, and unlike a count it can tell `(5, ())`
+   from `((), 5)`.
+
+2. **One body and a presence mask.** One extra cell, a bit per slot,
+   is the run-time form of "(nothing, nothing), (something, nothing),
+   (something, something)":
+
+   | Call | Mask | Pushes |
+   |---|---|---|
+   | `Amb((), ())` | `00` | `0` |
+   | `Amb(5, ())` | `10` | `5 2` |
+   | `Amb((), 5)` | `01` | `5 1` |
+   | `Amb(10, 3)` | `11` | `10 3 3` |
+
+   ```
+        ▪ Minus ⎛aːℤ?  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵
+             gen do
+               "{a?} IF {a} {b} - ELSE {b} NEGATE THEN"
+             end
+   ```
+
+   `{a?}` tests the mask bit. Postfix Forth writes the mask itself:
+   `5 1 Minus` negates and `10 3 3 Minus` subtracts. A count would
+   carry the same information as the mask except the order; the mask
+   keeps the order in the same one cell.
+
+Every cell value is a legal ℤ, so there is no spare value to stand for
+"nothing" on the stack; tagging each argument would double the stack.
+The mask, or a member per pattern, is the cheap form of the idea.
+
+**Shorthand.** Calls stay short if the short forms are defined by one
+rule, APL's: the missing argument is the left one. `Minus(5)` means
+`Minus((), 5)`, and `Minus()` means `Minus((), ())`. Writing `()` is
+then needed only for patterns the shorthand can't express, such as
+left-only `(5, ())`.
+
+### 7.4 Variable-length arguments
+
+```
+     ▪ Largest ⎛xsːℤ*⎠ ───‣ ⎛mːℤ⎠ ⟵ forth ⟦ 1 ?DO MAX LOOP ⟧
+Largest(3, 9, 4)   → 3 9 4 3 Largest      9
+Largest()          error: Largest needs at least 1 input
+```
+
+The direct lowering is the classic Forth `( x1 … xn n -- )`, with the
+count on top. For APL data the better lowering packs the arguments
+into an array, `V[ 3 9 4 ] Largest`: it avoids the count hazard and
+the data stack's size limit, and it is X_eTaL's strand idea (6.4).
+
+### 7.5 Variable-length or placeholders?
+
+| | Variable-length (0…n) | Placeholders (fixed slots, each optional) |
+|---|---|---|
+| **Best for** | lists of values of one kind: `Max`, `Sum`, shape literals | APL-style valence: niladic, monadic, dyadic, with distinct roles |
+| **Names in the body** | none: arguments are counted, not named | every slot keeps its name and type (`{a}`, `{b}`, `{a?}`) |
+| **Which argument is missing** | can't tell: a count of 1 doesn't say left or right | explicit: `(5, ())` and `((), 5)` differ |
+| **Checking before the program runs** | only the count's bounds, and one element type | each slot's type and position; a missing pattern is an error naming it |
+| **Run-time cost** | a count cell, and a loop or branch on `n` in the body | none with a member per pattern; one mask cell and a branch with one body |
+| **Postfix Forth** | `( x1 … xn n -- )`: a wrong count silently corrupts the stack | a member name (`Amb·01`) or a mask the caller writes (`5 1 Amb`); a wrong mask is the same hazard, which the member names avoid |
+| **Stack-effect check** | depends on `n`, known only at run time | fixed per pattern, checked like any verb |
+| **Passing as a verb** (`Reduce! Diff Minus`) | poor: a macro slot needs a fixed input count | good: the slot's required count picks the member |
+| **Call length** | short: `Max(3, 9, 4)` | wordy unless the shorthand applies (`F(x)` means `F((), x)`) |
+| **Zero arguments** | natural: `Sum()` can return the identity, 0, as APL does for empty arrays | `F((), ())`, or `F()` by the shorthand |
+| **Growth** | any length, but long lists crowd the data stack | `n` optional slots give 2ⁿ patterns; fine for 2, unwieldy past 3 |
+| **New syntax** | `ℤ*` in signatures, count lowering | `()` as an argument, `ℤ?` slots, a position-based checker, `{a?}` |
+| **Fit with Forthlet's model** | the "list of cells" view of the stack | the "named tuple" view; `()` is the zero-cell tuple Tuplet already has |
+| **Fit with X_eTaL** | close to its strands, when packed into an array | close to its `@` for niladic and its one meaning per pattern |
+
+They solve different problems, so use both, each for its own job, and
+never both in one verb: otherwise `F(5)` could mean "a list of one" or
+"the right slot only", and the tokens alone couldn't decide.
+
+### 7.6 One model: a list of tuples
+
+Overloading, placeholders and variable-length arguments are all cases
+of one model: **a call's arguments are a list of tuples.** It is close
+to how Forthlet already sees a call: a signature is a tuple of slots,
+and a `coord₂` slot is passed as its two cells.
+
+```
+Amb()               0 tuples               niladic
+Amb(5)              [ (5) ]                monadic
+Amb((), 5)          [ (), (5) ]            a placeholder: the left is empty
+Amb(10, 3)          [ (10), (3) ]          dyadic
+Amb((1, 2), 3)      [ (1, 2), (3) ]        a pair on the left
+Max(3, 9, 4)        [ (3), (9), (4) ]      variable-length
+```
+
+`F()` and `F(())` differ: zero tuples, versus one tuple that is empty.
+That is what keeps positions when a slot is empty.
+
+**The cost: tuple boundaries vanish on the stack.** `F((1, 2), 3)` and
+`F(1, (2, 3))` both push `1 2 3`, so each element's shape has to be
+known somewhere. There are three places it can be known:
+
+1. **In the tokens, settled before the program runs: dispatch on the
+   shape list.** The written call fixes the list of element sizes,
+   `[1]`, `[0 1]`, `[1 1]`, `[2 1]`, and the compiler picks the member
+   minted for it:
+
+   ```
+        ▪ Amb ⎛bːℤ⎠              …     shape [1]
+        ▪ Amb ⎛()  bːℤ⎠          …     shape [0 1]
+        ▪ Amb ⎛aːℤ  bːℤ⎠         …     shape [1 1]
+        ▪ Amb ⎛aːcoord₂  bːℤ⎠    …     shape [2 1]
+   ```
+
+   No run-time cost; slots keep their names; every call is checked; a
+   verb slot can pick a member. This covers overloading by count (7.2)
+   and placeholders (7.3). The limit: only shapes someone minted are
+   allowed.
+
+2. **Every element the same shape: the list becomes an array.**
+
+   ```
+        ▪ Area ⎛psːcoord₂*⎠ ───‣ ⎛aːℤ⎠
+   Area((0, 0), (4, 0), (4, 3))   →  a 3 × 2 array, then Area
+   ```
+
+   A list of n tuples of k cells is an n × k matrix, which is APL's own
+   way of storing records, one row per point. It is checked (each
+   element must be a `coord₂`), needs one count instead of a size per
+   element, and the body walks it with the array words. This covers
+   variable-length arguments (k = 1, 7.4), points, pairs and records.
+   `T*` gathers the written arguments into a new array; a verb that
+   takes an existing array has a `T…` slot (6.1) instead.
+
+3. **Elements of mixed shapes, known only at run time: a descriptor.**
+
+   ```
+   F((1, 2), 3)   →   1 2 3   2 1   2   F       cells, then each size, then the count
+   ```
+
+   Fully general, but the body computes offsets at run time, the slots
+   have no names, the signature can only say "any tuples" so nothing is
+   checked, the postfix caller must write the descriptor correctly (a
+   worse form of the count hazard), and the stack-effect check depends
+   on run-time data. At that point it is APL2's nested arrays, which
+   implement-apl.md (4.3) puts off because of memory management.
+
+**Recommendation.** Make the list of tuples the model, and build only
+the two cheap cases:
+
+| Case | Lowering | Covers |
+|---|---|---|
+| a fixed set of shape patterns | a member per shape, picked before the program runs | overloading, placeholders, valence families (4.2) |
+| `T*`, every element the same shape | an n × k array | variable-length arguments, records, strands |
+| mixed shapes | a descriptor at run time | **not built now:** wait for nested arrays |
+
+Use the presence mask (7.3, form 2) only where one body really is
+simpler than two members, as with negate and subtract.
+
+### 7.7 Changes needed
+
+1. **Parser:** `()` and tuple literals such as `(0, 0)` as call
+   arguments (today `PERR CALL`).
+2. **Registry:** a name holds a family of members keyed by shape list
+   (a count is the shape list of one-cell tuples). Minting with a new
+   shape adds a member; minting with an existing shape replaces it,
+   with a warning.
+3. **Lowering:** each member is its own Forth word with a generated
+   name (`Minus·1`, `Amb·01`). The bare name in postfix Forth is one
+   declared member (4.2's rule); `Name#` dispatches on a count where
+   the caller wants to state it (`10 3 2 Minus#`).
+4. **Checker:** match arguments to slots by position and shape, not by
+   total cells. It counts cells today (`V+(coord₂)` reports "expects 4
+   inputs, got 2"); `()` has to fill a slot while adding no cells. A
+   bare niladic name is an error in a call and a reference in a verb
+   slot.
+5. **Signatures:** `ℤ?` for a slot that may be empty; `≔` defaults on
+   leading slots, filled in by the compiler (with a typed alias such as
+   `:=`); `T*` for a list of one shape.
+6. **Verb slots in macros:** a slot states how many inputs it needs,
+   which picks the member (`Reduce! Diff Minus` takes `Minus·2`).
+7. **Array header:** a rank-2 array made from a `T*` list remembers T,
+   so `⎕` can print its rows as tuples.
+8. **Shorthand:** `F(x)` means `F((), x)`, written in the language
+   reference.
+
+Nested calls (V8) are still needed separately for expressions such as
+`Rot(2, Iota(5))`.
+
+## 8. Partial application and composition
+
+Both are possible, and the fast path happens before the program runs.
+There are three levels, and which one applies depends on when the
+values and the functions are known.
+
+Forth gives a head start on both:
+
+- **Composition is free in Forth.** Writing words one after another
+  already composes them: `: SumSq ×¨ +/ ;` is "sum after square". Only
+  functions with several inputs or outputs need stack shuffling, and
+  the tuple signatures tell the compiler which.
+- **Partial application is pushing a constant.** Checked on the current
+  build: a run-time `PARTIAL` built with `:NONAME … LITERAL …
+  COMPILE,` makes `10 ' - PARTIAL` a word that subtracts 10 (given 3 it
+  returns `-7`), and a `CREATE … DOES>` adder made with `5 ADDER ADD5`
+  returns `12` from `7 ADD5`:
+
+  ```forth
+  : PARTIAL ( x xt -- xt2 ) >R >R :NONAME R> POSTPONE LITERAL R> COMPILE, POSTPONE ; ;
+  : ADDER ( n -- ) CREATE , DOES> @ + ;
+  ```
+
+### 8.1 A hole: fill later, don't call
+
+Section 7 uses `()` to mean "this slot is empty, call now". Partial
+application needs a different mark, "fill this later, don't call yet":
+`◌` (dotted circle, typed `:hole`).
+
+```
+Minus(10, ())   call now, right slot empty   (the 7.3 placeholder)
+Minus(10, ◌)    don't call: a verb ⎛bːℤ⎠ ───‣ ⎛cːℤ⎠ that computes 10 − b
+Minus(◌, 2)     a verb that subtracts 2
+```
+
+Holes are counted like arguments, so they fit section 7's families:
+`Minus(10, ◌)` picks the two-input member and leaves a one-input verb.
+The verb a hole-call makes takes its inputs in the order of the holes.
+
+X_eTaL gets the same effect from currying (`u:m_inus 10`, `('-)_ 10`,
+section 2). Holes keep it explicit, work on any slot rather than only
+the first, and suit tuple signatures; currying stays out (section 9).
+
+### 8.2 Level 1: everything known before the program runs
+
+Both the function and the fixed values are in the source. A macro
+specialises, inlines and mints a named word, with no run-time cost:
+
+```
+     ▪ Less10 ≔ Minus(◌, 10)              →  : Less10 10 Minus ;
+     ▪ From10 ≔ Minus(10, ◌)              →  : From10 10 SWAP Minus ;
+     Atop! SumSq +/ ×¨                    →  : SumSq ×¨ +/ ;
+     Fork! Avg +/ ÷ Tally                 →  : Avg DUP +/ SWAP Tally ÷ ;
+     Each! AddTen Plus(10, ◌)             →  the loop body inlines  10 SWAP Plus
+     Reduce! Biggest ⌈                    →  as today, operator inlined
+```
+
+Most APL use is here: derived functions (`+/`, `×¨`, 6.3), trains
+(6.6), and operators applied to known functions. Composition is
+checked against the registry: in `Atop! F G`, G's output count must
+equal F's input count, and with `ℤ…` (6.1) an array must go where an
+array is expected.
+
+### 8.3 Level 2: values known only at run time, used where they are made
+
+`Each!(a, Plus(n, ◌))`, with `n` a variable. The function is known,
+`n` is not, and the partial application is used immediately and never
+stored. The compiler passes `n` as an extra input of the verb it mints
+(lambda lifting), so nothing is allocated:
+
+```
+Each!(a, Plus(n, ◌))
+  → mints  AddEach ⎛nːℤ  aːℤ…⎠ ───‣ ⎛rːℤ…⎠     with  {n} SWAP Plus  inlined in the loop
+  → call   n a AddEach
+```
+
+Composition at this level is the inlined sequence of words. This
+covers nearly all the remaining cases, still with no closure objects.
+
+### 8.4 Level 3: the function value outlives the call
+
+Returned from a verb, stored in a variable, or chosen at run time:
+
+```
+     ▪ Adder ⎛nːℤ⎠ ───‣ ⎛fː⎛xːℤ⎠ ───‣ ⎛yːℤ⎠⎠ ⟵ Plus(n, ◌)
+     add5 ⟵ Adder(5)
+     add5(7)          12
+```
+
+This needs a closure: an xt plus the captured cells. Two Forth
+lowerings:
+
+| Lowering | How | Cost |
+|---|---|---|
+| Compile a word at run time (`PARTIAL` above) | `:NONAME n LITERAL xt COMPILE, ;` | the fastest call, but every closure takes dictionary space that is never freed |
+| A record and `CALL` | `[xt][n][captured cells…]`; `CALL` pushes the cells, then runs `EXECUTE` | one indirection; the records need memory management, the same problem as arrays (ring, arena or `Keep:`) |
+
+Composing closures at run time gives a record of two xts; `CALL` runs
+one after the other.
+
+This level needs a verb type in signatures
+(`fː⎛xːℤ⎠ ───‣ ⎛yːℤ⎠`), so that `add5(7)` is checked and
+`add5(7, 8)` is an arity error.
+
+### 8.5 Comparison
+
+| | Level 1: macro | Level 2: lifted | Level 3: closure |
+|---|---|---|---|
+| Function known at compile time | yes | yes | not necessarily |
+| Values known at compile time | yes | no | no |
+| Escapes the expression | no | no | yes |
+| Run-time cost | none | an extra input | an allocation and an indirect call |
+| Checked before the program runs | fully | fully | by the verb type's input count |
+| Shows in `SEE` / `--stages` | a named word | a named word | a record |
+| Memory | none | none | must be managed |
+
+### 8.6 Recommendation and changes
+
+- **Build level 1 now.** It is Forthlet's macro strength ("abstraction
+  with nothing left at run time", rationale.md) and covers derived
+  functions, trains, `Each!` and `Reduce!` with partial arguments, and
+  named sections such as `Less10`.
+- **Build level 2 next.** It is the same inlining plus one extra
+  input, and removes most of the need for closures.
+- **Put off level 3** until arrays have a memory story (ring, arena,
+  `Keep:`), since closures have the same lifetime problem. When it is
+  built, use records and `CALL`, not a `:NONAME` per closure.
+
+Changes needed:
+
+1. **Lexer and parser:** `◌` as a call argument, distinct from `()`.
+2. **Checker:** a call with holes produces a verb whose inputs are the
+   holes, in order.
+3. **Macros:** verb slots accept a call with holes (`Plus(10, ◌)`) and
+   inline it.
+4. **Compiler:** lambda lifting when a hole-call captures a variable
+   and does not escape.
+5. **Composition checks** in `Atop!` and `Fork!`: output counts
+   against input counts, from the registry.
+6. **Later, for level 3:** verb types in signatures, closure records,
+   and `CALL`.
+
+## 9. What not to borrow
 
 - **Currying.** X_eTaL builds a two-argument function from one-argument
   ones. Forthlet's verbs take tuples, which is X_eTaL's own convention
   for three or more arguments, and Forth gets partial application from
-  the stack. Adding currying would add a second calling model.
+  the stack. Adding currying would add a second calling model; holes
+  (8.1) give partial application on any slot instead.
 - **Right-to-left juxtaposition.** Postfix is already one uniform rule
   with no precedence, the benefit X_eTaL wants from right-to-left.
   `5 ⍳ +/` and `+/ ⍳ 5` are the same idea mirrored.
@@ -415,7 +851,7 @@ signature.
   typography-out answers Forthlet's "source can't be fully ASCII" gap,
   and is worth a separate note. It is not needed for valence or axes.
 
-## 8. One expression, four ways
+## 10. One expression, four ways
 
 The X_eTaL lines follow its documentation; they were not run here. The
 "today" line was run on the current build.
@@ -438,7 +874,7 @@ And row sums of a 2 × 3 matrix (`6 15`):
 | Forthlet, proposed (Tuplet) | `+/[2](⍴(2 3, ⍳(6)))` |
 | Forthlet, proposed (Forth) | `V[ 2 3 ] 6 ⍳ ⍴ +/[2] ⎕` |
 
-## 9. Changes to the plan in implement-apl.md
+## 11. Changes to the plan in implement-apl.md
 
 Against its section 6 order:
 
@@ -461,6 +897,12 @@ New work items, each its own step:
 
 - the lexer: APL glyphs as names (6.3), `[k]` after a verb (5.2), and
   strands inside call arguments (6.4);
-- nested calls in Tuplet syntax (V8), needed by 4.2 and section 8;
-- `Valence!` (4.2), the effect flag (4.3), the scalar prelude (6.2),
-  derived functions on first use (6.3), and the train macros (6.6).
+- nested calls in Tuplet syntax (V8), needed by 4.2 and section 10;
+- call shapes (section 7): families keyed by shape list (7.2, 7.6),
+  `()` placeholders and `ℤ?` slots (7.3), defaults, and `T*` lists
+  lowered to arrays (7.6); this replaces the `Valence!` macro of 4.2;
+- the effect flag (4.3), the scalar prelude (6.2), derived functions
+  on first use (6.3), and the train macros (6.6).
+- partial application and composition (section 8): `◌` holes, level 1
+  specialisation by macros, then level 2 lambda lifting; closures
+  (level 3) wait for array memory management.
