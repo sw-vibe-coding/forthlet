@@ -320,6 +320,8 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
 
 ## Documentation
 
+- [`docs/presentation-outline.md`](docs/presentation-outline.md): how to
+  present and demo Forthlet to a Forth audience, with expected questions.
 - [`docs/flt-vs-fth.md`](docs/flt-vs-fth.md): macros two ways, traditional
   Forth slots and text templates vs Tuplet 2D macros, with pros and cons.
 - [`docs/rationale.md`](docs/rationale.md): why Forthlet exists, what it
