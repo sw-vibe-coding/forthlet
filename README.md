@@ -201,8 +201,9 @@ reads it:
   Forth for the bit work, and top-level `gen` for the board's storage.
   The live demo's [Life page](https://sw-vibe-coding.github.io/forthlet/life.html)
   animates it.
-- **Self-hosting.** Later, the VM bootstraps from Forth, and Forthlet is
-  written in Forthlet.
+- **Self-hosting.** The Tuplet compiler is written in Forth today, and
+  Rust is only the VM and I/O. Next: fewer primitives, then Tuplet
+  written in Tuplet. See [docs/self-hosting.md](docs/self-hosting.md).
 - **Two hosts.** The same Forth layers also run on the COR24 emulator and
   dev board (tag `cor24-v0.1` is the last COR24-hosted release; a
   retrofit follows).
@@ -322,6 +323,8 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
 
 - [`docs/presentation-outline.md`](docs/presentation-outline.md): how to
   present and demo Forthlet to a Forth audience, with expected questions.
+- [`docs/self-hosting.md`](docs/self-hosting.md): who does what (Forth vs
+  Rust) today, the levels of self-hosting, and the plan for the rest.
 - [`docs/implement-apl.md`](docs/implement-apl.md): the mini APL in
   `examples/apl.flt`, and a plan for higher-rank arrays and more operators.
 - [`docs/flt-vs-fth.md`](docs/flt-vs-fth.md): macros two ways, traditional

@@ -23,7 +23,8 @@ What that means:
   `src/reva.f` are `inline{ ... }` machine code. All of that is dropped.
 - The new core is a small portable VM, **COR24-inspired** in shape
   (the model sw-cor24-forth's kernels are built for), written in **Rust
-  for now** and meant to become self-hosting (bootstrapped) later. Its
+  for now** and meant to become self-hosting (bootstrapped) later (see
+  [self-hosting.md](self-hosting.md)). Its
   primitives **reuse reva-fork's Rust word implementations**
   (`components/words*`, the `gates`/core routines that stand in for
   `newcore.asm`), detached from the x86 emulator, so it has a minimal primitive

@@ -201,8 +201,9 @@ The image is checked in and also rebuildable (as forth-from-forth commits
    COR24 assembly, or WASM is generated, so the Rust becomes generated
    output, not the source of truth.
 4. **Forthlet in Forthlet:** with inline Forth (`gen`), the Forthlet
-   compiler moves from Forth into `.flt` source. Step 17 writes this
-   roadmap in detail.
+   compiler moves from Forth into `.flt` source. Saga step 42
+   (`042-reva-bootstrap-investigation`, originally step 17) writes this
+   roadmap in detail, starting from [self-hosting.md](self-hosting.md).
 
 ## 8. UTF-8
 

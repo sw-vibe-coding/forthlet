@@ -268,6 +268,10 @@ Each subsequent recognizer follows the same pattern:
 
 ## Later Sagas
 
+Self-hosting (fewer primitives, then Tuplet written in Tuplet) is planned
+in [self-hosting.md](self-hosting.md); its language prerequisites belong
+here as they are scheduled.
+
 ### 2D Parser Generalization
 
 Move from shape checks and narrow projections toward a coordinate-aware

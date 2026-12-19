@@ -70,7 +70,8 @@ else in so little code:
   words one host lacks.
 - **Self-hosting as a goal you can reach.** A Tuplet compiler written in
   Forth, running on a Forth whose kernel is written in Forth, is a
-  short chain to keep honest.
+  short chain to keep honest. Where it stands, and the plan:
+  [self-hosting.md](self-hosting.md).
 
 ## 3. What Forth leaves to the programmer
 

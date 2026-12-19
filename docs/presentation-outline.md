@@ -63,7 +63,7 @@ Forth, not a fix for Forth.
   source.
 - **Self-hosting as the direction:** a Tuplet compiler written in Forth,
   on a Forth whose kernel is written in Forth, on a small VM. The chain
-  is short enough to keep honest.
+  is short enough to keep honest. Levels and plan: [self-hosting.md](self-hosting.md).
 
 ## 4. What it is, concretely
 
