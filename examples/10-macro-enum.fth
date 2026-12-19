@@ -81,3 +81,11 @@ VARIABLE ANN-WON  0 ANN-WON !
   ." Ann " ANN PLAYER.WINS @ . ." Bob " BOB PLAYER.WINS @ . CR ;
 ." Rock, paper, scissors:" CR
 7 GAME
+
+\ The same idea as a 2D macro: compile the Tuplet source that mints Enum!
+\ (macro-enum.flt, above). After this, at the prompt, try
+\   Enum! pet cat dog       pet.print(1)       pet.next(1)
+\   MACROS                  .MACRO Enum!
+INCLUDE tuplet.fth
+FLT tuplet/macro-enum.flt TUPLET
+MACROS

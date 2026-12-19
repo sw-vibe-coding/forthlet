@@ -81,3 +81,11 @@ COMPOSE: FOURTH SQ SQ
 EXAMPLES: FOURTH 2 16 3 81 -1 1
 0 SHOW-GEN !
 TEST-FOURTH CR
+
+\ The same idea as 2D macros: compile the Tuplet source that mints Fold!
+\ and Compose! (macro-fold.flt, above). After this, at the prompt, try
+\   Fold! Total + 0         Total(3, 9, 4)
+\   MACROS                  .MACRO Fold!
+INCLUDE tuplet.fth
+FLT tuplet/macro-fold.flt TUPLET
+MACROS
