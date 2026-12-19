@@ -1,3 +1,6 @@
 .venv/
 forth/crates/forthlet-desktop/gen/
 tmp/
+
+# LibreOffice lock files
+.~lock.*#
