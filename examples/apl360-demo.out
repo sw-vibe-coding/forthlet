@@ -1,0 +1,62 @@
+      +/⍳10
+55
+      -/⍳3
+2
+      2 3⍴⍳6
+1 2 3
+4 5 6
+      ⍴2 3⍴⍳6
+2 3
+      1⌽⍳5
+2 3 4 5 1
+      ⌽⍳5
+5 4 3 2 1
+      -3
+¯3
+      5-3
+2
+      (⍳3)∘.×⍳4
+ 1  2  3  4
+ 2  4  6  8
+ 3  6  9 12
+      L←6 6⍴0 1 0 0 0 0 0 0 1 0 0 0 1 1 1 0 0 0,18⍴0
+      L
+0 1 0 0 0 0
+0 0 1 0 0 0
+1 1 1 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+      )LOWER
+      L←(3=S)∨L∧4=S←T+(1⊖T)+¯1⊖T←L+(1⌽L)+¯1⌽L
+| :NONAME $L GET -1 SCALAR SWAP Rotate $L GET 1 SCALAR SWAP Rotate SWAP Plus $L GET SWAP Plus $T SET -1 SCALAR SWAP RotateFirst $T GET 1 SCALAR SWAP RotateFirst SWAP Plus $T GET SWAP Plus $S SET 4 SCALAR SWAP Equal $L GET SWAP And $S GET 3 SCALAR SWAP Equal SWAP Or $L SET ; 
+      )LOWER
+      L
+0 0 0 0 0 0
+1 0 1 0 0 0
+0 1 1 0 0 0
+0 1 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+      L←(3=S)∨L∧4=S←T+(1⊖T)+¯1⊖T←L+(1⌽L)+¯1⌽L
+      L←(3=S)∨L∧4=S←T+(1⊖T)+¯1⊖T←L+(1⌽L)+¯1⌽L
+      L←(3=S)∨L∧4=S←T+(1⊖T)+¯1⊖T←L+(1⌽L)+¯1⌽L
+      L
+0 0 0 0 0 0
+0 0 1 0 0 0
+0 0 0 1 0 0
+0 1 1 1 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+      life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵}
+SYNTAX ERROR: {⍵} is a dfn (Dyalog APL, 1990s); APL\360 defines functions with ∇
+      =3
+SYNTAX ERROR: = has no monadic meaning
+      1 2 3+4 5
+LENGTH ERROR
+      7÷2
+DOMAIN ERROR
+      )OFF
+ 2  4  8 16 32
+SYNTAX ERROR: * has no monadic meaning
+3 4 5 6 1 2
