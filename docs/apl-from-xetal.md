@@ -24,9 +24,10 @@ explanations are in its `docs/all-about-functions.md` and
 5. [Proposals: axes, defaults and explicit specifiers](#5-proposals-axes-defaults-and-explicit-specifiers)
 6. [Proposals: the remaining limits](#6-proposals-the-remaining-limits)
 7. [Calls with zero, one, two or more arguments](#7-calls-with-zero-one-two-or-more-arguments)
-8. [What not to borrow](#8-what-not-to-borrow)
-9. [One expression, four ways](#9-one-expression-four-ways)
-10. [Changes to the plan in implement-apl.md](#10-changes-to-the-plan-in-implement-aplmd)
+8. [Partial application and composition](#8-partial-application-and-composition)
+9. [What not to borrow](#9-what-not-to-borrow)
+10. [One expression, four ways](#10-one-expression-four-ways)
+11. [Changes to the plan in implement-apl.md](#11-changes-to-the-plan-in-implement-aplmd)
 
 ---
 
@@ -689,12 +690,155 @@ simpler than two members, as with negate and subtract.
 Nested calls (V8) are still needed separately for expressions such as
 `Rot(2, Iota(5))`.
 
-## 8. What not to borrow
+## 8. Partial application and composition
+
+Both are possible, and the fast path happens before the program runs.
+There are three levels, and which one applies depends on when the
+values and the functions are known.
+
+Forth gives a head start on both:
+
+- **Composition is free in Forth.** Writing words one after another
+  already composes them: `: SumSq ×¨ +/ ;` is "sum after square". Only
+  functions with several inputs or outputs need stack shuffling, and
+  the tuple signatures tell the compiler which.
+- **Partial application is pushing a constant.** Checked on the current
+  build: a run-time `PARTIAL` built with `:NONAME … LITERAL …
+  COMPILE,` makes `10 ' - PARTIAL` a word that subtracts 10 (given 3 it
+  returns `-7`), and a `CREATE … DOES>` adder made with `5 ADDER ADD5`
+  returns `12` from `7 ADD5`:
+
+  ```forth
+  : PARTIAL ( x xt -- xt2 ) >R >R :NONAME R> POSTPONE LITERAL R> COMPILE, POSTPONE ; ;
+  : ADDER ( n -- ) CREATE , DOES> @ + ;
+  ```
+
+### 8.1 A hole: fill later, don't call
+
+Section 7 uses `()` to mean "this slot is empty, call now". Partial
+application needs a different mark, "fill this later, don't call yet":
+`◌` (dotted circle, typed `:hole`).
+
+```
+Minus(10, ())   call now, right slot empty   (the 7.3 placeholder)
+Minus(10, ◌)    don't call: a verb ⎛bːℤ⎠ ───‣ ⎛cːℤ⎠ that computes 10 − b
+Minus(◌, 2)     a verb that subtracts 2
+```
+
+Holes are counted like arguments, so they fit section 7's families:
+`Minus(10, ◌)` picks the two-input member and leaves a one-input verb.
+The verb a hole-call makes takes its inputs in the order of the holes.
+
+X_eTaL gets the same effect from currying (`u:m_inus 10`, `('-)_ 10`,
+section 2). Holes keep it explicit, work on any slot rather than only
+the first, and suit tuple signatures; currying stays out (section 9).
+
+### 8.2 Level 1: everything known before the program runs
+
+Both the function and the fixed values are in the source. A macro
+specialises, inlines and mints a named word, with no run-time cost:
+
+```
+     ▪ Less10 ≔ Minus(◌, 10)              →  : Less10 10 Minus ;
+     ▪ From10 ≔ Minus(10, ◌)              →  : From10 10 SWAP Minus ;
+     Atop! SumSq +/ ×¨                    →  : SumSq ×¨ +/ ;
+     Fork! Avg +/ ÷ Tally                 →  : Avg DUP +/ SWAP Tally ÷ ;
+     Each! AddTen Plus(10, ◌)             →  the loop body inlines  10 SWAP Plus
+     Reduce! Biggest ⌈                    →  as today, operator inlined
+```
+
+Most APL use is here: derived functions (`+/`, `×¨`, 6.3), trains
+(6.6), and operators applied to known functions. Composition is
+checked against the registry: in `Atop! F G`, G's output count must
+equal F's input count, and with `ℤ…` (6.1) an array must go where an
+array is expected.
+
+### 8.3 Level 2: values known only at run time, used where they are made
+
+`Each!(a, Plus(n, ◌))`, with `n` a variable. The function is known,
+`n` is not, and the partial application is used immediately and never
+stored. The compiler passes `n` as an extra input of the verb it mints
+(lambda lifting), so nothing is allocated:
+
+```
+Each!(a, Plus(n, ◌))
+  → mints  AddEach ⎛nːℤ  aːℤ…⎠ ───‣ ⎛rːℤ…⎠     with  {n} SWAP Plus  inlined in the loop
+  → call   n a AddEach
+```
+
+Composition at this level is the inlined sequence of words. This
+covers nearly all the remaining cases, still with no closure objects.
+
+### 8.4 Level 3: the function value outlives the call
+
+Returned from a verb, stored in a variable, or chosen at run time:
+
+```
+     ▪ Adder ⎛nːℤ⎠ ───‣ ⎛fː⎛xːℤ⎠ ───‣ ⎛yːℤ⎠⎠ ⟵ Plus(n, ◌)
+     add5 ⟵ Adder(5)
+     add5(7)          12
+```
+
+This needs a closure: an xt plus the captured cells. Two Forth
+lowerings:
+
+| Lowering | How | Cost |
+|---|---|---|
+| Compile a word at run time (`PARTIAL` above) | `:NONAME n LITERAL xt COMPILE, ;` | the fastest call, but every closure takes dictionary space that is never freed |
+| A record and `CALL` | `[xt][n][captured cells…]`; `CALL` pushes the cells, then runs `EXECUTE` | one indirection; the records need memory management, the same problem as arrays (ring, arena or `Keep:`) |
+
+Composing closures at run time gives a record of two xts; `CALL` runs
+one after the other.
+
+This level needs a verb type in signatures
+(`fː⎛xːℤ⎠ ───‣ ⎛yːℤ⎠`), so that `add5(7)` is checked and
+`add5(7, 8)` is an arity error.
+
+### 8.5 Comparison
+
+| | Level 1: macro | Level 2: lifted | Level 3: closure |
+|---|---|---|---|
+| Function known at compile time | yes | yes | not necessarily |
+| Values known at compile time | yes | no | no |
+| Escapes the expression | no | no | yes |
+| Run-time cost | none | an extra input | an allocation and an indirect call |
+| Checked before the program runs | fully | fully | by the verb type's input count |
+| Shows in `SEE` / `--stages` | a named word | a named word | a record |
+| Memory | none | none | must be managed |
+
+### 8.6 Recommendation and changes
+
+- **Build level 1 now.** It is Forthlet's macro strength ("abstraction
+  with nothing left at run time", rationale.md) and covers derived
+  functions, trains, `Each!` and `Reduce!` with partial arguments, and
+  named sections such as `Less10`.
+- **Build level 2 next.** It is the same inlining plus one extra
+  input, and removes most of the need for closures.
+- **Put off level 3** until arrays have a memory story (ring, arena,
+  `Keep:`), since closures have the same lifetime problem. When it is
+  built, use records and `CALL`, not a `:NONAME` per closure.
+
+Changes needed:
+
+1. **Lexer and parser:** `◌` as a call argument, distinct from `()`.
+2. **Checker:** a call with holes produces a verb whose inputs are the
+   holes, in order.
+3. **Macros:** verb slots accept a call with holes (`Plus(10, ◌)`) and
+   inline it.
+4. **Compiler:** lambda lifting when a hole-call captures a variable
+   and does not escape.
+5. **Composition checks** in `Atop!` and `Fork!`: output counts
+   against input counts, from the registry.
+6. **Later, for level 3:** verb types in signatures, closure records,
+   and `CALL`.
+
+## 9. What not to borrow
 
 - **Currying.** X_eTaL builds a two-argument function from one-argument
   ones. Forthlet's verbs take tuples, which is X_eTaL's own convention
   for three or more arguments, and Forth gets partial application from
-  the stack. Adding currying would add a second calling model.
+  the stack. Adding currying would add a second calling model; holes
+  (8.1) give partial application on any slot instead.
 - **Right-to-left juxtaposition.** Postfix is already one uniform rule
   with no precedence, the benefit X_eTaL wants from right-to-left.
   `5 ⍳ +/` and `+/ ⍳ 5` are the same idea mirrored.
@@ -707,7 +851,7 @@ Nested calls (V8) are still needed separately for expressions such as
   typography-out answers Forthlet's "source can't be fully ASCII" gap,
   and is worth a separate note. It is not needed for valence or axes.
 
-## 9. One expression, four ways
+## 10. One expression, four ways
 
 The X_eTaL lines follow its documentation; they were not run here. The
 "today" line was run on the current build.
@@ -730,7 +874,7 @@ And row sums of a 2 × 3 matrix (`6 15`):
 | Forthlet, proposed (Tuplet) | `+/[2](⍴(2 3, ⍳(6)))` |
 | Forthlet, proposed (Forth) | `V[ 2 3 ] 6 ⍳ ⍴ +/[2] ⎕` |
 
-## 10. Changes to the plan in implement-apl.md
+## 11. Changes to the plan in implement-apl.md
 
 Against its section 6 order:
 
@@ -753,9 +897,12 @@ New work items, each its own step:
 
 - the lexer: APL glyphs as names (6.3), `[k]` after a verb (5.2), and
   strands inside call arguments (6.4);
-- nested calls in Tuplet syntax (V8), needed by 4.2 and section 9;
+- nested calls in Tuplet syntax (V8), needed by 4.2 and section 10;
 - call shapes (section 7): families keyed by shape list (7.2, 7.6),
   `()` placeholders and `ℤ?` slots (7.3), defaults, and `T*` lists
   lowered to arrays (7.6); this replaces the `Valence!` macro of 4.2;
 - the effect flag (4.3), the scalar prelude (6.2), derived functions
   on first use (6.3), and the train macros (6.6).
+- partial application and composition (section 8): `◌` holes, level 1
+  specialisation by macros, then level 2 lambda lifting; closures
+  (level 3) wait for array memory management.
