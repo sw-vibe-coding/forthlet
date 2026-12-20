@@ -20,5 +20,6 @@
     "flt": ["macro-fold.flt", "macro-examples.flt", "fold-app.flt"] },
   { "file": "11-stages.fth", "title": "Stages: macro call to compiled code",
     "flt": ["stages-1-source.flt", "stages-2-expanded.flt"] },
+  { "file": "16-apl.fth", "title": "APL: arrays of any rank", "flt": "apl.flt" },
   { "file": "07-kernel-rebuild.fth", "title": "The kernel rebuilds itself" }
 ]
