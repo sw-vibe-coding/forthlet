@@ -156,4 +156,5 @@ Delivered after step 12 (the Forth front end compiles a .flt source):
 step 13 (browser editor and demo script), then 14 compiler-gallery-rows
 (the gallery compiles, so the editor can compile it too), 17
 tui-2d-editor (forthlet --tui, ratatui), 18 repl-multiline-rails (paste
-at the CLI prompt), and 38 emacs-inferior-forthlet (C-c C-c).
+at the CLI prompt), and 40 emacs-inferior-forthlet (C-c C-c:
+`input/forthlet-inferior.el`, tested by `input/forthlet-inferior-test.el`).

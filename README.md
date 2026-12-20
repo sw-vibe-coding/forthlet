@@ -176,6 +176,12 @@ reads it:
   for `forthlet-glyphs-mode` (expand as you type, C-/ undoes,
   C-c C-g picks by name) and `forthlet-glyphs-flt-mode` for `.flt`
   files (no tabs, no re-indenting, so 2D columns stay put).
+  [`input/forthlet-inferior.el`](input/forthlet-inferior.el) adds a REPL:
+  `M-x forthlet-run` starts forthlet in a comint buffer, and in a `.flt`
+  buffer C-c C-c sends the 2D definition at point (its `╭` to `╰`, or its
+  `▪` row), C-c C-r the region, C-c C-b the buffer and C-c C-z shows the
+  REPL. The verbs are callable at the prompt at once, and a `PERR
+  row:col` answer moves point to that cell of the source.
 - **Espanso, everywhere else:** copy
   [`input/espanso/forthlet.yml`](input/espanso/forthlet.yml) into
   Espanso's `match/` folder (`scripts/gen-espanso.sh` regenerates it).

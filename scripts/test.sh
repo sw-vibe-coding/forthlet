@@ -112,8 +112,11 @@ EMACS="${EMACS:-$(command -v emacs || echo /Applications/Emacs.app/Contents/MacO
 if [ -x "$EMACS" ]; then
   "$EMACS" --batch -l "${ROOT_DIR}/input/forthlet-glyphs-test.el" >/dev/null 2>&1 || { echo "FAIL: input/forthlet-glyphs.el"; exit 1; }
   echo "PASS: glyph aliases: Emacs mode types every example"
+  "$EMACS" --batch -l "${ROOT_DIR}/input/forthlet-inferior-test.el" >/dev/null 2>&1 || { echo "FAIL: input/forthlet-inferior.el (run: $EMACS --batch -l input/forthlet-inferior-test.el)"; exit 1; }
+  echo "PASS: Emacs inferior forthlet: C-c C-c compiles, PERR jumps to the cell"
 else
   echo "SKIP: glyph aliases: Emacs mode (no emacs)"
+  echo "SKIP: Emacs inferior forthlet (no emacs)"
 fi
 
 check_fixture "forthlet spans power (Forth, from bytes)" \
