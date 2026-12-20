@@ -1,0 +1,34 @@
+# examples/apl.flt demo: scripts/apl-demo.sh replays these lines after
+# INCLUDE tuplet.fth, INCLUDE apl.fth and FLT examples/apl.flt TUPLET.
+5 ⍳ ⎕
+V[ 2 3 ] 6 ⍳ ⍴ DUP ⎕ DUP Shape ⎕ ⍉ ⎕
+V[ 2 3 ] 6 ⍳ ⍴ +⌿ ⎕
+V[ 2 3 ] 6 ⍳ ⍴ +/ ⎕
+V[ 2 3 ] 6 ⍳ ⍴ Sum[2] ⎕
+3 ⍳ -/ .
+5 ⍳ +\ ⎕
+4 ⍳ Diffs ⎕
+4 ⍳ 4 ⍳ ∘.× ⎕
+V[ 2 3 ] 6 ⍳ ⍴ V[ 3 2 ] 6 ⍳ ⍴ +.× ⎕
+3 ⍳ 3 ⍳ +.× .
+V[ 3 3 ] 9 ⍳ ⍴ DUP 1 SWAP ⌽ ⎕ 1 SWAP ⊖ ⎕
+V[ 1 2 3 ] 10 Scalar Plus ⎕
+V[ 1 2 3 ] V[ 4 5 6 ] × ⎕
+V[ 1 2 ] V[ 1 2 3 ] Plus
+V[ 1 0 1 1 0 ] 5 ⍳ Compress ⎕
+V[ 3 1 4 1 5 9 2 6 ] ⍋ ⎕
+V[ 2 3 ] V[ 2 3 ] 6 ⍳ ⍴ ⌷ .
+V[ 5 6 7 ] V[ 7 5 9 ] IndexOf ⎕
+V[ 1 2 3 4 5 ] V[ 2 4 ] ∊ ⎕
+10 ⍳ Mean .
+4 ⍳ SumSquares .
+3 ⍳ Doubled ⎕
+V[ 2 4 ] V[ 8 8 ] Into ⎕
+V[ 2 3 ] 6 ⍳ ⍴ 2 SWAP Take[2] ⎕
+V[ 2 3 4 ] 24 ⍳ ⍴ DUP ≢ . Ravel ≢ .
+5 ⍳ 0 ⍳ Catenate ⎕
+5 ⍳ -2 SWAP ↑ ⎕
+V[ 3 3 ] 9 ⍳ ⍴ 4 Scalar Gt Not ⎕
+Glider 4 Life
+V[ 2 3 ] 6 ⍳ ⍴ 3 ' Sum AXIS
+7 Shape

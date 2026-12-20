@@ -504,6 +504,10 @@ if new_only "life"; then
   echo "PASS: life: patterns drawn, 4 generations"
 fi
 
+# APL (examples/apl.flt on forth/lib/apl.fth): every verb, operator,
+# axis form and error in examples/apl-demo.txt, against apl-demo.out.
+new_only "apl" && { bash "${ROOT_DIR}/scripts/apl-demo.sh" >/dev/null || { echo "FAIL: apl demo (scripts/apl-demo.sh)"; exit 1; }; echo "PASS: apl: rank, axes, operators, trains, Life the APL way"; }
+
 if new_only "forthlet stages power"; then
   if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/power.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-power.out"; then
     echo "FAIL: forthlet stages power (fixtures/stages-power.out)"; exit 1

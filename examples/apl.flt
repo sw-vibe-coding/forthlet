@@ -1,40 +1,173 @@
-# A mini APL in Tuplet. An array is an address: a count cell, then the cells.
-gen do "64 CONSTANT CAP  16 CONSTANT SLOTS"
-       "CREATE RING SLOTS CAP 1+ * CELLS ALLOT  VARIABLE NEXT#"
-       ": NEWARR ( n -- a ) NEXT# @ CAP 1+ * CELLS RING + NEXT# @ 1+ SLOTS MOD NEXT# ! TUCK ! ;"
-       ": LEN ( a -- n ) @ ;"
-       ": AT ( a i -- addr ) 1+ CELLS + ;"
-       ": WRAP ( i n -- i' ) TUCK MOD OVER + SWAP MOD ;"
-       ": .ARR ( a -- ) DUP LEN 0 ?DO DUP I AT @ . LOOP DROP CR ;"
+# An APL in Tuplet: arrays of any rank, after docs/implement-apl.md as
+# amended by docs/apl-from-xetal.md. (The first, rank-1 version is
+# examples/early-apl-subset.flt.) The arrays live in forth/lib/apl.fth,
+# so load that first:
+#
+#   INCLUDE tuplet.fth
+#   INCLUDE apl.fth
+#   FLT examples/apl.flt TUPLET
+#
+# Then, at the prompt (postfix: APL's right-to-left, read left to right):
+#   V[ 2 3 ] 6 ⍳ ⍴ ⎕              a 2 by 3 matrix
+#   V[ 2 3 ] 6 ⍳ ⍴ +⌿ ⎕           column sums (the leading axis)
+#   V[ 2 3 ] 6 ⍳ ⍴ +/ ⎕           row sums (the last axis)
+#   4 ⍳ 4 ⍳ ∘.× ⎕                 a times table
+#   Glider 4 Life                 four generations of a glider
+#
+# Rules (docs/apl-from-xetal.md):
+#  - One arity per verb (4.1): Reverse and Rotate, Shape and Reshape.
+#    A bare glyph names the dyadic verb, except ⍳ and ≢ (monadic).
+#  - Every axis-taking verb works on the leading axis (5.1); Verb[k] is
+#    the same verb on axis k, from 1, negative from the end (5.2). The
+#    glyphs keep APL's meaning: +/ and ⌽ are the last axis, +⌿ and ⊖ the
+#    first.
+#  - Reduce and scan fold from the right, as APL does (6.5): -/⍳3 is 2.
+#  - An array is a tagged address, typed array in signatures (6.1); a
+#    plain number is not an array, and Scalar (S) boxes one (V3).
+#  - Errors are APL's: RANK, LENGTH, DOMAIN, AXIS, INDEX ERROR.
+
+# ---- Scalar functions (6.2): lower case, numbers in, number out ----
+     ▪ add ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ + ⟧
+     ▪ sub ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ - ⟧
+     ▪ mul ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ * ⟧
+     ▪ quot ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ / ⟧
+     ▪ max ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ MAX ⟧
+     ▪ min ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ MIN ⟧
+     ▪ eq ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ = NEGATE ⟧
+     ▪ ne ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ <> NEGATE ⟧
+     ▪ lt ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ < NEGATE ⟧
+     ▪ gt ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ > NEGATE ⟧
+     ▪ le ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ <= NEGATE ⟧
+     ▪ ge ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ >= NEGATE ⟧
+     ▪ land ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ AND ⟧
+     ▪ lor ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ OR ⟧
+     ▪ neg ⎛aːℤ⎠ ───‣ ⎛bːℤ⎠ ⟵ forth ⟦ NEGATE ⟧
+     ▪ sq ⎛aːℤ⎠ ───‣ ⎛bːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+     ▪ mag ⎛aːℤ⎠ ───‣ ⎛bːℤ⎠ ⟵ forth ⟦ ABS ⟧
+     ▪ lnot ⎛aːℤ⎠ ───‣ ⎛bːℤ⎠ ⟵ forth ⟦ 0= NEGATE ⟧
+
+# ---- Structural verbs: one arity each (4.1) ----
+     ▪ Iota ⎛nːℤ⎠ ───‣ ⎛aːarray⎠ ⟵ forth ⟦ IOTA ⟧
+     ▪ Offsets ⎛nːℤ⎠ ───‣ ⎛aːarray⎠ ⟵ forth ⟦ OFFSETS ⟧
+     ▪ Scalar ⎛nːℤ⎠ ───‣ ⎛aːarray⎠ ⟵ forth ⟦ S ⟧
+     ▪ Shape ⎛aːarray⎠ ───‣ ⎛sːarray⎠ ⟵ forth ⟦ SHAPE ⟧
+     ▪ Reshape ⎛sːarray  aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ RESHAPE ⟧
+     ▪ Tally ⎛aːarray⎠ ───‣ ⎛nːℤ⎠ ⟵ forth ⟦ TALLY ⟧
+     ▪ Ravel ⎛aːarray⎠ ───‣ ⎛vːarray⎠ ⟵ forth ⟦ RAVEL ⟧
+     ▪ Catenate ⎛aːarray  bːarray⎠ ───‣ ⎛cːarray⎠ ⟵ forth ⟦ CATENATE ⟧
+     ▪ Transpose ⎛aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ TRANSPOSE ⟧
+     ▪ Reverse ⎛aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ REVERSE ⟧
+     ▪ Rotate ⎛kːℤ  aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ ROTATE ⟧
+     ▪ Take ⎛nːℤ  aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ TAKE ⟧
+     ▪ Drop ⎛nːℤ  aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ DROPN ⟧
+     ▪ First ⎛aːarray⎠ ───‣ ⎛xːℤ⎠ ⟵ forth ⟦ FIRST ⟧
+     ▪ Compress ⎛mːarray  aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ COMPRESS ⟧
+     ▪ GradeUp ⎛vːarray⎠ ───‣ ⎛pːarray⎠ ⟵ forth ⟦ GRADE-UP ⟧
+     ▪ GradeDown ⎛vːarray⎠ ───‣ ⎛pːarray⎠ ⟵ forth ⟦ GRADE-DOWN ⟧
+     ▪ Index ⎛ivːarray  aːarray⎠ ───‣ ⎛xːℤ⎠ ⟵ forth ⟦ INDEX ⟧
+     ▪ IndexOf ⎛aːarray  bːarray⎠ ───‣ ⎛cːarray⎠ ⟵ forth ⟦ INDEX-OF ⟧
+     ▪ Member ⎛aːarray  bːarray⎠ ───‣ ⎛cːarray⎠ ⟵ forth ⟦ MEMBER ⟧
+     ▪ Match ⎛aːarray  bːarray⎠ ───‣ ⎛fːℤ⎠ ⟵ forth ⟦ MATCH ⟧
+     ▪ Rotations ⎛amtːarray  bːarray⎠ ───‣ ⎛rːarray⎠ ⟵ forth ⟦ ROTATIONS ⟧
+     ▪ Show ⎛aːarray⎠ ───‣ ⎛⎠ ⟵ forth ⟦ SHOW ⟧
+     ▪ Board ⎛aːarray⎠ ───‣ ⎛⎠ ⟵ forth ⟦ .BOARD ⟧
+
+# ---- Operators: macros that mint a verb with the function inlined ----
+# Reduce! name f: f folded along the leading axis, from the right.
+     ▪ Reduce! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːarray⎠ ───‣ ⎛rːarray⎠ ⟵ forth ⟦ RED-SETUP RC @ 0 ?DO RN @ 1- I RED@ RN @ 1- 0 ?DO RN @ 2 - I - J RED@ SWAP {f} LOOP RR @ I EL ! LOOP RED-RESULT ⟧ ⌟ ⟶
+# Scan! name f: each prefix along the leading axis, reduced from the right.
+     ▪ Scan! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːarray⎠ ───‣ ⎛rːarray⎠ ⟵ forth ⟦ SCAN-SETUP RN @ 0 ?DO I SI ! RC @ 0 ?DO SI @ I RED@ SI @ 0 ?DO SI @ 1- I - J RED@ SWAP {f} LOOP RR @ SI @ RC @ * I + EL ! LOOP LOOP RR @ ⟧ ⌟ ⟶
+# Each! name f: f on every element (any rank).
+     ▪ Each! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːarray⎠ ───‣ ⎛bːarray⎠ ⟵ forth ⟦ ARR DUP NEWLIKE OVER COUNT# 0 ?DO OVER I EL @ {f} OVER I EL ! LOOP NIP ⟧ ⌟ ⟶
+# Zip! name f: f element by element; a rank-0 argument is extended.
+     ▪ Zip! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːarray  bːarray⎠ ───‣ ⎛cːarray⎠ ⟵ forth ⟦ ZIP-SETUP 0 ?DO I ZA@ I ZB@ {f} ZR @ I EL ! LOOP ZR @ ⟧ ⌟ ⟶
+# Outer! name f: f on every pair; the shape is a's shape, then b's.
+     ▪ Outer! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːarray  bːarray⎠ ───‣ ⎛cːarray⎠ ⟵ forth ⟦ OUT-SETUP 0 ?DO ONB @ 0 ?DO OA @ J EL @ OB @ I EL @ {f} OUTR @ J ONB @ * I + EL ! LOOP LOOP OUTR @ ⟧ ⌟ ⟶
+# Inner! name f g: a's last axis against b's first, g pairwise, f folds.
+     ▪ Inner! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːarray  bːarray⎠ ───‣ ⎛cːarray⎠ ⟵ forth ⟦ INN-SETUP IP @ 0 ?DO I II ! IQ @ 0 ?DO II @ IN @ 1- INA@ IN @ 1- I INB@ {g} IN @ 1- 0 ?DO II @ IN @ 2 - I - INA@ IN @ 2 - I - J INB@ {g} SWAP {f} LOOP IR @ II @ IQ @ * I + EL ! LOOP LOOP INN-RESULT ⟧ ⌟ ⟶
+# Axis! f k: the Forth word f[k], f on axis k (5.2, 5.3). Axis2! is for
+# a dyadic f, whose axis is its data argument's.
+     ▪ Axis! ⎛fːverb  kːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do ": {f}[{k}] {k} ['] {f} AXIS ;" end ⌟ ⟶
+     ▪ Axis2! ⎛fːverb  kːℤ⎠ ───‣ ⎛code⎠ ⟵ ⌜ gen do ": {f}[{k}] {k} ['] {f} AXIS2 ;" end ⌟ ⟶
+# Trains (6.6): fork (f x) g (h x), atop f (g x), selfie x f x, commute.
+     ▪ Fork! ⎛nameːname  fːverb  gːverb  hːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːarray⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP {f} SWAP {h} {g} ⟧ ⌟ ⟶
+     ▪ Atop! ⎛nameːname  fːverb  gːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːarray⎠ ───‣ ⎛yːarray⎠ ⟵ forth ⟦ {g} {f} ⟧ ⌟ ⟶
+     ▪ Selfie! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːarray⎠ ───‣ ⎛yːarray⎠ ⟵ forth ⟦ DUP {f} ⟧ ⌟ ⟶
+     ▪ Commute! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛xːarray  yːarray⎠ ───‣ ⎛zːarray⎠ ⟵ forth ⟦ SWAP {f} ⟧ ⌟ ⟶
+
+# ---- The derived verbs ----
+     Reduce! Sum add
+     Reduce! Product mul
+     Reduce! Diff sub
+     Reduce! Biggest max
+     Reduce! Smallest min
+     Reduce! AllOf land
+     Reduce! AnyOf lor
+     Scan! Sums add
+     Scan! Products mul
+     Scan! Diffs sub
+     Scan! Maxes max
+     Each! Squares sq
+     Each! Negate neg
+     Each! Magnitude mag
+     Each! Not lnot
+     Zip! Plus add
+     Zip! Minus sub
+     Zip! Times mul
+     Zip! Divide quot
+     Zip! Max max
+     Zip! Min min
+     Zip! Eq eq
+     Zip! Ne ne
+     Zip! Lt lt
+     Zip! Gt gt
+     Zip! Le le
+     Zip! Ge ge
+     Zip! And land
+     Zip! Or lor
+     Outer! Table mul
+     Outer! OuterSum add
+     Outer! OuterEq eq
+     Inner! MatMul add mul
+     Inner! AndOr land lor
+     Axis! Sum -1
+     Axis! Sum 2
+     Axis! Product -1
+     Axis! Biggest -1
+     Axis! Smallest -1
+     Axis! Sums -1
+     Axis! Sums 2
+     Axis! Reverse -1
+     Axis! Reverse 2
+     Axis2! Rotate -1
+     Axis2! Rotate 2
+     Axis2! Take 2
+     Axis2! Drop 2
+     Axis2! Catenate 2
+     Fork! Mean Sum quot Tally
+     Atop! SumSquares Sum Squares
+     Selfie! Doubled Catenate
+     Commute! Into Divide
+
+# ---- APL glyphs, as Forth aliases (postfix) ----
+gen do ": ⍳ Iota ;  : ⍴ Reshape ;  : ≢ Tally ;  : ⍉ Transpose ;  : ⍪ Catenate ;"
+       ": ⌽ Rotate[-1] ;  : ⊖ Rotate ;  : ↑ Take ;  : ↓ Drop ;  : ⌷ Index ;"
+       ": ⍋ GradeUp ;  : ⍒ GradeDown ;  : ∊ Member ;  : ≡ Match ;  : ⎕ Show ;"
+       ": × Times ;  : ÷ Divide ;  : ⌈ Max ;  : ⌊ Min ;  : ≠ Ne ;  : ≤ Le ;  : ≥ Ge ;"
+       ": ∧ And ;  : ∨ Or ;  : ∘.× Table ;  : ∘.+ OuterSum ;  : ∘.= OuterEq ;  : +.× MatMul ;"
+       ": +/ Sum[-1] ;  : ×/ Product[-1] ;  : ⌈/ Biggest[-1] ;  : ⌊/ Smallest[-1] ;"
+       ": +⌿ Sum ;  : ×⌿ Product ;  : ⌈⌿ Biggest ;  : ⌊⌿ Smallest ;"
+       ": +\ Sums[-1] ;  : +⍀ Sums ;  : ×\ Products ;  : -/ Diff ;  : *¨ Squares ;"
      end
 
-# The primitives: iota and rotate.
-     ▪ Iota ⎛nːℤ⎠ ───‣ ⎛aːℤ⎠ ⟵ forth ⟦ DUP NEWARR SWAP 0 ?DO I 1+ OVER I AT ! LOOP ⟧
-     ▪ Rotate ⎛kːℤ  aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP LEN NEWARR OVER LEN 0 ?DO OVER I {k} + 3 PICK LEN WRAP AT @ OVER I AT ! LOOP NIP NIP ⟧
-     ▪ Show ⎛aːℤ⎠ ───‣ ⎛⎠ ⟵ forth ⟦ .ARR ⟧
+# ---- Life, the APL way (5.4) ----
+# The neighbour count is every rotation of the board by -1, 0 and 1 on
+# both axes, summed twice along the leading axis: 3 3 n m, then 3 n m,
+# then n m. That sum counts the cell itself, so the rule is APL's
+# classic one: alive next if 3, or if alive now and 4.
+     ▪ LifeStep ⎛bːarray⎠ ───‣ ⎛cːarray⎠ ⟵ forth ⟦ DUP V[ -1 0 1 ] SWAP Rotations Sum Sum DUP 3 Scalar Eq SWAP 4 Scalar Eq ROT And Or ⟧
+     ▪ Life ⎛bːarray  nːℤ⎠ ───‣ ⎛⎠ ⟵ forth ⟦ OVER Board CR 0 ?DO LifeStep DUP Board CR LOOP DROP ⟧
 
-# Reduce! name op: name(a) folds a with op, op inlined (APL op/).
-     ▪ Reduce! ⎛nameːname  opːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP 0 AT @ SWAP DUP LEN 1 ?DO DUP I AT @ ROT SWAP {op} SWAP LOOP DROP ⟧ ⌟ ⟶
-
-# Scan! name op: name(a) is the running op of a (APL op\).
-     ▪ Scan! ⎛nameːname  opːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP LEN NEWARR OVER 0 AT @ OVER 0 AT ! OVER LEN 1 ?DO DUP I 1- AT @ 2 PICK I AT @ {op} OVER I AT ! LOOP NIP ⟧ ⌟ ⟶
-
-# Each! name verb: name(a) applies verb to every element (APL f¨).
-     ▪ Each! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP LEN NEWARR OVER LEN 0 ?DO OVER I AT @ {f} OVER I AT ! LOOP NIP ⟧ ⌟ ⟶
-
-     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
-     ▪ Times ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ * ⟧
-     ▪ Max ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ MAX ⟧
-
-     Reduce! Sum +
-     Reduce! Product Times
-     Reduce! Biggest Max
-     Scan! Sums +
-     Scan! Factorials Times
-     Each! Squares Square
-
-# APL spellings, as plain Forth aliases. Forth is postfix, so APL's
-# right-to-left  +/ ⍳ 5  reads left to right here:  5 ⍳ +/
-gen do ": ⍳ Iota ;  : ⌽ Rotate ;  : +/ Sum ;  : ×/ Product ;  : ⌈/ Biggest ;"
-       ": +\ Sums ;  : ×\ Factorials ;  : *¨ Squares ;  : ⎕ Show ;"
-     end
+# A glider in the corner of an 8 by 8 board: drawn 3 by 3, then taken
+# out to 8 on the leading axis and on axis 2.
+gen do "V[ 3 3 ] V[ 0 1 0  0 0 1  1 1 1 ] Reshape 8 SWAP Take 8 SWAP Take[2] Keep: Glider" end

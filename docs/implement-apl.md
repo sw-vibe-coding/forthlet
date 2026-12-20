@@ -1,10 +1,15 @@
 # A mini APL in Forthlet: what exists, and a plan for more
 
-`examples/apl.flt` is a small APL-inspired array language built from
-Tuplet verbs, three macros, and a few lines of Forth. This document
-explains what is there today and plans the next layer: arrays of any
-rank (matrices and beyond), `⍴` for shape and reshape, and the operators
-worth adding next. None of the plan is implemented yet.
+`examples/early-apl-subset.flt` (first written as `examples/apl.flt`) is
+a small APL-inspired array language built from Tuplet verbs, three
+macros, and a few lines of Forth. This document explains it (section 2)
+and plans the next layer: arrays of any rank (matrices and beyond), `⍴`
+for shape and reshape, and the operators worth adding next.
+
+**The plan is now built,** as amended by section 12 of
+apl-from-xetal.md: `examples/apl.flt` on `forth/lib/apl.fth`. Section 7
+says what it implements, where it differs from this plan, and what
+still needs work in the compiler.
 
 [apl-from-xetal.md](apl-from-xetal.md) revisits the valence
 (monadic, dyadic, niladic) and axis questions below with ideas from
@@ -21,7 +26,7 @@ and no parentheses. Forthlet adds the piece APL builds into its syntax,
 sum). In Forthlet a macro does that, at compile time: `Reduce! Sum +`
 mints a verb with `+` inlined.
 
-## 2. What exists today
+## 2. The early subset (`examples/early-apl-subset.flt`)
 
 ### 2.1 The array representation
 
@@ -116,7 +121,7 @@ The new core words, replacing `LEN` and `AT`:
 | `NEWARR` | `( d0 … dr-1 r -- a )` | allocate, writing the rank and shape |
 | `SAMESHAPE` | `( a -- a' )` | a new array with a's shape (for each, scalar ops) |
 
-Every rank-1 word in `apl.flt` changes in one way: `LEN` becomes
+Every rank-1 word in `early-apl-subset.flt` changes in one way: `LEN` becomes
 `COUNT#` and `AT` becomes `EL`. `Each!` then works on any rank, because
 it only walks the elements.
 
@@ -300,3 +305,61 @@ Each step is small, testable, and leaves a working demo.
 Steps 1 to 4 are about a day's work and give the headline demo:
 `V[ 2 3 ] 6 ⍳ ⍴ ⎕`, then `4 ⍳ 4 ⍳ Table ⎕`, then a matrix plus a
 matrix.
+
+## 7. Status: what `examples/apl.flt` implements
+
+Load order: `INCLUDE tuplet.fth`, `INCLUDE apl.fth`, then
+`FLT examples/apl.flt TUPLET`. (A top-level `gen` can't do the
+`INCLUDE`: the file would be read after the compile, too late for the
+verbs that use it.) `scripts/apl-demo.sh` replays
+`examples/apl-demo.txt` against `examples/apl-demo.out`, and
+`scripts/test.sh` runs it.
+
+**Built** (the section 6 order, as amended by apl-from-xetal.md 12):
+
+| Item | Where |
+|---|---|
+| A tag, rank and shape header; row-major data; rank-0 scalars (`S`, `Scalar`); a ring of 16 slots × 3,072 cells; `KEEP`, `Keep: name`, `SET` | apl.fth |
+| A number used as an array is a `DOMAIN ERROR`, never a memory read (6.1 of apl-from-xetal) | `ARR?`, `ARR` |
+| `V[ … ]` literals: a ring array when interpreting, a pooled one inside a definition | `V[` |
+| Printing by rank: vectors on a line, matrices right-aligned, a blank line between planes; APL's high minus (`¯1`) | `SHOW` (`⎕`) |
+| One arity per verb: `Shape`/`Reshape`, `Reverse`/`Rotate`, `Ravel`/`Catenate`, `Tally`, `First`/`Take`, `Drop`, `Transpose`, `Compress`, `GradeUp`/`GradeDown`, `Index`, `IndexOf`, `Member`, `Match`, `Iota`, `Offsets` | apl.flt |
+| The leading axis by default; `AXIS` and `AXIS2` for any axis (from 1, negative from the end; `AXIS ERROR` beyond the rank); `Axis! f k` mints the Forth word `f[k]` (`Sum[2]`, `Rotate[-1]`) | apl.fth, apl.flt |
+| Right-to-left `Reduce!` and `Scan!` (`-/⍳3` is 2) | apl.flt |
+| `Each!`, `Zip!` (rank-0 extension, `LENGTH`/`RANK ERROR`), `Outer!` (`∘.×`), `Inner!` (`+.×`) | apl.flt |
+| A scalar prelude as lower-case verbs (`add mul max eq …`), so operators take any of them | apl.flt |
+| Trains as macros: `Fork!`, `Atop!`, `Selfie!`, `Commute!` (`Mean` is `Sum quot Tally`) | apl.flt |
+| APL glyphs as Forth aliases, with APL's axis: `+/` and `⌽` are the last axis, `+⌿` and `⊖` the first | apl.flt |
+| Life the APL way: `Rotations` (every rotation by `-1 0 1` on both axes, shape 3 3 n m), summed twice | `LifeStep`, `Life`, `Glider` |
+
+**Different from the plan:**
+
+- **Arrays are typed `array`, not `ℤ…`.** The checker already reads
+  `ℤ…` as a two-cell sequence (address and length), so apl-from-xetal
+  6.1's spelling would change the meaning of existing code. An unknown
+  type name is one cell, and `array` reads clearly.
+- **Scalar extension needs `Scalar` (or `S`) in both surfaces.** The
+  compile-time extension of 6.1 needs the checker to know argument
+  types.
+- **Scalar verbs are lower case** (`max`, `eq`), the array verbs
+  capitalised (`Max`, `Eq`). The logical ones are `land`, `lor` and
+  `lnot`, and multiply is `mul`, so they don't read as the 2D syntax's
+  `and`, `or`, `not` and `loop … times` (they would work as names). Comparisons
+  give 1 and 0, as in APL, not Forth's −1.
+- **`Rotations` is rank 2 only:** it is the `Rotate[1 2]` of 5.4, kept
+  to what Life needs.
+- **The macros' loops use global variables,** so an operator's function
+  must not itself call an operator-made verb.
+
+**Not built: these need the compiler, not a library:**
+
+- APL glyphs as Tuplet names, and derived functions minted on first use
+  (apl-from-xetal 6.3): today the glyphs are Forth aliases.
+- `Verb[k]` in Tuplet call syntax (5.2): today `f[k]` is a Forth word.
+- Nested calls (V8): `Sum(Iota(5))` is still `PERR CALL`, so use the
+  postfix form.
+- Strands inside call arguments (6.4), call shapes, placeholders and
+  overloading by count (section 7), partial application (section 8).
+- The `effect` flag in the registry (4.3).
+- `apl ⟦ … ⟧` and a hosted APL\360 (section 9): see
+  `examples/apl360.fth`.

@@ -1,0 +1,40 @@
+# A mini APL in Tuplet. An array is an address: a count cell, then the cells.
+gen do "64 CONSTANT CAP  16 CONSTANT SLOTS"
+       "CREATE RING SLOTS CAP 1+ * CELLS ALLOT  VARIABLE NEXT#"
+       ": NEWARR ( n -- a ) NEXT# @ CAP 1+ * CELLS RING + NEXT# @ 1+ SLOTS MOD NEXT# ! TUCK ! ;"
+       ": LEN ( a -- n ) @ ;"
+       ": AT ( a i -- addr ) 1+ CELLS + ;"
+       ": WRAP ( i n -- i' ) TUCK MOD OVER + SWAP MOD ;"
+       ": .ARR ( a -- ) DUP LEN 0 ?DO DUP I AT @ . LOOP DROP CR ;"
+     end
+
+# The primitives: iota and rotate.
+     ▪ Iota ⎛nːℤ⎠ ───‣ ⎛aːℤ⎠ ⟵ forth ⟦ DUP NEWARR SWAP 0 ?DO I 1+ OVER I AT ! LOOP ⟧
+     ▪ Rotate ⎛kːℤ  aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP LEN NEWARR OVER LEN 0 ?DO OVER I {k} + 3 PICK LEN WRAP AT @ OVER I AT ! LOOP NIP NIP ⟧
+     ▪ Show ⎛aːℤ⎠ ───‣ ⎛⎠ ⟵ forth ⟦ .ARR ⟧
+
+# Reduce! name op: name(a) folds a with op, op inlined (APL op/).
+     ▪ Reduce! ⎛nameːname  opːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP 0 AT @ SWAP DUP LEN 1 ?DO DUP I AT @ ROT SWAP {op} SWAP LOOP DROP ⟧ ⌟ ⟶
+
+# Scan! name op: name(a) is the running op of a (APL op\).
+     ▪ Scan! ⎛nameːname  opːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP LEN NEWARR OVER 0 AT @ OVER 0 AT ! OVER LEN 1 ?DO DUP I 1- AT @ 2 PICK I AT @ {op} OVER I AT ! LOOP NIP ⟧ ⌟ ⟶
+
+# Each! name verb: name(a) applies verb to every element (APL f¨).
+     ▪ Each! ⎛nameːname  fːverb⎠ ───‣ ⎛code⎠ ⟵ ⌜ ▪ {name} ⎛aːℤ⎠ ───‣ ⎛rːℤ⎠ ⟵ forth ⟦ DUP LEN NEWARR OVER LEN 0 ?DO OVER I AT @ {f} OVER I AT ! LOOP NIP ⟧ ⌟ ⟶
+
+     ▪ Square ⎛xːℤ⎠ ───‣ ⎛yːℤ⎠ ⟵ forth ⟦ DUP * ⟧
+     ▪ Times ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ * ⟧
+     ▪ Max ⎛aːℤ  bːℤ⎠ ───‣ ⎛cːℤ⎠ ⟵ forth ⟦ MAX ⟧
+
+     Reduce! Sum +
+     Reduce! Product Times
+     Reduce! Biggest Max
+     Scan! Sums +
+     Scan! Factorials Times
+     Each! Squares Square
+
+# APL spellings, as plain Forth aliases. Forth is postfix, so APL's
+# right-to-left  +/ ⍳ 5  reads left to right here:  5 ⍳ +/
+gen do ": ⍳ Iota ;  : ⌽ Rotate ;  : +/ Sum ;  : ×/ Product ;  : ⌈/ Biggest ;"
+       ": +\ Sums ;  : ×\ Factorials ;  : *¨ Squares ;  : ⎕ Show ;"
+     end

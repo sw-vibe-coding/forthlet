@@ -1,7 +1,7 @@
 # Valence and axes for Forthlet's APL, with ideas from X_eTaL
 
 [implement-apl.md](implement-apl.md) plans the next layer of the mini
-APL in [`examples/apl.flt`](../examples/apl.flt). Several of its open
+APL in [`examples/early-apl-subset.flt`](../examples/early-apl-subset.flt). Several of its open
 problems come from one clash: **APL decides how many arguments a
 function takes, and which axis it works on, from how the line is
 written; Forth's stack can't show either.** This document looks at how
@@ -9,8 +9,10 @@ written; Forth's stack can't show either.** This document looks at how
 statically typed APL-family language by the same author, settles these
 questions, and proposes how each idea could be expressed in Forthlet.
 
-It is a design note. Nothing in it is built yet, except the prototype
-of section 9 ([`examples/apl360.fth`](../examples/apl360.fth)). The X_eTaL rules are
+It is a design note. What could be built as a library is now built:
+[`examples/apl.flt`](../examples/apl.flt) on `forth/lib/apl.fth`, listed in
+section 7 of implement-apl.md, with what still needs the compiler. The
+prototype of section 9 is [`examples/apl360.fth`](../examples/apl360.fth). The X_eTaL rules are
 cited by their numbers in X_eTaL's `docs/lang-choices.md` (F
 functions, L lambdas, A arrays and axes, D decorations, TR trains); the
 explanations are in its `docs/all-about-functions.md` and
@@ -37,7 +39,7 @@ explanations are in its `docs/all-about-functions.md` and
 
 From implement-apl.md sections 2.3, 3.4 and 3.5, each checked against
 the current build (`forthlet -e 'INCLUDE tuplet.fth' -e 'FLT
-examples/apl.flt TUPLET'`):
+examples/early-apl-subset.flt TUPLET'`; the file was then `examples/apl.flt`):
 
 | # | Limitation | Seen as |
 |---|---|---|
