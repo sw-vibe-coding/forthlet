@@ -4,6 +4,15 @@
 
 <p align="center"><i>The Forthlet Dragon</i></p>
 
+<p align="center">
+  <b><a href="https://sw-vibe-coding.github.io/forthlet/">Try the live demo</a></b> (runs in your browser)
+  · <b><a href="docs/forthlet-talk-wright-20261219.pdf">Read the talk</a></b> (slides, PDF: SVFIG, 2026-12-19)
+</p>
+
+<p align="center">
+  <a href="https://sw-vibe-coding.github.io/forthlet/"><img src="images/live-demo.jpg" alt="The Forthlet live demo: a list of examples on the left; a 2D editor holding the Power definition, its rail of branches on the right; below it the terminal, showing Power compiled and the Forth it lowers to" width="820"></a>
+</p>
+
 # Forthlet
 
 Forthlet is an implementation of **Tuplet**, a tuple-first language with
@@ -30,9 +39,11 @@ entries, and Tuplet source can drop into Forth where it needs to.
 **Why Forthlet?** [docs/rationale.md](docs/rationale.md) explains why it exists, what it adds to Forth, where it breaks with Forth's traditions, and where its claims stop. For where Forth itself came from, see the [Forth Timeline](https://sw-embed.github.io/web-sw-cor24-forth/forth-timeline/).
 
 **Try it live:** <https://sw-vibe-coding.github.io/forthlet/> runs Forthlet's
-Forth in your browser, with examples (Power, loops, and the kernel
-rebuilding itself from Forth source). Forthlet programs (`.flt`) join
-it as the plan moves the language into Forth.
+Forth in your browser: examples, a 2D editor that compiles Tuplet with
+Ctrl-Enter, the [Macros page](https://sw-vibe-coding.github.io/forthlet/macros.html)
+and [Life](https://sw-vibe-coding.github.io/forthlet/life.html). The talk's slides are
+[docs/forthlet-talk-wright-20261219.pdf](docs/forthlet-talk-wright-20261219.pdf)
+(their source deck is in [docs/presentation/](docs/presentation/)).
 
 ## Forth inside Forthlet
 
@@ -326,7 +337,8 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
 - [`docs/self-hosting.md`](docs/self-hosting.md): who does what (Forth vs
   Rust) today, the levels of self-hosting, and the plan for the rest.
 - [`docs/implement-apl.md`](docs/implement-apl.md): the mini APL in
-  `examples/apl.flt`, and a plan for higher-rank arrays and more operators.
+  `examples/early-apl-subset.flt`, and the plan that `examples/apl.flt`
+  (arrays of any rank, on `forth/lib/apl.fth`) now implements.
 - [`docs/flt-vs-fth.md`](docs/flt-vs-fth.md): macros two ways, traditional
   Forth slots and text templates vs Tuplet 2D macros, with pros and cons.
 - [`docs/rationale.md`](docs/rationale.md): why Forthlet exists, what it
