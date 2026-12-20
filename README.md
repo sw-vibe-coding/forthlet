@@ -339,6 +339,8 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
 - [`docs/implement-apl.md`](docs/implement-apl.md): the mini APL in
   `examples/early-apl-subset.flt`, and the plan that `examples/apl.flt`
   (arrays of any rank, on `forth/lib/apl.fth`) now implements.
+- [`docs/apl-repl.md`](docs/apl-repl.md): the planned APL REPL (ordinary
+  APL lines, ambivalent glyphs, its own page).
 - [`docs/flt-vs-fth.md`](docs/flt-vs-fth.md): macros two ways, traditional
   Forth slots and text templates vs Tuplet 2D macros, with pros and cons.
 - [`docs/rationale.md`](docs/rationale.md): why Forthlet exists, what it

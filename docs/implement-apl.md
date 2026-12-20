@@ -363,3 +363,6 @@ verbs that use it.) `scripts/apl-demo.sh` replays
 - The `effect` flag in the registry (4.3).
 - `apl ⟦ … ⟧` and a hosted APL\360 (section 9): see
   `examples/apl360.fth`.
+- An APL REPL that reads ordinary APL syntax over these arrays, with
+  ambivalent glyphs minted in Tuplet: planned in
+  [apl-repl.md](apl-repl.md) (saga step `apl-repl`).
