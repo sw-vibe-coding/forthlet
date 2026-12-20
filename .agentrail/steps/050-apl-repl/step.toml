@@ -1,4 +1,4 @@
-number = 51
+number = 50
 slug = "apl-repl"
 status = "pending"
 description = "Read docs/apl-repl.md first and implement it. An APL REPL that reads ordinary..."
