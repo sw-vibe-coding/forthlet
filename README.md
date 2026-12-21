@@ -340,6 +340,8 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
 
 - [`docs/presentation-outline.md`](docs/presentation-outline.md): how to
   present and demo Forthlet to a Forth audience, with expected questions.
+- [`docs/Forthlet-WORDS.txt`](docs/Forthlet-WORDS.txt): the 263 words a fresh
+  session has, oldest first (`scripts/words-txt.sh` regenerates it).
 - [`docs/self-hosting.md`](docs/self-hosting.md): who does what (Forth vs
   Rust) today, the levels of self-hosting, and the plan for the rest.
 - [`docs/implement-apl.md`](docs/implement-apl.md): the mini APL in

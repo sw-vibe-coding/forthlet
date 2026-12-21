@@ -510,6 +510,7 @@ fi
 # APL (examples/apl.flt on forth/lib/apl.fth): every verb, operator,
 # axis form and error in examples/apl-demo.txt, against apl-demo.out.
 new_only "apl" && { bash "${ROOT_DIR}/scripts/apl-demo.sh" >/dev/null || { echo "FAIL: apl demo (scripts/apl-demo.sh)"; exit 1; }; echo "PASS: apl: rank, axes, operators, trains, Life the APL way"; }
+new_only "startup words" && { bash "${ROOT_DIR}/scripts/words-txt.sh" --check || { echo "FAIL: docs/Forthlet-WORDS.txt is out of date (run scripts/words-txt.sh)"; exit 1; }; echo "PASS: startup words: docs/Forthlet-WORDS.txt is current"; }
 
 if new_only "forthlet stages power"; then
   if ! (cd "${ROOT_DIR}" && forth/target/debug/forthlet --stages examples/power.flt </dev/null 2>&1) | cmp -s - "${ROOT_DIR}/fixtures/stages-power.out"; then
