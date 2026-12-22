@@ -1,6 +1,6 @@
 number = 41
 slug = "flow-approx-in-forth"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Bring flow-notation and approx-predicate..."
 role = "production"
 context_files = []

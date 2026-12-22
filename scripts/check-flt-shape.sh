@@ -1,84 +1,25 @@
 #!/usr/bin/env bash
+# check-flt-shape.sh FILE [DEMO] -- is an example still the shape its demo
+# expects? Forth answers: the file is parsed by src/parser.fth (power,
+# typed-var, tuple-var: scripts/parse-flt.sh) or src/demos.fth (the
+# notation demos: scripts/parse-flt-demo.sh), and any PERR is a failure.
+# Prints SHAPE DEMO OK, or the parse output on stderr and exits 1.
 set -euo pipefail
-
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="${1:-}"
-DEMO="${2:-}"
-
-if [ -z "${SOURCE}" ]; then
-  echo "error: missing source file argument" >&2
-  exit 1
-fi
-
-if [ ! -f "${SOURCE}" ]; then
-  echo "error: missing source file: ${SOURCE}" >&2
-  exit 1
-fi
-
-if [ -z "${DEMO}" ]; then
-  DEMO="$(basename "${SOURCE}" .flt)"
-fi
-
-require() {
-  local pattern="$1"
-  if ! grep -Fq "${pattern}" "${SOURCE}"; then
-    echo "error: unsupported .flt source shape: ${SOURCE}" >&2
-    echo "missing expected ${DEMO} shape fragment: ${pattern}" >&2
-    exit 1
-  fi
-}
-
+[ -n "${SOURCE}" ] || { echo "error: missing source file argument" >&2; exit 1; }
+[ -f "${SOURCE}" ] || { echo "error: missing source file: ${SOURCE}" >&2; exit 1; }
+DEMO="${2:-$(basename "${SOURCE}" .flt)}"
 case "${DEMO}" in
-  power)
-    require "╭"
-    require "┊ 1 ⟶"
-    require "▪ Power ⎛nːℤ  eːℤ⎠ ───‣ ⎛pːℤ⎠  ⟵"
-    require "⟵   ┊ loop e times"
-    require "iff e is positive"
-    require "┊    n ❪×❫⟶"
-    require "╰"
-    ;;
-  typed-var)
-    require "▪ varːℤ"
-    require "▪ varːInt"
-    require "mint typed integer variables"
-    ;;
-  tuple-var)
-    require "▪coord₂ ───‣ ⎛x y⎠"
-    require "coord₂ ⟵ 3 , 9"
-    require "a , b ⟵ coord₂"
-    ;;
-  tuple-operators)
-    require "largest ⟵ a ⋏ b"
-    require "q , r   ⟵ a ⋏₂ b"
-    require "a , b   ⟵ a ⋎₂ b"
-    require "integer , fractional  ⟵ a ÷₂ b"
-    ;;
-  plot-splicing)
-    require "plot ⎛x y  color  transparency⎠ ───‣ ⎛successˀ⎠"
-    require "▪coord₂ ───‣ ⎛x y⎠"
-    require "plot⎛coord₂ Red 50%⎠"
-    require "plot⎛point₄⎠"
-    ;;
-  flow-notation)
-    require "a ⟵ b"
-    require "b ⟶ a"
-    require "verb ⊲ data"
-    require "data ⊳ verb"
-    require "var ⟵❪+❫ 5"
-    require "a ⟵❪§❫ b"
-    require "b ❪§❫⟶ a"
-    require "a ⟵❪❢❫"
-    ;;
-  approx-predicate)
-    require "if α ≈ β ± ρ % then"
-    require "a ≈ b ± p %"
-    require "if 100 ≈ 102 ± 5 % then"
-    require "if 100 ≈ 120 ± 5 % then"
-    ;;
-  *)
-    echo "error: unknown .flt demo shape: ${DEMO}" >&2
-    exit 1
-    ;;
+  power|typed-var|tuple-var) parse=(bash "${ROOT_DIR}/scripts/parse-flt.sh" "${SOURCE}") ;;
+  tuple-operators|plot-splicing|flow-notation|approx-predicate)
+    parse=(bash "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${SOURCE}" "${DEMO}") ;;
+  *) echo "error: unknown .flt demo shape: ${DEMO}" >&2; exit 1 ;;
 esac
-
-echo "SHAPE ${DEMO} OK"
+if out="$("${parse[@]}" 2>&1)"; then
+  echo "SHAPE ${DEMO} OK"
+else
+  echo "error: ${SOURCE} is not the ${DEMO} shape:" >&2
+  printf '%s\n' "${out}" >&2
+  exit 1
+fi

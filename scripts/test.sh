@@ -247,6 +247,18 @@ check_fixture "forthlet approx if false" \
   "${ROOT_DIR}/fixtures/approx-if-false.fth" \
   "BRANCH Y"
 
+check_fixture "forthlet approx if near (computed)" \
+  "${ROOT_DIR}/fixtures/approx-if-near.fth" \
+  "BRANCH near"
+
+check_fixture "forthlet approx if far (computed)" \
+  "${ROOT_DIR}/fixtures/approx-if-far.fth" \
+  "BRANCH far"
+
+check_fixture "forthlet approx predicate of the wrong shape" \
+  "${ROOT_DIR}/fixtures/approx-predicate-bad.fth" \
+  "APPROX 0"
+
 new_only "forthlet registry multiply primitive" && check_fixture "forthlet registry multiply primitive" \
   "${ROOT_DIR}/fixtures/registry-mul.fth" \
   "PREG * 2 1 PRIM *"
@@ -349,7 +361,8 @@ check_plot_moved_declaration_row() {
   sed -n '3p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
   sed -n '5,9p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
   if ! check_command_failure "forthlet flt parse plot moved declaration row" \
-    "PERR PLOT" \
+    "PLOT-SIG plot 4 1 x y color transparency success?
+PERR PLOT 3:10" \
     "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" plot-splicing; then
     rm -f "${temp}"
     exit 1
@@ -364,7 +377,9 @@ check_plot_moved_call_row() {
   sed -n '9p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
   sed -n '8p' "${ROOT_DIR}/examples/plot-splicing.flt" >> "${temp}"
   if ! check_command_failure "forthlet flt parse plot moved call row" \
-    "PERR PLOT" \
+    "PLOT-SIG plot 4 1 x y color transparency success?
+PLOT-CALL coord2 source 3 values 4
+PERR PLOT 8:10" \
     "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" plot-splicing; then
     rm -f "${temp}"
     exit 1
@@ -380,7 +395,8 @@ check_tuple_operators_moved_tuple_output_row() {
   sed -n '2p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
   sed -n '4,6p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
   if ! check_command_failure "forthlet flt parse tuple operators moved tuple-output row" \
-    "PERR OP" \
+    "OP max 2 1 largest a b
+PERR OP 2:9" \
     "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" tuple-operators; then
     rm -f "${temp}"
     exit 1
@@ -395,7 +411,10 @@ check_tuple_operators_moved_quotient_row() {
   sed -n '6p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
   sed -n '5p' "${ROOT_DIR}/examples/tuple-operators.flt" >> "${temp}"
   if ! check_command_failure "forthlet flt parse tuple operators moved quotient row" \
-    "PERR OP" \
+    "OP max 2 1 largest a b
+OP max2 2 2 q r a b
+OP min2 2 2 a b a b
+PERR OP 5:9" \
     "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" tuple-operators; then
     rm -f "${temp}"
     exit 1
@@ -411,7 +430,13 @@ check_flow_moved_compound_assignment_row() {
   sed -n '8p' "${ROOT_DIR}/examples/flow-notation.flt" >> "${temp}"
   sed -n '10p' "${ROOT_DIR}/examples/flow-notation.flt" >> "${temp}"
   if ! check_command_failure "forthlet flt parse flow moved compound assignment row" \
-    "PERR FLOW" \
+    "FLOW copy-left a b
+FLOW copy-right b a
+FLOW pipe-left verb data
+FLOW pipe-right data verb
+FLOW combo-plus var 5
+FLOW combo-op-right b op a
+PERR FLOW 8:9" \
     "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" flow-notation; then
     rm -f "${temp}"
     exit 1
@@ -419,16 +444,17 @@ check_flow_moved_compound_assignment_row() {
   rm -f "${temp}"
 }
 
-check_approx_moved_branch_row() {
+check_approx_else_before_branch() {
   local temp
   temp="$(mktemp)"
+  # else where the then-branch belongs: rows 1, 3, 2, then 4 on
   sed -n '1p' "${ROOT_DIR}/examples/approx-predicate.flt" > "${temp}"
-  sed -n '4p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
   sed -n '3p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
   sed -n '2p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
+  sed -n '4p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
   sed -n '5,16p' "${ROOT_DIR}/examples/approx-predicate.flt" >> "${temp}"
-  if ! check_command_failure "forthlet flt parse approx moved branch row" \
-    "PERR APPROX" \
+  if ! check_command_failure "forthlet flt parse approx else before its branch" \
+    "PERR APPROX 2:9" \
     "${ROOT_DIR}/scripts/parse-flt-demo.sh" "${temp}" approx-predicate; then
     rm -f "${temp}"
     exit 1
@@ -824,28 +850,43 @@ PERR TVAR 3:21"
 fi
 
 check_parse_missing_token "forthlet flt parse tuple operators missing token" \
-  "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators "quotient" "PERR OP"
+  "${ROOT_DIR}/examples/tuple-operators.flt" tuple-operators "quotient" "OP max 2 1 largest a b
+OP max2 2 2 q r a b
+OP min2 2 2 a b a b
+PERR OP 5:9"
 
 check_tuple_operators_moved_tuple_output_row
 
 check_tuple_operators_moved_quotient_row
 
 check_parse_missing_token "forthlet flt parse plot splicing missing token" \
-  "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing "plot⎛point₄⎠" "PERR PLOT"
+  "${ROOT_DIR}/examples/plot-splicing.flt" plot-splicing "plot⎛point₄⎠" "PLOT-SIG plot 4 1 x y color transparency success?
+PLOT-CALL coord2 source 3 values 4
+PERR PLOT 7:9"
 
 check_plot_moved_declaration_row
 
 check_plot_moved_call_row
 
 check_parse_missing_token "forthlet flt parse flow notation missing token" \
-  "${ROOT_DIR}/examples/flow-notation.flt" flow-notation "⟵❪❢❫" "PERR FLOW"
+  "${ROOT_DIR}/examples/flow-notation.flt" flow-notation "⟵❪❢❫" "FLOW copy-left a b
+FLOW copy-right b a
+FLOW pipe-left verb data
+FLOW pipe-right data verb
+FLOW combo-plus var 5
+FLOW combo-op-left a op b
+FLOW combo-op-right b op a
+PERR FLOW 9:end"
 
 check_flow_moved_compound_assignment_row
 
 check_parse_missing_token "forthlet flt parse approx predicate missing token" \
-  "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate "120" "PERR APPROX"
+  "${ROOT_DIR}/examples/approx-predicate.flt" approx-predicate "120" "APPROX if alpha beta rho X Y
+APPROX pred a b p
+APPROX branch true 100 102 5 X
+PERR APPROX 13:11"
 
-check_approx_moved_branch_row
+check_approx_else_before_branch
 
 check_command "forthlet demo list" \
   "power|runtime|Power from editable 2D .flt source
