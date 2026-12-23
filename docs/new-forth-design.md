@@ -202,8 +202,8 @@ The image is checked in and also rebuildable (as forth-from-forth commits
    output, not the source of truth.
 4. **Forthlet in Forthlet:** with inline Forth (`gen`), the Forthlet
    compiler moves from Forth into `.flt` source. Saga step 42
-   (`042-reva-bootstrap-investigation`, originally step 17) writes this
-   roadmap in detail, starting from [self-hosting.md](self-hosting.md).
+   (`042-reva-bootstrap-investigation`, originally step 17) wrote the
+   roadmap: [self-hosting-roadmap.md](self-hosting-roadmap.md).
 
 ## 8. UTF-8
 

@@ -344,6 +344,9 @@ differences live in `host/new.fth` and `host/cor24.fth`; the runner is
   session has, oldest first (`scripts/words-txt.sh` regenerates it).
 - [`docs/self-hosting.md`](docs/self-hosting.md): who does what (Forth vs
   Rust) today, the levels of self-hosting, and the plan for the rest.
+- [`docs/self-hosting-roadmap.md`](docs/self-hosting-roadmap.md): the measured
+  layers, the order to replace Rust with Forth and Forth with `.flt`, and
+  the next sagas.
 - [`docs/implement-apl.md`](docs/implement-apl.md): the mini APL in
   `examples/early-apl-subset.flt`, and the plan that `examples/apl.flt`
   (arrays of any rank, on `forth/lib/apl.fth`) now implements.

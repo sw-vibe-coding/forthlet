@@ -1,6 +1,6 @@
 number = 42
 slug = "reva-bootstrap-investigation"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Investigation and roadmap only. Long-ter..."
 role = "production"
 context_files = []

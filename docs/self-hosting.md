@@ -1,9 +1,9 @@
 # Self-hosting Forthlet
 
 Where Forthlet stands on self-hosting, what "self-hosted" means at each
-level, and the plan for the levels not reached yet. The detailed roadmap
-is saga step `042-reva-bootstrap-investigation` (pending). This document
-is its starting point.
+level, and the plan for the levels not reached yet. The detailed roadmap,
+with measurements, the order of work and a recommendation, is
+[self-hosting-roadmap.md](self-hosting-roadmap.md) (saga step 42).
 
 Related:
 - [new-forth-design.md](new-forth-design.md): the VM and boot image
@@ -173,13 +173,13 @@ This one is the least certain:
   beyond the shared lexer.
 - **Doing it later is no harder:** levels 2 and 3 don't depend on it.
 
-Decide on it in step 42, after level 2 shows how small the primitive
-set gets.
+Step 42 decided: defer it until two hosts are live
+([self-hosting-roadmap.md](self-hosting-roadmap.md) A5).
 
 ## 6. Suggested sequence
 
-1. **Step 42 (pending):** turn this document into the roadmap. Measure
-   the primitives, and decide on level 4.
+1. **Step 42 (done):** [self-hosting-roadmap.md](self-hosting-roadmap.md)
+   measures the layers, orders the work and recommends phase A first.
 2. **Level 2:** steps to move `WORD`, `NUMBER` and `FIND`, then `:`, `;`
    and `CREATE`, then aliases and block detection into Forth.
 3. **The language gaps in 4.1:** one saga step each, each with examples.
