@@ -411,29 +411,38 @@ The one-stroke initializer emits both lines. This is still a
 deterministic parser/checker trace; general tuple storage and execution
 come later.
 
-The `TCHK` word recognizes the first tuple arity-checking cases:
+The tuple arity checks read `.flt` source and the registry
+(`src/checker.fth`, `CHECK-FLT`; `scripts/check-flt.sh FILE`). A mint
+row puts its name in the registry with its shape: `▪ varːℤ` is a
+variable of one cell, and `▪coord₂ ───‣ ⎛x y⎠` is a tuple type of two
+cells with fields `x` and `y`. A row that takes a value apart is
+checked against the shape of the name on its right:
 
 ```text
-a, b <- coord2
-a <- coord2
-a, b <- var
+a , b ⟵ coord₂
+a ⟵ coord₂
+a , b ⟵ var
 ```
 
-The accepted two-to-two destructuring emits:
+The two-to-two destructuring emits:
 
 ```text
 OK ARITY expected 2 actual 2
 ```
 
-The mismatch diagnostics name both arities:
+and the mismatches name both arities, the targets written and the
+cells the registry says the name has:
 
 ```text
 error: arity mismatch: expected 1 actual 2
 error: arity mismatch: expected 2 actual 1
 ```
 
-This is still a narrow checker trace over known names: `coord2` is
-treated as a two-output tuple variable and `var` as a one-output scalar.
+Nothing in the checker knows `coord2` or `var`: both numbers come from
+the entries. A set row (`coord₂ ⟵ 3 , 9`) must give as many values as
+the name has cells, and a name the registry does not have is
+`error: unknown word: NAME`. The fixtures are
+`fixtures/check-tuple-arity-*.flt`.
 
 The operator demo words provide deterministic runtime behavior for verbs
 that return either one value or a tuple of values:
@@ -454,36 +463,38 @@ operator idea. The `tuple-operators` demo now also parses the editable
 `.flt` source into source-backed operator shape traces before showing the
 runtime fixture results.
 
-The `PLOTCHK` word recognizes the first call-site tuple splicing demo
-fixtures:
+Call-site splicing is checked the same way. A declaration row such as
+`plot ⎛x y  color  transparency⎠ ───‣ ⎛successˀ⎠` puts `plot` in the
+registry with four inputs and one output, and a call counts the cells
+its arguments put on the stack: a tuple or variable as many as its
+shape says, any other name or number one.
 
 ```text
-*coord2 -> (x y)
-coord2 <- 3, 9
-plot(coord2 Red 50%)
+▪coord₂ ───‣ ⎛x y⎠
+coord₂ ⟵ 3 , 9
+plot⎛coord₂ Red 50%⎠
 
-*point4 -> (x y color transparency)
-point4 <- 3, 9, Red, 50%
-plot(point4)
+▪point₄ ───‣ ⎛x y color transparency⎠
+point₄ ⟵ 3 , 9 , Red , 50%
+plot⎛point₄⎠
 ```
 
-Its trace format is:
+The trace format is:
 
 ```text
-PLOT <source-expressions> <runtime-values> <plot-arity>
+CALL <verb> source <arguments> values <cells> inputs <verb's inputs>
 ```
 
-So `plot(coord2 Red 50%)` emits `PLOT 3 4 4`: three source expressions
-provide four runtime values to the four-input `plot` verb. `plot(point4)`
-emits `PLOT 1 4 4`: one source expression provides the same four runtime
-values. This is still a narrow checker trace, but it demonstrates that
-the call-site tuple shape can satisfy `plot` without introducing
-overloaded `plot` definitions.
+So `plot⎛coord₂ Red 50%⎠` emits `CALL plot source 3 values 4 inputs 4`:
+three arguments provide the four values the four-input `plot` verb
+takes. `plot⎛point₄⎠` emits `CALL plot source 1 values 4 inputs 4`. A
+call whose cells do not add up is
+`error: arity mismatch: plot expects 4 inputs, got 5`. The fixtures are
+`fixtures/check-plot-splice-*.flt` and `fixtures/check-splice-errors.flt`.
 
-The `plot-splicing` demo now uses the source-backed parser trace over
-`examples/plot-splicing.flt` as its user-facing command output. The
-`PLOTCHK` Forth fixtures remain in `scripts/test.sh` as runtime checker
-coverage for the same source idea.
+The `plot-splicing` demo uses the source-backed parser trace over
+`examples/plot-splicing.flt` (`src/demos.fth`) as its user-facing
+command output.
 
 The `FCHK` word recognizes the first flow-notation demo fixtures. Its
 trace is a compact numeric event code:
@@ -623,8 +634,9 @@ Expected behavior:
   div2.
 - `parse-flt-demo.sh examples/plot-splicing.flt plot-splicing` prints
   deterministic `PLOT-SIG` and `PLOT-CALL` traces.
-- `PLOTCHK` over the `coord2` fixture prints `PLOT 3 4 4`.
-- `PLOTCHK` over the `point4` fixture prints `PLOT 1 4 4`.
+- `scripts/check-flt.sh` over the `coord2` fixture prints
+  `CALL plot source 3 values 4 inputs 4`, and over `point4`
+  `CALL plot source 1 values 4 inputs 4`.
 - `FCHK` over flow fixtures prints event codes `1` through `5`.
 - `APPCHK` over the ASCII approximate predicate prints `APPROX 1`.
 - `APPIF` over true and false fixtures prints `BRANCH X` or `BRANCH Y`.

@@ -1,6 +1,6 @@
 number = 43
 slug = "checker-from-registry"
-status = "pending"
+status = "in-progress"
 description = "Read docs/forth-first-plan.md first. Move arity and call-site splicing checks..."
 role = "production"
 context_files = []

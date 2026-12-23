@@ -1,20 +1,10 @@
-\ runtime.fth -- the first checks and runtime, for the fixtures
-\ (fixtures/check-*, flow-*, approx-*, run-*). The arity and plot checks
-\ still read a few bytes of the source; the flow and approx words parse
-\ the fixture's words, and approx computes. The real
-\ checker and compiler are src/registry.fth, src/parser.fth and
-\ src/compiler.fth; these stay because the fixtures run them on both
-\ hosts (sw-cor24-forth has no CREATE/DOES>). ASCII only.
-
-\ ---- Arity checks ---------------------------------------------------------
-: WEXP ( -- ) ." expected " ;
-: WACT ( -- ) ." actual " ;
-: AOK ( -- ) ." OK ARITY " WEXP 2 . WACT 2 . CR ;
-: AER ( -- ) ." error: arity mismatch: " WEXP ;
-: AE12 ( -- ) AER 1 . WACT 2 . CR ;
-: AE21 ( -- ) AER 2 . WACT 1 . CR ;
-\ TCHK ( a -- ) a tuple assignment's arity, from its source bytes at a.
-: TCHK ( a -- ) DUP 1 + C@ 44 = IF DUP 8 + C@ 99 = IF DROP AOK ELSE DROP AE21 THEN EXIT THEN DUP 5 + C@ 99 = IF DROP AE12 ELSE DROP AE21 THEN ;
+\ runtime.fth -- the first runtime words, for the fixtures (fixtures/flow-*,
+\ approx-*, run-*): the tuple operators, the flow and approx words (which
+\ parse the fixture's words; approx computes) and Power. They stay because
+\ the fixtures run them on both hosts (sw-cor24-forth has no CREATE/DOES>).
+\ The arity and splicing checks are src/checker.fth, driven by the
+\ registry; the compiler is src/registry.fth, src/parser.fth and
+\ src/compiler.fth. ASCII only.
 
 \ ---- Operators --------------------------------------------------------------
 : OMAX ( a b -- ) OVER OVER < IF SWAP DROP ELSE DROP THEN . ;
@@ -22,12 +12,6 @@
 : OMIN2 ( a b -- ) OVER OVER < IF SWAP . . ELSE . . THEN ;
 : ODIV ( a b -- ) /MOD . ;
 : ODIV2 ( a b -- ) /MOD . . ;
-
-\ ---- Splicing, flows, approx --------------------------------------------
-: PC3 ( -- ) ." PLOT " 3 . 4 . 4 . CR ;
-: PC1 ( -- ) ." PLOT " 1 . 4 . 4 . CR ;
-\ PLOTCHK ( a -- ) a plot call's splice, from its source bytes at a.
-: PLOTCHK ( a -- ) DUP 1 + C@ 99 = IF DROP PC3 ELSE DROP PC1 THEN ;
 
 \ ---- Flows and approx: parsed from the fixture's words ----------------------
 \ A fixture's source is ASCII words separated by blanks and ended by ~

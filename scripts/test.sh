@@ -163,18 +163,6 @@ new_only "forthlet parse tuple var bad" && check_fixture "forthlet parse tuple v
   "${ROOT_DIR}/fixtures/parse-tuple-var-bad.fth" \
   "PERR TVAR 1:end"
 
-check_fixture "forthlet tuple arity ok" \
-  "${ROOT_DIR}/fixtures/check-tuple-arity-ok.fth" \
-  "OK ARITY expected 2 actual 2"
-
-check_fixture "forthlet tuple arity too few targets" \
-  "${ROOT_DIR}/fixtures/check-tuple-arity-too-few-targets.fth" \
-  "error: arity mismatch: expected 1 actual 2"
-
-check_fixture "forthlet tuple arity too many targets" \
-  "${ROOT_DIR}/fixtures/check-tuple-arity-too-many-targets.fth" \
-  "error: arity mismatch: expected 2 actual 1"
-
 check_fixture "forthlet operator max" \
   "${ROOT_DIR}/fixtures/run-op-max.fth" \
   "9"
@@ -194,14 +182,6 @@ check_fixture "forthlet operator div" \
 check_fixture "forthlet operator div2" \
   "${ROOT_DIR}/fixtures/run-op-div2.fth" \
   "2 1"
-
-check_fixture "forthlet plot splice coord2" \
-  "${ROOT_DIR}/fixtures/check-plot-splice-coord2.fth" \
-  "PLOT 3 4 4"
-
-check_fixture "forthlet plot splice point4" \
-  "${ROOT_DIR}/fixtures/check-plot-splice-point4.fth" \
-  "PLOT 1 4 4"
 
 check_fixture "forthlet flow copy left" \
   "${ROOT_DIR}/fixtures/flow-copy-left.fth" \
@@ -461,6 +441,25 @@ check_approx_else_before_branch() {
   fi
   rm -f "${temp}"
 }
+
+# Arity and splicing checks from .flt input, driven by registry shapes
+# (src/checker.fth CHECK-FLT; scripts/check-flt.sh).
+if new_only "forthlet registry checker"; then
+  check_command "forthlet tuple arity ok" "OK ARITY expected 2 actual 2" \
+    "${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-tuple-arity-ok.flt"
+  check_command_failure "forthlet tuple arity too few targets" "error: arity mismatch: expected 1 actual 2" \
+    "${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-tuple-arity-too-few-targets.flt"
+  check_command_failure "forthlet tuple arity too many targets" "error: arity mismatch: expected 2 actual 1" \
+    "${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-tuple-arity-too-many-targets.flt"
+  check_command "forthlet plot splice coord2" "CALL plot source 3 values 4 inputs 4" \
+    "${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-plot-splice-coord2.flt"
+  check_command "forthlet plot splice point4" "CALL plot source 1 values 4 inputs 4" \
+    "${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-plot-splice-point4.flt"
+  check_command_failure "forthlet splice errors" "error: arity mismatch: expected 2 actual 3
+error: arity mismatch: plot expects 4 inputs, got 5
+error: unknown word: nope" \
+    "${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-splice-errors.flt"
+fi
 
 new_only "forthlet recognize mint-anchor power split row 3" && check_command "forthlet recognize mint-anchor power split row 3" \
   "MINT-ANCHOR row 3" \

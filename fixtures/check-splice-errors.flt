@@ -1,0 +1,5 @@
+plot ⎛x y  color  transparency⎠ ───‣ ⎛successˀ⎠
+▪coord₂ ───‣ ⎛x y⎠
+coord₂ ⟵ 3 , 9 , 4
+plot⎛coord₂ coord₂ Red⎠
+a ⟵ nope

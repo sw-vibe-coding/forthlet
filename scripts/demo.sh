@@ -55,9 +55,9 @@ run_demo() {
       ;;
     tuple-arity)
       line "tuple-arity|trace"
-      line "ok => $(run_fixture "${ROOT_DIR}/fixtures/check-tuple-arity-ok.fth")"
-      line "too-few => $(run_fixture "${ROOT_DIR}/fixtures/check-tuple-arity-too-few-targets.fth")"
-      line "too-many => $(run_fixture "${ROOT_DIR}/fixtures/check-tuple-arity-too-many-targets.fth")"
+      line "ok => $("${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-tuple-arity-ok.flt" || true)"
+      line "too-few => $("${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-tuple-arity-too-few-targets.flt" || true)"
+      line "too-many => $("${ROOT_DIR}/scripts/check-flt.sh" "${ROOT_DIR}/fixtures/check-tuple-arity-too-many-targets.flt" || true)"
       ;;
     tuple-operators)
       line "tuple-operators|runtime"
